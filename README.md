@@ -109,6 +109,13 @@ gravações por gatilhos no banco (na mesma transação, com o antes → depois 
 leituras sensíveis pela API. A consulta fica em Configurações → Auditoria (Administrador e Gestão);
 o relatório ao titular dos dados (LGPD), no menu do paciente.
 
+Desde a Fase 30, **CPF, telefone e e-mail** de pacientes e médicos ficam **cifrados no banco**
+(AES-256-GCM, chave aberta pelo Cloud KMS na publicação; fora dela, uma chave fixa de
+desenvolvimento). A busca por CPF ou telefone acha pelo número **inteiro**. Backup, teste mensal de
+restauração (`npm run backup:conferir -w @medicore/api`), chaves e verificação de TLS:
+`docs/OPERACAO.md`. Guarda e descarte: `docs/POLITICA_DADOS.md`; incidentes:
+`docs/PLANO_INCIDENTE.md` (minutas para aprovação).
+
 Na primeira execução, os dados de exemplo são criados automaticamente:
 
 - 30 pacientes e 8 médicos, todos fictícios;
@@ -122,7 +129,7 @@ Todos rodam da raiz.
 | ------------------------ | ---------------------------------------------------------------------------- |
 | `npm run dev`            | API e app juntos (`dev:api` e `dev:web` sobem um só)                         |
 | `npm run build`          | Checa os tipos e gera a build do app em `apps/web/dist/`                     |
-| `npm run build:api`      | Gera a API em `apps/api/dist/` (`principal.js` e `migrar.js`)                |
+| `npm run build:api`      | Gera a API em `apps/api/dist/` (`principal.js`, `migrar.js` e outros)        |
 | `npm run preview`        | Serve a build do app localmente (http://localhost:4173)                      |
 | `npm run test`           | Testes (Vitest) do domínio, do app e da API                                  |
 | `npm run test:coverage`  | Os mesmos testes com cobertura (HTML em `coverage/` de cada pacote)          |

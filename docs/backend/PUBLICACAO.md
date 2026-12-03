@@ -22,7 +22,8 @@ PROJETO=medicore-hml          # o nome que você escolher
 REGIAO=southamerica-east1     # São Paulo (D23)
 gcloud config set project "$PROJETO"
 gcloud services enable run.googleapis.com sqladmin.googleapis.com secretmanager.googleapis.com \
-  artifactregistry.googleapis.com cloudscheduler.googleapis.com iamcredentials.googleapis.com
+  artifactregistry.googleapis.com cloudscheduler.googleapis.com iamcredentials.googleapis.com \
+  cloudkms.googleapis.com
 gcloud artifacts repositories create medicore --repository-format=docker --location="$REGIAO"
 ```
 
@@ -30,7 +31,9 @@ gcloud artifacts repositories create medicore --repository-format=docker --locat
 
 ```sh
 gcloud sql instances create medicore-hml --database-version=POSTGRES_16 --region="$REGIAO" \
-  --edition=enterprise --tier=db-g1-small --storage-auto-increase
+  --edition=enterprise --tier=db-g1-small --storage-auto-increase \
+  --ssl-mode=ENCRYPTED_ONLY \
+  --backup-start-time=05:00 --enable-point-in-time-recovery --retained-transaction-log-days=7
 gcloud sql users set-password postgres --instance=medicore-hml --prompt-for-password
 for AMB in homologacao demonstracao; do
   gcloud sql databases create "medicore_$AMB" --instance=medicore-hml
@@ -62,6 +65,38 @@ for AMB in homologacao demonstracao; do
   openssl rand -base64 48 | tr -d '\n' | gcloud secrets create "medicore-$AMB-rotinas-chave" --data-file=-
 done
 ```
+
+Fase 30: na instância, `--ssl-mode=ENCRYPTED_ONLY` recusa conexão sem TLS. O soquete do Cloud SQL já passa pelo túnel criptografado do conector. Fora dele, use `sslmode=verify-full`: a API não sobe num ambiente publicado sem uma das duas formas. Backup e restauração: `docs/OPERACAO.md`.
+
+## 3b. Chave dos campos cifrados (Cloud KMS, Fase 30)
+
+CPF, telefone e e-mail de pacientes e médicos ficam cifrados no banco (BL-04.2). A chave de dados (32 bytes) é gerada uma vez por ambiente e guardada **cifrada pela chave do Cloud KMS**; a API pede ao KMS para abri-la na subida. A chave do KMS nunca sai do KMS.
+
+```sh
+gcloud kms keyrings create medicore --location="$REGIAO"
+for AMB in homologacao demonstracao; do
+  gcloud kms keys create "dados-$AMB" --keyring=medicore --location="$REGIAO" --purpose=encryption
+  # A chave de dados: gerada aqui, cifrada pelo KMS e guardada só cifrada (nunca em disco aberta).
+  openssl rand 32 \
+    | gcloud kms encrypt --key="dados-$AMB" --keyring=medicore --location="$REGIAO" \
+        --plaintext-file=- --ciphertext-file=- \
+    | base64 | tr -d '\n' \
+    | gcloud secrets create "medicore-$AMB-chave-dados-cifrada" --data-file=-
+done
+```
+
+Depois da seção 4 (que cria a conta de execução, `$EXEC`), dê a ela o papel de **abrir** (e só abrir) as chaves:
+
+```sh
+for AMB in homologacao demonstracao; do
+  gcloud kms keys add-iam-policy-binding "dados-$AMB" --keyring=medicore --location="$REGIAO" \
+    --member="serviceAccount:$EXEC" --role=roles/cloudkms.cryptoKeyDecrypter
+done
+```
+
+O workflow passa `KMS_CHAVE` (montada a partir de `GCP_PROJETO` e `GCP_REGIAO`) e o segredo `CHAVE_DADOS_CIFRADA`. Na primeira subida com a Fase 30, o `migrar.js` cifra os dados que já existiam (idempotente).
+
+> **Não apague a chave do KMS nem o segredo:** sem eles, os campos cifrados não abrem, inclusive nos backups. O KMS agenda a destruição com 30 dias de prazo; desfazer nesse prazo é possível (`gcloud kms keys versions restore`).
 
 ## 4. Contas de serviço e acesso do GitHub sem chave
 

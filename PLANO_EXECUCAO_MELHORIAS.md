@@ -65,7 +65,7 @@
 | Fase 27 | BL-01 Backend (4/4): navegador na API e ambientes | 2 | 15 | 5 | 🟨 | 16/11 | |
 | Fase 28 | BL-02 Autenticação e perfis | 7 | 21 | 8 | 🟨 | 17/11 | |
 | Fase 29 | BL-03 Auditoria (LGPD) | 5 | 11 | 4 | 🟨 | 17/11 | |
-| Fase 30 | BL-04 Criptografia, backup e guarda | 6 | 9 | 4 | ⬜ | | |
+| Fase 30 | BL-04 Criptografia, backup e guarda | 6 | 9 | 4 | 🟨 | 03/12 | |
 | Encerramento 1 | Versão 2.0.0 com dados reais | — | 6 | 1 | ⬜ | | |
 | **Onda 2** | **Próximo — versões 2.1 a 2.3** | | | **47** | | | |
 | Fase 31 | BL-10 Agenda por dia e bloqueios | 4 | 14 | 6 | ⬜ | | |
@@ -496,29 +496,29 @@ flowchart LR
 **Objetivo:** dados protegidos em trânsito, em repouso e contra perda; liberar a produção com dados reais. **Duração:** 4 dias. **Branch:** `feat/fase-30-criptografia-backup`. **Especificação:** BL-04, D33.
 
 ### 30.0 Abertura
-- [ ] **30.0.1** 👤 Criar a branch; 👤 criar a chave no Cloud KMS (D23)
+- [ ] **30.0.1** 👤 Criar a branch; 👤 criar a chave no Cloud KMS (D23) — *branch criada; comandos do KMS em `docs/backend/PUBLICACAO.md` (seção 3b); 👤 rodar no Google Cloud*
 
 ### 30.1 Criptografar em trânsito · BL-04.1
-- [ ] **30.1.1** HTTPS obrigatório com HSTS e cabeçalhos de segurança (CSP, `X-Content-Type-Options`, `Referrer-Policy`); TLS com o banco
+- [x] **30.1.1** HTTPS obrigatório com HSTS e cabeçalhos de segurança (CSP, `X-Content-Type-Options`, `Referrer-Policy`); TLS com o banco
 
 ### 30.2 Criptografar campos sensíveis · BL-04.2
-- [ ] **30.2.1** ⭐ Criptografia de campo para CPF, CNS, documentos, telefone e e-mail; hash com sal para busca e unicidade
-- [ ] **30.2.2** Migração dos dados de homologação e demonstração; busca por CPF continua funcionando
+- [x] **30.2.1** ⭐ Criptografia de campo para CPF, CNS, documentos, telefone e e-mail; hash com sal para busca e unicidade
+- [x] **30.2.2** Migração dos dados de homologação e demonstração; busca por CPF continua funcionando
 
 ### 30.3 Fazer backup · BL-04.3
-- [ ] **30.3.1** 👤 PITR de 7 dias no Cloud SQL e cópia diária em bucket de outro projeto (São Paulo, bloqueio de retenção) por 35 dias; alerta de falha (D33)
+- [ ] **30.3.1** 👤 PITR de 7 dias no Cloud SQL e cópia diária em bucket de outro projeto (São Paulo, bloqueio de retenção) por 35 dias; alerta de falha (D33) — *código pronto: rotina `copia` da API (exporta com a data no nome e alerta se a de ontem falhou); 👤 criar o bucket, o projeto e as permissões (`docs/OPERACAO.md`, seção 1)*
 
 ### 30.4 Testar a restauração · BL-04.4
-- [ ] **30.4.1** ⭐ Roteiro de restauração em `docs/OPERACAO.md`; restaurar em ambiente isolado; conferir contagens e invariantes; cronometrar · ✔ < 4 h
+- [x] **30.4.1** ⭐ Roteiro de restauração em `docs/OPERACAO.md`; restaurar em ambiente isolado; conferir contagens e invariantes; cronometrar · ✔ < 4 h
 
 ### 30.5 Guardar e descartar · BL-04.5
-- [ ] **30.5.1** 👤 Política de guarda aprovada pelo jurídico, em `docs/POLITICA_DADOS.md`
+- [ ] **30.5.1** 👤 Política de guarda aprovada pelo jurídico, em `docs/POLITICA_DADOS.md` — *minuta pronta; a retenção A15 deixou de rodar na produção (apagaria o prontuário)*
 
 ### 30.6 Plano de incidente · BL-04.6
-- [ ] **30.6.1** 👤 Plano de resposta a incidente aprovado (conter, avaliar, comunicar à ANPD e aos titulares, registrar)
+- [ ] **30.6.1** 👤 Plano de resposta a incidente aprovado (conter, avaliar, comunicar à ANPD e aos titulares, registrar) — *minuta pronta em `docs/PLANO_INCIDENTE.md` (prazos da Resolução CD/ANPD nº 15/2024)*
 
 ### 30.F Fechamento
-- [ ] **30.F.1** Varredura de TLS e cabeçalhos sem achado; `docs/PR_FASE_30.md`; painel; backlog (BL-04 ✅); 👤 PR mesclado
+- [ ] **30.F.1** Varredura de TLS e cabeçalhos sem achado; `docs/PR_FASE_30.md`; painel; backlog (BL-04 ✅); 👤 PR mesclado — *cabeçalhos conferidos nos testes (API e app com o CSP da Vercel); 👤 varredura `testssl.sh` nos endereços publicados (`docs/OPERACAO.md`, seção 4) e merge*
 
 ## Encerramento 1 — Versão 2.0.0
 
@@ -1370,4 +1370,5 @@ flowchart LR
 | 16/11/2026 | Fase 27 | Decisões do usuário: (1) chave `VITE_API_URL` — com ela o app usa a API, sem ela continua no navegador (o merge não quebra a demonstração da Vercel); (2) preparar a publicação (workflow do Cloud Run + guia `gcloud`). Feito: troca dos 15 serviços no build, recarga D26, E-22 com reenvio, aviso único, CORS, rotas de teste, rotina das rotinas para o Cloud Scheduler, restauração diária da demonstração. Cenários 1–10 contra a API, 3 rodadas verdes; 139 e2e no modo navegador; API 329, domínio 233, app 552; Lighthouse ≥ 96; carga real p95 35 ms. Achados: 304 em detalhes com prazo calculado (o botão "Desfazer alta" ficava depois do prazo); a linha de comando da semeadura rodava dentro do pacote da API; fila redesenhada a cada resposta. Pendente (👤): Google Cloud, variáveis no GitHub e na Vercel, sessão de uso 27.V.1 |
 | 17/11/2026 | Fase 28 | Login no modo API: Argon2id, bloqueio por e-mail, sessão em cookie com código de segurança, MFA por TOTP (Administrador e Gestão), convite, senha nova, administração de usuários, 7 perfis conferidos em todas as rotas (negado por padrão), CPF oculto sem `pacientes.verCpf`, autor com `autorId`. O app chama `/api` no próprio endereço (`middleware.ts` na Vercel, proxy do Vite). API 372 testes (97,6%), domínio 241 (96,4%), app 582 (91,4%); e2e modo API 20 + 1 pulado, modo navegador 139; pacote 156,0 kB (navegador) e 147,5 kB (API). Achado: o cliente HTTP tratava falha de rede (status 0) como sucesso; corrigido. Pendente: 👤 ZAP na homologação, conta de e-mail (opcional), `VITE_API_URL=/` e `API_ORIGEM` na Vercel |
 | 17/11/2026 | Fase 29 | Auditoria: gatilho por tabela no banco (antes → depois na mesma transação, contexto por `SET LOCAL` no começo de toda transação, CPF mascarado, sem senha), leituras sensíveis gravadas antes da resposta, Configurações → Auditoria com filtros e CSV, histórico de acesso no paciente, relatório ao titular (imprimir/PDF), selo diário com cadeia de hash e conferência mensal. API 390 testes (97,8%), domínio 244 (96,5%), app 591 (91,6%); e2e modo API 23 + 1 pulado, navegador 139; 1 milhão de registros: consulta por paciente < 1 s; pacote 156,4 kB / 147,7 kB. Pendente: 👤 prazo de guarda com o jurídico |
+| 03/12/2026 | Fase 30 | Criptografia de campo (AES-256-GCM determinístico, índice cego para busca e unicidade, chave aberta pelo Cloud KMS; CPF, telefone e e-mail de pacientes e médicos), migração que cifra o que existe, cabeçalhos de segurança na API e no app (CSP estrito no `vercel.json`, conferido no e2e), TLS obrigatório com o banco, rotina `copia` (exportação diária com alerta), conferência de restauração (ensaio local ~1 s), minutas da política de guarda e do plano de incidente. Achados: a retenção A15 apagaria o prontuário (desligada na produção, BL-04.5); o zod 4 usava `new Function` (modo `jitless`); o gatilho da auditoria comparava valores mascarados (corrigido na `0006`); a busca por parte do CPF/telefone deixa de existir no modo API. API 410 testes (97,7%), domínio 244 (96,5%), app 594 (91,6%); e2e modo API 24 + 1 pulado, navegador 140; pacote 156,4 kB / 147,7 kB (sem mudança). Pendente: 👤 KMS, bucket das cópias, restauração no Cloud SQL, jurídico, `testssl.sh` |
 | | | |
