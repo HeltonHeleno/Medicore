@@ -38,7 +38,9 @@ export default defineConfig({
   testDir: './e2e',
   // Modo API: só os cenários de ponta a ponta (27.T.1), um de cada vez.
   // Fase 28: e o acesso (login, MFA, sessão, perfis), que só existe no modo API.
-  ...(API ? { testMatch: /(cenario\d+-.*|acesso)\.spec\.ts/ } : { testIgnore: /acesso\.spec\.ts/ }),
+  ...(API
+    ? { testMatch: /(cenario\d+-.*|acesso|cabecalhos)\.spec\.ts/ }
+    : { testIgnore: /acesso\.spec\.ts/ }),
   fullyParallel: !API,
   forbidOnly: !!process.env.CI,
   retries: 0,
