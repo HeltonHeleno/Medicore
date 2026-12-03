@@ -28,6 +28,8 @@ await build({
     semear: join(RAIZ, 'src', 'banco', 'semear-cli.ts'),
     // Fase 28: a conta do primeiro administrador (mostra o link do primeiro acesso).
     'primeiro-administrador': join(RAIZ, 'src', 'acesso', 'primeiro-administrador-cli.ts'),
+    // Fase 30: a conferência do teste de restauração (docs/OPERACAO.md).
+    'conferir-restauracao': join(RAIZ, 'src', 'seguranca', 'conferir-restauracao-cli.ts'),
   },
   outdir: join(RAIZ, 'dist'),
   bundle: true,

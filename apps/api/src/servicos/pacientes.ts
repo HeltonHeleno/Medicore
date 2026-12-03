@@ -2,6 +2,7 @@
  * Fase 25 (25.1.1) — Pacientes no servidor (P1–P5, R-P1–R-P6, R-X2, R-X3).
  * Mesmas regras de `apps/web/src/services/pacientes.ts`; as gravações são uma transação do banco.
  */
+import { decifrarCampo, indicePara } from '../seguranca/campos';
 import { janela, paginado } from '@medicore/dominio/contrato/lista';
 import type { filtrosPacientes } from '@medicore/dominio/contrato/cadastros';
 import { ErroConflito, type PendenciaModulo } from '@medicore/dominio/erros';
@@ -14,7 +15,7 @@ import { nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
 import { gerarId } from '@medicore/dominio/utils/id';
 import { ocultarCpf } from '@medicore/dominio/utils/mascaras';
 import { somenteDigitos } from '@medicore/dominio/utils/validacao';
-import { and, asc, count, desc, eq, gte, ne, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Banco } from '../banco/conexao';
 import { deLinha } from '../banco/conversao';
@@ -53,16 +54,21 @@ function idadeSql(hoje: string): SQL<number> {
 }
 
 /**
- * A4 (como `filtrarPorTermo`): 3+ dígitos e nenhuma letra → só os dígitos do CPF e do telefone;
- * senão, cada palavra (sem acentos nem maiúsculas) aparece no nome ou no nome social.
+ * A4 (como `filtrarPorTermo`): 3+ dígitos e nenhuma letra → CPF ou telefone; senão, cada palavra
+ * (sem acentos nem maiúsculas) aparece no nome ou no nome social.
+ *
+ * Fase 30 (BL-04.2): CPF e telefone ficam cifrados, então a busca por dígitos é **exata** (o CPF
+ * inteiro ou o telefone inteiro), pelo índice cego. O nome continua com busca por partes.
  */
 export function buscaPaciente(termo: string | undefined): SQL | undefined {
   const bruto = (termo ?? '').trim();
   if (!bruto) return undefined;
   const digitos = somenteDigitos(bruto);
   if (digitos.length >= 3 && !/\p{L}/u.test(bruto)) {
-    const padrao = `%${digitos}%`;
-    return sql`(${pacientes.cpf} like ${padrao} or regexp_replace(${pacientes.telefone}, '\\D', '', 'g') like ${padrao})`;
+    return or(
+      eq(pacientes.cpfHash, indicePara('pacientes', 'cpf', digitos)),
+      eq(pacientes.telefoneHash, indicePara('pacientes', 'telefone', digitos)),
+    );
   }
   const alvo = sql`regexp_replace(lower(unaccent(${pacientes.nome} || ' ' || coalesce(${pacientes.nomeSocial}, ''))), '\\s+', ' ', 'g')`;
   return and(
@@ -134,9 +140,9 @@ export async function listarPacientes(
   const itens: PacienteResumo[] = linhas.map((l) => ({
     id: l.id,
     nomeExibicao: l.nomeExibicao,
-    cpfMascarado: ocultarCpf(l.cpf),
+    cpfMascarado: ocultarCpf(decifrarCampo('pacientes', 'cpf', l.cpf)),
     idade: Number(l.idade),
-    telefone: l.telefone,
+    telefone: decifrarCampo('pacientes', 'telefone', l.telefone),
     convenioNome: l.convenio.tipo === 'convenio' ? l.convenio.nome : t.convenio.particular,
     temAlergias: Boolean(l.alergias),
     ...(l.proxima ? { proximaConsulta: new Date(l.proxima).toISOString() } : {}),
@@ -157,7 +163,12 @@ export async function pacienteComCpf(
   const [p] = await banco
     .select({ id: pacientes.id, nomeExibicao: nomeExibicaoSql })
     .from(pacientes)
-    .where(and(eq(pacientes.cpf, cpf), ignorarId ? ne(pacientes.id, ignorarId) : undefined))
+    .where(
+      and(
+        eq(pacientes.cpfHash, indicePara('pacientes', 'cpf', cpf)),
+        ignorarId ? ne(pacientes.id, ignorarId) : undefined,
+      ),
+    )
     .limit(1);
   return p ?? null;
 }

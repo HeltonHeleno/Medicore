@@ -57,7 +57,7 @@ describe('tradutor de erros (24.3.2)', () => {
   it('erro do Drizzle: a restrição vira conflito; o resto vira 500 sem SQL nem valores', () => {
     const pg = Object.assign(new Error('duplicate key'), {
       code: '23505',
-      constraint: 'pacientes_cpf_unico',
+      constraint: 'pacientes_cpf_hash_unico',
     });
     const drizzle = Object.assign(new Error('Failed query: insert ... params: Ana,39053344705'), {
       query: 'insert into pacientes',

@@ -76,7 +76,7 @@ const POR_RESTRICAO: Record<
   string,
   { codigo: CodigoConflito; mensagem: () => string; campo?: string }
 > = {
-  pacientes_cpf_unico: {
+  pacientes_cpf_hash_unico: {
     codigo: 'cpf_duplicado',
     mensagem: () => t.erros.cpfDuplicado,
     campo: 'cpf',
@@ -86,7 +86,7 @@ const POR_RESTRICAO: Record<
     mensagem: () => t.erros.crmDuplicado,
     campo: 'crm.numero',
   },
-  medicos_email_unico: {
+  medicos_email_hash_unico: {
     codigo: 'email_duplicado',
     mensagem: () => t.erros.emailDuplicado,
     campo: 'email',

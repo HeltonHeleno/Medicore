@@ -13,6 +13,13 @@ import { usarApi } from '../apoio/cliente';
 
 const { cliente } = usarApi('2026-11-09T08:00:00-03:00');
 
+/** Fase 30: um CPF e um telefone inteiros dos dados de exemplo (a busca exata acha). */
+const CPF_INTEIRO = semearPacientes()[0]!.cpf.replace(
+  /(\d{3})(\d{3})(\d{3})(\d{2})/,
+  '$1.$2.$3-$4',
+);
+const TELEFONE_INTEIRO = semearPacientes()[1]!.telefone;
+
 const TERMOS = [
   'joao',
   'JOÃO',
@@ -44,11 +51,22 @@ async function todas<T>(buscar: (pagina: number) => Promise<{ itens: T[]; total:
 }
 
 describe('pacientes: busca e ordem iguais às das telas', () => {
-  it.each(TERMOS)('busca "%s"', async (termo) => {
-    const esperado = filtrarPorTermo(semearPacientes(), termo, {
-      textos: (p) => [p.nome, p.nomeSocial],
-      digitos: (p) => [p.cpf, p.telefone],
-    }).map((p) => p.id);
+  it.each([...TERMOS, CPF_INTEIRO, TELEFONE_INTEIRO])('busca "%s"', async (termo) => {
+    // Fase 30: CPF e telefone ficam cifrados no servidor, então a busca por dígitos é exata (o
+    // valor inteiro, pelo índice cego). A busca por nome continua igual à das telas.
+    const soDigitos = /\d{3}/.test(termo.replace(/\D/g, '')) && !/\p{L}/u.test(termo);
+    const esperado = soDigitos
+      ? semearPacientes()
+          .filter((p) =>
+            [p.cpf, p.telefone].some((v) => v.replace(/\D/g, '') === termo.replace(/\D/g, '')),
+          )
+          .map((p) => p.id)
+      : filtrarPorTermo(semearPacientes(), termo, {
+          textos: (p) => [p.nome, p.nomeSocial],
+          digitos: (p) => [p.cpf, p.telefone],
+        }).map((p) => p.id);
+    if (termo === CPF_INTEIRO || termo === TELEFONE_INTEIRO)
+      expect(esperado.length).toBeGreaterThan(0);
     const obtido = await todas((pagina) =>
       cliente.listarPacientes({ busca: termo, status: 'todos', porPagina: 100, pagina }),
     );

@@ -11,6 +11,7 @@
  * 3. O CPF completo só sai para quem tem `pacientes.verCpf`; para os outros, "***.982.247-**".
  *    Quem edita sem ver o CPF devolve o valor oculto, e a API mantém o que está gravado.
  */
+import { deLinha } from '../banco/conversao';
 import { ErroPermissao, ErroSessao } from '@medicore/dominio/erros';
 import { ta } from '@medicore/dominio/i18n/pt-BR/acesso';
 import { pode, type Acao } from '@medicore/dominio/permissoes';
@@ -164,8 +165,10 @@ async function manterCpfOculto(banco: Banco, requisicao: FastifyRequest) {
     .from(pacientes)
     .where(eq(pacientes.id, id));
   if (!atual) return;
-  if (oculto(corpo.cpf)) corpo.cpf = atual.cpf;
+  // Fase 30: o CPF gravado está cifrado; volta aberto para a validação do domínio.
+  const gravado = deLinha<{ cpf: string; responsavel?: { cpf?: string } }>(pacientes, atual);
+  if (oculto(corpo.cpf)) corpo.cpf = gravado.cpf;
   if (responsavel && oculto(responsavel.cpf)) {
-    responsavel.cpf = (atual.responsavel as { cpf?: string } | null)?.cpf ?? '';
+    responsavel.cpf = gravado.responsavel?.cpf ?? '';
   }
 }

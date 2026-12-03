@@ -50,7 +50,7 @@ describe('migrações', () => {
     await migrar(b.urlDono);
     const depois = await linhas(sql`select count(*)::int as n from drizzle.__drizzle_migrations`);
     expect(depois).toEqual(antes);
-    expect(antes[0]!.n).toBe(6); // 0000 a 0005 (inicial, restrições, busca, rotinas, acesso, auditoria)
+    expect(antes[0]!.n).toBe(7); // 0000 a 0006 (inicial, restrições, busca, rotinas, acesso, auditoria, cifra)
   });
 
   it('a migração 0001 cria o EXCLUDE, o papel da aplicação e a colação pt-BR', async () => {

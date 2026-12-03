@@ -3,6 +3,7 @@
  * de erros transforma a recusa no conflito do domínio. O usuário da aplicação não altera nem
  * apaga movimentações (R-F9).
  */
+import { paraGravar } from '../src/banco/conversao';
 import { ErroConflito } from '@medicore/dominio/erros';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,28 +44,39 @@ afterAll(async () => {
 describe('restrições do banco (D25)', () => {
   it('CPF único (R-P1) → cpf_duplicado', async () => {
     const [p] = d().pacientes;
-    const erro = await recusa(() => b.app.insert(e.pacientes).values({ ...p!, id: 'pac-outro' }));
-    expect(erro).toMatchObject({ code: '23505', constraint: 'pacientes_cpf_unico' });
+    // Fase 30: a unicidade é do índice cego do CPF (preenchido por `paraGravar`).
+    const erro = await recusa(() =>
+      b.app
+        .insert(e.pacientes)
+        .values(paraGravar(e.pacientes, { ...p!, id: 'pac-outro' }) as never),
+    );
+    expect(erro).toMatchObject({ code: '23505', constraint: 'pacientes_cpf_hash_unico' });
     expect(conflitoDoBanco(erro)).toMatchObject({ codigo: 'cpf_duplicado', campo: 'cpf' });
   });
 
   it('CRM (número + UF) e e-mail únicos (R-M1) → crm_duplicado / email_duplicado', async () => {
     const [m] = d().medicos;
     const crm = await recusa(() =>
-      b.app.insert(e.medicos).values({ ...m!, id: 'med-outro', email: 'outro@exemplo.com' }),
+      b.app
+        .insert(e.medicos)
+        .values(
+          paraGravar(e.medicos, { ...m!, id: 'med-outro', email: 'outro@exemplo.com' }) as never,
+        ),
     );
     expect(crm).toMatchObject({ code: '23505', constraint: 'medicos_crm_unico' });
     expect(conflitoDoBanco(crm)?.codigo).toBe('crm_duplicado');
 
     const email = await recusa(() =>
-      b.app.insert(e.medicos).values({
-        ...m!,
-        id: 'med-outro',
-        crm: { numero: '999999', uf: 'SP' },
-        email: m!.email.toUpperCase(),
-      }),
+      b.app.insert(e.medicos).values(
+        paraGravar(e.medicos, {
+          ...m!,
+          id: 'med-outro',
+          crm: { numero: '999999', uf: 'SP' },
+          email: m!.email.toUpperCase(),
+        }) as never,
+      ),
     );
-    expect(email).toMatchObject({ code: '23505', constraint: 'medicos_email_unico' });
+    expect(email).toMatchObject({ code: '23505', constraint: 'medicos_email_hash_unico' });
     expect(conflitoDoBanco(email)?.codigo).toBe('email_duplicado');
   });
 

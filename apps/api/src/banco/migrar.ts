@@ -4,6 +4,8 @@
  */
 import { fileURLToPath } from 'node:url';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { carregarChaves } from '../seguranca/chaves';
+import { cifrarDadosExistentes } from '../seguranca/cifrar-existentes';
 import { conectar, desconectar } from './conexao';
 
 /** `apps/api/drizzle`, tanto rodando de `src/banco/` (tsx) quanto de `dist/` (build). */
@@ -30,5 +32,18 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   await migrar(url);
   console.log('Migrações aplicadas.');
+  // Fase 30 (30.2.2): cifra o que ainda estiver em texto aberto (idempotente).
+  const origem = await carregarChaves({
+    KMS_CHAVE: process.env.KMS_CHAVE || undefined,
+    CHAVE_DADOS_CIFRADA: process.env.CHAVE_DADOS_CIFRADA || undefined,
+    CHAVE_DADOS: process.env.CHAVE_DADOS || undefined,
+  });
+  const banco = conectar(url, 1);
+  try {
+    const cifrados = await cifrarDadosExistentes(banco);
+    console.log(`Campos cifrados (chave: ${origem}):`, cifrados);
+  } finally {
+    await desconectar(banco);
+  }
 }
 /* v8 ignore stop */

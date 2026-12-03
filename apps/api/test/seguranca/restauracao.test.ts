@@ -1,0 +1,111 @@
+/**
+ * Fase 30 (30.4.1, BL-04.4) — Ensaio de restauração: cópia com `pg_dump`, restauração com
+ * `pg_restore` num banco isolado e a conferência (contagens, invariantes A17, cadeia da auditoria,
+ * chave dos campos cifrados), cronometrada. É o mesmo roteiro do `docs/OPERACAO.md`, em escala de
+ * teste; no Cloud SQL, a cópia vem do backup (PITR ou exportação diária).
+ */
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { sql } from 'drizzle-orm';
+import pg from 'pg';
+import { afterAll, afterEach, beforeAll, describe, expect, inject, it, vi } from 'vitest';
+import { registrarAcesso, selarDias } from '../../src/auditoria/servico';
+import { conectar, desconectar, type Banco } from '../../src/banco/conexao';
+import { semear } from '../../src/banco/semear';
+import { definirChaveMestra, usarChaveDeDesenvolvimento } from '../../src/seguranca/cifra';
+import { conferirRestauracao, contarTabelas } from '../../src/seguranca/conferir-restauracao';
+import { criarBancoDeTeste, type BancoDeTeste } from '../apoio/banco';
+
+const BIN = '/usr/lib/postgresql/16/bin';
+const pasta = mkdtempSync(join(tmpdir(), 'medicore-restauracao-'));
+const NOME_RESTAURADO = `medicore_restaurado_${process.pid}`;
+
+let b: BancoDeTeste;
+let restaurado: Banco;
+let servidor: string;
+
+async function administrar(comando: string) {
+  const c = new pg.Client({ connectionString: servidor });
+  await c.connect();
+  try {
+    await c.query(comando);
+  } finally {
+    await c.end();
+  }
+}
+
+const urlDe = (nome: string) => {
+  const u = new URL(servidor);
+  u.pathname = `/${nome}`;
+  return u.toString();
+};
+
+beforeAll(async () => {
+  servidor = inject('urlServidorPostgres');
+  b = await criarBancoDeTeste();
+}, 60_000);
+afterAll(async () => {
+  if (restaurado) await desconectar(restaurado);
+  await administrar(`DROP DATABASE IF EXISTS ${NOME_RESTAURADO} WITH (FORCE)`);
+  await b.encerrar();
+  rmSync(pasta, { recursive: true, force: true });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  usarChaveDeDesenvolvimento();
+});
+
+describe('ensaio de restauração (BL-04.4)', () => {
+  it('cópia → restauração isolada → tudo confere, e o tempo fica medido', async () => {
+    // A origem: dados de exemplo, trilha com um dia selado.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-01T12:00:00.000Z'));
+    await semear(b.dono);
+    await registrarAcesso(b.app, { acao: 'leitura', entidade: 'pacientes', detalhe: 'cadastro' });
+    vi.setSystemTime(new Date('2026-12-02T12:00:00.000Z'));
+    expect(await selarDias(b.app)).toEqual(['2026-12-01']);
+    const esperado = await contarTabelas(b.dono);
+    expect(esperado.pacientes).toBeGreaterThan(0);
+
+    const inicio = performance.now();
+    const arquivo = join(pasta, 'medicore.dump');
+    execFileSync(`${BIN}/pg_dump`, ['-Fc', '-f', arquivo, b.urlDono]);
+    await administrar(`CREATE DATABASE ${NOME_RESTAURADO}`);
+    execFileSync(`${BIN}/pg_restore`, ['--exit-on-error', '-d', urlDe(NOME_RESTAURADO), arquivo]);
+    restaurado = conectar(urlDe(NOME_RESTAURADO), 2);
+    const r = await conferirRestauracao(restaurado, esperado);
+    const total = (performance.now() - inicio) / 1000;
+
+    expect(r).toMatchObject({
+      ok: true,
+      diferencas: [],
+      invariantes: { violacoes: 0 },
+      auditoria: { diasConferidos: 1, violacoes: [] },
+    });
+    expect(r.cifra.conferidos).toBeGreaterThan(0);
+    expect(r.contagens).toEqual(esperado);
+    // Meta do D33: menos de 4 h. Aqui, em escala de teste, segundos.
+    expect(total).toBeLessThan(4 * 3600);
+    console.info(
+      `Ensaio de restauração: ${total.toFixed(1)} s (cópia, restauração e conferência).`,
+    );
+  }, 120_000);
+
+  it('a conferência acusa registro faltando, trilha adulterada e chave errada', async () => {
+    const esperado = await contarTabelas(restaurado);
+    await restaurado.execute(
+      sql`delete from atividades where id in (select id from atividades limit 1)`,
+    );
+    await restaurado.execute(sql`update auditoria set detalhe = 'outro'`);
+    definirChaveMestra(Buffer.alloc(32, 3));
+    const r = await conferirRestauracao(restaurado, esperado);
+    expect(r.ok).toBe(false);
+    expect(r.diferencas).toEqual([
+      { tabela: 'atividades', esperado: esperado.atividades, encontrado: esperado.atividades! - 1 },
+    ]);
+    expect(r.auditoria.violacoes).toEqual(['2026-12-01']);
+    expect(r.cifra.erro).toMatch(/decifrar/);
+  });
+});

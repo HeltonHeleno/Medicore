@@ -9,6 +9,7 @@
  * Uso: `npm run db:semear` (`semear-cli.ts`; recusa se o banco já tiver pacientes, a não ser com
  * `--substituir`).
  */
+import { paraGravar } from './conversao';
 import { semearAtividades } from '@medicore/dominio/seeds/atividades';
 import { semearConsultas } from '@medicore/dominio/seeds/consultas';
 import { semearMedicos } from '@medicore/dominio/seeds/medicos';
@@ -53,8 +54,10 @@ async function inserirEmLotes<T extends PgTable>(
   tabela: T,
   linhas: readonly PgInsertValue<T>[],
 ) {
-  for (let i = 0; i < linhas.length; i += 200) {
-    await tx.insert(tabela).values(linhas.slice(i, i + 200));
+  // Fase 30: os dados de exemplo também vão cifrados.
+  const cifradas = linhas.map((l) => paraGravar(tabela, l as Record<string, unknown>));
+  for (let i = 0; i < cifradas.length; i += 200) {
+    await tx.insert(tabela).values(cifradas.slice(i, i + 200) as never);
   }
 }
 
