@@ -1,5 +1,13 @@
 import { usePermissao } from '../../hooks/useSessao';
-import { AlertTriangle, CalendarClock, CheckCircle2, Eye, UserX, XCircle } from 'lucide-react';
+import {
+  AlertTriangle,
+  CalendarClock,
+  CalendarX,
+  CheckCircle2,
+  Eye,
+  UserX,
+  XCircle,
+} from 'lucide-react';
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { useOrigem } from '../../hooks/useFiltrosUrl';
@@ -145,6 +153,12 @@ function ItemAgenda({
             <p className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-semibold text-danger">
               <CalendarClock size={14} aria-hidden />
               {a.aguardandoRegistro}
+            </p>
+          )}
+          {c.emBloqueio && (
+            <p className="mt-1 inline-flex items-center gap-1 text-[12.5px] font-semibold text-warning">
+              <CalendarX size={14} aria-hidden />
+              {a.emBloqueio}
             </p>
           )}
         </div>

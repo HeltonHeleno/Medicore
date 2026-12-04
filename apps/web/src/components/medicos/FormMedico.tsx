@@ -18,6 +18,7 @@ import { InputMascarado } from '../ui/form/InputMascarado';
 import { ResumoErros } from '../ui/form/ResumoErros';
 import { SecaoFormulario } from '../ui/form/SecaoFormulario';
 import { Select } from '../ui/form/Select';
+import { caminhoJanela } from './dias';
 import { EditorDisponibilidade } from './EditorDisponibilidade';
 import { valoresDoMedico, type ValoresMedico } from './valoresMedico';
 
@@ -32,12 +33,18 @@ const ROTULOS: Record<string, string> = {
   telefone: c.telefone,
   email: c.email,
   departamentoId: c.departamento,
-  'disponibilidade.diasSemana': c.dias,
-  'disponibilidade.inicio': c.inicio,
-  'disponibilidade.fim': c.fim,
-  'disponibilidade.pausa.inicio': c.pausaInicio,
-  'disponibilidade.pausa.fim': c.pausaFim,
+  'disponibilidade.semana': c.horariosPorDia,
   'disponibilidade.duracaoPadraoMin': c.duracao,
+  // Fase 31: cada dia e cada horário (o `ResumoErros` mostra "Segunda-feira, horário 2: Fim").
+  ...Object.fromEntries(
+    t.diasSemanaLongo.flatMap((longo, dia) => [
+      [`disponibilidade.semana.${dia}`, longo],
+      ...[0, 1, 2].flatMap((i) => [
+        [caminhoJanela(dia, i, 'inicio'), c.janela(longo, i + 1, c.inicioJanela)],
+        [caminhoJanela(dia, i, 'fim'), c.janela(longo, i + 1, c.fimJanela)],
+      ]),
+    ]),
+  ),
 };
 
 interface FormMedicoProps {

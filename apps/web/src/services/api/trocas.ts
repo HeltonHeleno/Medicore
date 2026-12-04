@@ -4,6 +4,8 @@ export const SERVICOS_DO_MODO_API = [
   'pacientes',
   'medicos',
   'consultas',
+  // Fase 31: bloqueios de agenda.
+  'bloqueios',
   'atividades',
   'painel',
   'leitos',

@@ -118,6 +118,12 @@ const rotasConsultas: RouteObject = {
       handle: handle(t.agenda.nova),
     },
     {
+      // Fase 31 (BL-10.2–10.4)
+      path: 'bloqueios',
+      lazy: pagina(() => import('./pages/consultas/Bloqueios')),
+      handle: handle(t.agenda.bloqueiosTitulo, t.agenda.bloqueiosLink),
+    },
+    {
       path: ':id',
       handle: handle(t.agenda.detalhe),
       children: [

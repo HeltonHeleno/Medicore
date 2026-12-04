@@ -8,7 +8,6 @@ import type { DadosMedico, EntradaMedico } from '@medicore/dominio/schemas/medic
 import type {
   Consulta,
   Departamento,
-  DiaSemana,
   Disponibilidade,
   FiltrosMedicos,
   Medico,
@@ -58,12 +57,11 @@ async function validar(entrada: EntradaMedico): Promise<DadosMedico> {
   return r.data;
 }
 
-/** O zod devolve `number[]`; aqui os dias já foram validados (0–6). */
+/** O zod devolve `number`; aqui a duração já foi validada (uma das durações padrão). */
 const paraMedico = (dados: DadosMedico) => ({
   ...dados,
   disponibilidade: {
     ...dados.disponibilidade,
-    diasSemana: dados.disponibilidade.diasSemana as DiaSemana[],
     duracaoPadraoMin: dados.disponibilidade.duracaoPadraoMin as Disponibilidade['duracaoPadraoMin'],
   },
 });

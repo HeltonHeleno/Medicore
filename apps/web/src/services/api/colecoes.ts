@@ -6,3 +6,4 @@ export const repoPacientes = { nome: 'pacientes' } as const;
 export const repoMedicos = { nome: 'medicos' } as const;
 export const repoConsultas = { nome: 'consultas' } as const;
 export const repoAtividades = { nome: 'atividades' } as const;
+export const repoBloqueios = { nome: 'bloqueios' } as const;

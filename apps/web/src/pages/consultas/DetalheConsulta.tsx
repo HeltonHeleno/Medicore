@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarClock } from 'lucide-react';
+import { ArrowLeft, CalendarClock, CalendarX } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { AcoesConsulta } from '../../components/consultas/AcoesConsulta';
 import { LinhaDoTempoConsulta } from '../../components/consultas/LinhaDoTempoConsulta';
@@ -67,6 +67,12 @@ export default function DetalheConsulta() {
           <p className="flex items-center gap-2 rounded-[var(--radius-card)] border border-danger/30 bg-danger-bg px-4 py-3 text-[14px] font-medium text-danger">
             <CalendarClock size={17} aria-hidden />
             {a.aguardandoRegistro}
+          </p>
+        )}
+        {c.emBloqueio && (
+          <p className="flex items-center gap-2 rounded-[var(--radius-card)] border border-warning/40 bg-card px-4 py-3 text-[14px] font-medium text-warning">
+            <CalendarX size={17} aria-hidden />
+            {a.emBloqueioDetalhe}
           </p>
         )}
         <AlertaAlergias alergias={c.pacienteAlergias} />

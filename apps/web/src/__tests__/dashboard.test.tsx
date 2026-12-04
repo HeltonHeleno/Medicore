@@ -68,7 +68,7 @@ describe('KpiCards', () => {
     const regiao = screen.getByRole('region', { name: 'Indicadores do dia' });
     const plantao = repoMedicos
       .todos()
-      .filter((m) => m.ativo && m.disponibilidade.diasSemana.includes(1)).length;
+      .filter((m) => m.ativo && m.disponibilidade.semana[1]!.length > 0).length;
     // 120 pacientes de exemplo (30 da D6 + 90 da D13), 3 inativos.
     const total = within(regiao).getByRole('heading', {
       name: 'Total de pacientes',
@@ -111,14 +111,18 @@ describe('KpiCards', () => {
     const medicos = screen.getByRole('heading', { name: 'Médicos de plantão' }).parentElement!;
     const antes = repoMedicos
       .todos()
-      .filter((m) => m.ativo && m.disponibilidade.diasSemana.includes(1)).length;
+      .filter((m) => m.ativo && m.disponibilidade.semana[1]!.length > 0).length;
     await waitFor(() => expect(medicos).toHaveTextContent(String(antes)));
     const alvo = repoMedicos
       .todos()
-      .find((m) => m.ativo && m.disponibilidade.diasSemana.includes(1))!;
+      .find((m) => m.ativo && m.disponibilidade.semana[1]!.length > 0)!;
     transacao(() =>
       repoMedicos.atualizar(alvo.id, {
-        disponibilidade: { ...alvo.disponibilidade, diasSemana: [2, 3] },
+        // Fase 31: deixa de atender às segundas.
+        disponibilidade: {
+          ...alvo.disponibilidade,
+          semana: alvo.disponibilidade.semana.map((js, dia) => (dia === 1 ? [] : js)),
+        },
       }),
     );
     await waitFor(() => expect(medicos).toHaveTextContent(String(antes - 1)));

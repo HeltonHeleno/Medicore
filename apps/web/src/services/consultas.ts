@@ -24,6 +24,7 @@ import {
   proximoDiaLivre,
   sobrepoe,
 } from '@medicore/dominio/utils/agenda';
+import { estaEmBloqueio, intervalosBloqueados } from '@medicore/dominio/utils/bloqueios';
 import {
   dataDoInstante,
   hojeNoFuso,
@@ -33,7 +34,7 @@ import {
 import { gerarId } from '@medicore/dominio/utils/id';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { registrarAtividade } from './atividades';
-import { repoConsultas, repoMedicos, repoPacientes } from './colecoes';
+import { repoBloqueios, repoConsultas, repoMedicos, repoPacientes } from './colecoes';
 import {
   ErroConcorrencia,
   ErroConflito,
@@ -66,6 +67,8 @@ export function detalhar(consulta: Consulta): ConsultaDetalhada {
     departamentoNome: nomeDepartamento(consulta.departamentoId),
     fim,
     atrasada: estaAtrasada(consulta.status, fim, agora()),
+    // Fase 31 (31.3.2): selo "Em bloqueio" até ser reagendada ou cancelada.
+    emBloqueio: estaEmBloqueio(consulta, repoBloqueios.todos(), agora()),
   };
 }
 
@@ -127,8 +130,14 @@ function validarAgenda(
   if (dados.data > somarDias(hojeNoFuso(), ANTECEDENCIA_MAX_DIAS)) {
     throw conflito('antecedencia_maxima', c.antecedenciaMaxima(ANTECEDENCIA_MAX_DIAS), 'data');
   }
-  // R-C2 / R-M4
-  const fora = motivoForaDaDisponibilidade(medico.disponibilidade, inicio, dados.duracaoMin);
+  // R-C2 / R-AG1 / A19 (bloqueios)
+  const fora = motivoForaDaDisponibilidade(
+    medico.disponibilidade,
+    inicio,
+    dados.duracaoMin,
+    intervalosBloqueados(repoBloqueios.todos(), medico.id),
+  );
+  if (fora === 'bloqueio') throw conflito('agenda_bloqueada', c.bloqueio, 'hora');
   if (fora) {
     throw conflito('fora_expediente', fora === 'pausa' ? c.pausa : c.foraExpediente, 'hora');
   }
@@ -220,11 +229,12 @@ function calcularHorarios(
     ocupacoesPaciente: pacienteId
       ? ocupacoes((x) => x.pacienteId === pacienteId, ignorarConsultaId)
       : undefined,
+    bloqueios: intervalosBloqueados(repoBloqueios.todos(), medicoId),
     agora: agora(),
   });
 }
 
-/** R-C5 / A1: grade do dia com o motivo de cada horário indisponível. */
+/** R-C5 / A19: grade do dia (janelas − bloqueios − consultas) com o motivo de cada indisponível. */
 export const horariosLivres = (
   medicoId: string,
   data: string,

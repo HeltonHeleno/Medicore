@@ -1,6 +1,7 @@
 import { SePode } from '../../components/acesso/SePode';
 import { ArrowLeft, CalendarDays, CalendarPlus, Pencil, UserCheck, UserX } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { BloqueiosMedico } from '../../components/bloqueios/BloqueiosMedico';
 import { AgendaMedico } from '../../components/medicos/AgendaMedico';
 import { GradeDisponibilidade } from '../../components/medicos/GradeDisponibilidade';
 import { IndicadoresMedico } from '../../components/medicos/IndicadoresMedico';
@@ -157,6 +158,7 @@ export default function DetalheMedico() {
           </Card>
         </div>
 
+        <BloqueiosMedico medico={{ id: medico.id, nomeExibicao: nome, ativo: medico.ativo }} />
         <VinculosMedico medicoId={medico.id} />
         <IndicadoresMedico medicoId={medico.id} />
         <AgendaMedico medico={medico} />

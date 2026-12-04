@@ -8,10 +8,11 @@
  * As migrações rodam em ordem, uma única vez, antes de qualquer coleção ser carregada.
  */
 import { gerarPacientesExtras } from '@medicore/dominio/seeds/pacientes-extras';
-import type { Paciente } from '@medicore/dominio/types';
+import type { Medico, Paciente } from '@medicore/dominio/types';
+import { disponibilidadeAtual } from '@medicore/dominio/utils/agenda';
 import { agora } from '@medicore/dominio/utils/relogio';
 
-export const ESQUEMA_ATUAL = 2;
+export const ESQUEMA_ATUAL = 3;
 
 export interface AcessoStorage {
   ler: (chave: string) => string | null;
@@ -55,7 +56,33 @@ export const migracaoPacientesExtras: Migracao = {
   },
 };
 
-export const MIGRACOES: Migracao[] = [migracaoPacientesExtras];
+/**
+ * v3 (Fase 31, D36): a disponibilidade dos médicos passa do horário único com pausa para as
+ * janelas por dia da semana. Os horários livres ficam iguais (a pausa vira o espaço entre duas
+ * janelas). Médicos já no formato novo ficam como estão.
+ */
+export const migracaoJanelasPorDia: Migracao = {
+  para: 3,
+  executar(acesso) {
+    const chave = 'medicore:medicos:v1';
+    const bruto = acesso.ler(chave);
+    if (bruto === null) return; // ainda não semeado: a semente já vem no formato novo
+    let lista: Medico[];
+    try {
+      lista = JSON.parse(bruto) as Medico[];
+      if (!Array.isArray(lista)) return;
+    } catch {
+      return; // ilegível: o repositório trata (E-07)
+    }
+    const convertidos = lista.map((m) => ({
+      ...m,
+      disponibilidade: disponibilidadeAtual(m.disponibilidade),
+    }));
+    acesso.gravar(chave, JSON.stringify(convertidos));
+  },
+};
+
+export const MIGRACOES: Migracao[] = [migracaoPacientesExtras, migracaoJanelasPorDia];
 
 interface Meta {
   esquema: number;

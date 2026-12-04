@@ -1,6 +1,6 @@
-import { ChevronLeft, ChevronRight, LayoutList, Plus, Users, X } from 'lucide-react';
+import { CalendarX, ChevronLeft, ChevronRight, LayoutList, Plus, Users, X } from 'lucide-react';
 import { useId, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ListaAgenda } from '../../components/consultas/ListaAgenda';
 import { ResumoDia } from '../../components/consultas/ResumoDia';
 import { Button, ButtonLink } from '../../components/ui/Button';
@@ -13,6 +13,7 @@ import { SkeletonLinhas } from '../../components/ui/Skeleton';
 import { departamentos } from '../../data/mock';
 import { useAcoesConsulta } from '../../hooks/useAcoesConsulta';
 import { useColecao } from '../../hooks/useColecao';
+import { useConsultasAtingidas } from '../../hooks/useBloqueios';
 import { useAgenda, useListaMedicos } from '../../hooks/useDados';
 import { useFiltrosUrl } from '../../hooks/useFiltrosUrl';
 import { t } from '@medicore/dominio/i18n/pt-BR';
@@ -75,6 +76,9 @@ export default function Agenda() {
     ...(periodo === 'dia' ? { data } : periodo === 'futuras' ? { de: hoje } : {}),
   };
   const agenda = useAgenda(consulta);
+  // Fase 31 (BL-10.3): aviso "N consultas em período bloqueado".
+  const atingidas = useConsultasAtingidas();
+  const nAtingidas = atingidas.data?.length ?? 0;
   const medicos = useListaMedicos({ status: 'todos', porPagina: 200 });
   const paciente = useColecao(
     () =>
@@ -127,13 +131,34 @@ export default function Agenda() {
               : a.todasAsDatas
         }
         acoes={
-          <ButtonLink to={novaConsultaUrl} iconeEsquerda={<Plus size={18} />}>
-            {a.nova}
-          </ButtonLink>
+          <>
+            <ButtonLink
+              to="/consultas/bloqueios"
+              variante="contorno"
+              iconeEsquerda={<CalendarX size={18} />}
+            >
+              {a.bloqueiosLink}
+            </ButtonLink>
+            <ButtonLink to={novaConsultaUrl} iconeEsquerda={<Plus size={18} />}>
+              {a.nova}
+            </ButtonLink>
+          </>
         }
       />
 
       <div className="space-y-5">
+        {nAtingidas > 0 && (
+          <p className="flex flex-wrap items-center gap-2 rounded-[var(--radius-card)] border border-warning/40 bg-card px-4 py-3 text-[14px] font-medium text-warning">
+            <CalendarX size={17} aria-hidden />
+            {a.atingidasAviso(nAtingidas)}
+            <Link
+              to="/consultas/bloqueios"
+              className="ml-auto rounded underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+            >
+              {a.verAtingidas}
+            </Link>
+          </p>
+        )}
         <Card>
           <div className="flex flex-wrap items-end gap-3">
             {periodo === 'dia' && (
