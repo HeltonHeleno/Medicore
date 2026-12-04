@@ -197,7 +197,11 @@ export interface ContextoAlergia {
 }
 
 export type FalhaAlergia =
-  'alergia_repetida' | 'alergia_nao_encontrada' | 'alergia_ja_inativa' | 'com_alergias' | 'nada_a_revisar';
+  | 'alergia_repetida'
+  | 'alergia_nao_encontrada'
+  | 'alergia_ja_inativa'
+  | 'com_alergias'
+  | 'nada_a_revisar';
 
 export class ErroAlergia extends Error {
   readonly falha: FalhaAlergia;

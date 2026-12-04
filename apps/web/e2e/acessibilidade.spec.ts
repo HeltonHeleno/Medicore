@@ -11,6 +11,8 @@ const ROTAS = [
   '/pacientes/pac-ana-silva',
   '/pacientes/pac-ana-silva/editar',
   // Fase 32: comparar e unir (com e sem o outro escolhido).
+  // Fase 33: lista das alergias a revisar.
+  '/pacientes/alergias-a-revisar',
   '/pacientes/pac-ana-silva/unir',
   '/pacientes/pac-ana-silva/unir?outro=pac-joao-pereira',
   '/medicos',

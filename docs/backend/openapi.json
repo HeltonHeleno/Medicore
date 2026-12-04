@@ -2871,9 +2871,6 @@
                       "O-"
                     ]
                   },
-                  "alergias": {
-                    "type": "string"
-                  },
                   "contatoEmergencia": {
                     "type": "object",
                     "properties": {
@@ -3170,6 +3167,152 @@
                     },
                     "alergias": {
                       "type": "string"
+                    },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
                     },
                     "contatoEmergencia": {
                       "type": "object",
@@ -3541,6 +3684,152 @@
                     "alergias": {
                       "type": "string"
                     },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "contatoEmergencia": {
                       "type": "object",
                       "properties": {
@@ -3881,9 +4170,6 @@
                       "O-"
                     ]
                   },
-                  "alergias": {
-                    "type": "string"
-                  },
                   "contatoEmergencia": {
                     "type": "object",
                     "properties": {
@@ -4191,6 +4477,152 @@
                     "alergias": {
                       "type": "string"
                     },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "contatoEmergencia": {
                       "type": "object",
                       "properties": {
@@ -4363,6 +4795,2285 @@
                     }
                   ],
                   "description": "Cadastro que já usa o documento, ou null"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/alergias-a-revisar": {
+      "get": {
+        "summary": "BL-18.4: pacientes com alergias em texto antigo, a revisar",
+        "tags": [
+          "pacientes"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nomeExibicao": {
+                        "type": "string"
+                      },
+                      "texto": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nomeExibicao",
+                      "texto"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/{id}/alergias": {
+      "post": {
+        "summary": "BL-18.1: registrar alergia (R-AL1; If-Match obrigatório)",
+        "tags": [
+          "pacientes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "substancia": {
+                    "type": "object",
+                    "properties": {
+                      "codigo": {
+                        "type": "string"
+                      },
+                      "nome": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "nome"
+                    ]
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "medicamento",
+                      "alimento",
+                      "latex",
+                      "contraste",
+                      "outro"
+                    ]
+                  },
+                  "reacao": {
+                    "type": "string"
+                  },
+                  "gravidade": {
+                    "type": "string",
+                    "enum": [
+                      "leve",
+                      "moderada",
+                      "grave",
+                      "anafilaxia"
+                    ]
+                  },
+                  "origem": {
+                    "type": "string",
+                    "enum": [
+                      "relatada",
+                      "confirmada"
+                    ]
+                  }
+                },
+                "required": [
+                  "substancia",
+                  "tipo",
+                  "gravidade",
+                  "origem"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "ativo": {
+                      "type": "boolean"
+                    },
+                    "inativadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "motivoInativacao": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeSocial": {
+                      "type": "string"
+                    },
+                    "cpf": {
+                      "type": "string"
+                    },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dataNascimento": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sexo": {
+                      "type": "string",
+                      "enum": [
+                        "feminino",
+                        "masculino",
+                        "outro",
+                        "nao_informado"
+                      ]
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "endereco": {
+                      "type": "object",
+                      "properties": {
+                        "cep": {
+                          "type": "string"
+                        },
+                        "logradouro": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "complemento": {
+                          "type": "string"
+                        },
+                        "bairro": {
+                          "type": "string"
+                        },
+                        "cidade": {
+                          "type": "string"
+                        },
+                        "uf": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        }
+                      },
+                      "required": [
+                        "cep",
+                        "logradouro",
+                        "numero",
+                        "bairro",
+                        "cidade",
+                        "uf"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "convenio": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "particular"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tipo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "convenio"
+                              ]
+                            },
+                            "nome": {
+                              "type": "string"
+                            },
+                            "carteirinha": {
+                              "type": "string"
+                            },
+                            "validade": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "nome",
+                            "carteirinha"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "responsavel": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "parentesco",
+                        "telefone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "tipoSanguineo": {
+                      "type": "string",
+                      "enum": [
+                        "A+",
+                        "A-",
+                        "B+",
+                        "B-",
+                        "AB+",
+                        "AB-",
+                        "O+",
+                        "O-"
+                      ]
+                    },
+                    "alergias": {
+                      "type": "string"
+                    },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "contatoEmergencia": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "telefone",
+                        "parentesco"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observacoes": {
+                      "type": "string"
+                    },
+                    "consentimentoLgpd": {
+                      "type": "object",
+                      "properties": {
+                        "aceito": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "aceito",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "obito": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "referencia": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "internacao",
+                                "atendimento"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "referencia"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "ativo",
+                    "nome",
+                    "dataNascimento",
+                    "sexo",
+                    "telefone",
+                    "convenio"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/{id}/alergias/{alergiaId}/inativar": {
+      "post": {
+        "summary": "BL-18.3: inativar alergia (R-AL3; If-Match obrigatório)",
+        "tags": [
+          "pacientes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "alergiaId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "ativo": {
+                      "type": "boolean"
+                    },
+                    "inativadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "motivoInativacao": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeSocial": {
+                      "type": "string"
+                    },
+                    "cpf": {
+                      "type": "string"
+                    },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dataNascimento": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sexo": {
+                      "type": "string",
+                      "enum": [
+                        "feminino",
+                        "masculino",
+                        "outro",
+                        "nao_informado"
+                      ]
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "endereco": {
+                      "type": "object",
+                      "properties": {
+                        "cep": {
+                          "type": "string"
+                        },
+                        "logradouro": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "complemento": {
+                          "type": "string"
+                        },
+                        "bairro": {
+                          "type": "string"
+                        },
+                        "cidade": {
+                          "type": "string"
+                        },
+                        "uf": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        }
+                      },
+                      "required": [
+                        "cep",
+                        "logradouro",
+                        "numero",
+                        "bairro",
+                        "cidade",
+                        "uf"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "convenio": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "particular"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tipo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "convenio"
+                              ]
+                            },
+                            "nome": {
+                              "type": "string"
+                            },
+                            "carteirinha": {
+                              "type": "string"
+                            },
+                            "validade": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "nome",
+                            "carteirinha"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "responsavel": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "parentesco",
+                        "telefone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "tipoSanguineo": {
+                      "type": "string",
+                      "enum": [
+                        "A+",
+                        "A-",
+                        "B+",
+                        "B-",
+                        "AB+",
+                        "AB-",
+                        "O+",
+                        "O-"
+                      ]
+                    },
+                    "alergias": {
+                      "type": "string"
+                    },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "contatoEmergencia": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "telefone",
+                        "parentesco"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observacoes": {
+                      "type": "string"
+                    },
+                    "consentimentoLgpd": {
+                      "type": "object",
+                      "properties": {
+                        "aceito": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "aceito",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "obito": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "referencia": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "internacao",
+                                "atendimento"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "referencia"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "ativo",
+                    "nome",
+                    "dataNascimento",
+                    "sexo",
+                    "telefone",
+                    "convenio"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/{id}/sem-alergias": {
+      "post": {
+        "summary": "BL-18.2: registrar \"sem alergias conhecidas\" (R-AL2; If-Match obrigatório)",
+        "tags": [
+          "pacientes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "ativo": {
+                      "type": "boolean"
+                    },
+                    "inativadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "motivoInativacao": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeSocial": {
+                      "type": "string"
+                    },
+                    "cpf": {
+                      "type": "string"
+                    },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dataNascimento": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sexo": {
+                      "type": "string",
+                      "enum": [
+                        "feminino",
+                        "masculino",
+                        "outro",
+                        "nao_informado"
+                      ]
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "endereco": {
+                      "type": "object",
+                      "properties": {
+                        "cep": {
+                          "type": "string"
+                        },
+                        "logradouro": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "complemento": {
+                          "type": "string"
+                        },
+                        "bairro": {
+                          "type": "string"
+                        },
+                        "cidade": {
+                          "type": "string"
+                        },
+                        "uf": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        }
+                      },
+                      "required": [
+                        "cep",
+                        "logradouro",
+                        "numero",
+                        "bairro",
+                        "cidade",
+                        "uf"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "convenio": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "particular"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tipo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "convenio"
+                              ]
+                            },
+                            "nome": {
+                              "type": "string"
+                            },
+                            "carteirinha": {
+                              "type": "string"
+                            },
+                            "validade": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "nome",
+                            "carteirinha"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "responsavel": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "parentesco",
+                        "telefone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "tipoSanguineo": {
+                      "type": "string",
+                      "enum": [
+                        "A+",
+                        "A-",
+                        "B+",
+                        "B-",
+                        "AB+",
+                        "AB-",
+                        "O+",
+                        "O-"
+                      ]
+                    },
+                    "alergias": {
+                      "type": "string"
+                    },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "contatoEmergencia": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "telefone",
+                        "parentesco"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observacoes": {
+                      "type": "string"
+                    },
+                    "consentimentoLgpd": {
+                      "type": "object",
+                      "properties": {
+                        "aceito": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "aceito",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "obito": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "referencia": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "internacao",
+                                "atendimento"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "referencia"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "ativo",
+                    "nome",
+                    "dataNascimento",
+                    "sexo",
+                    "telefone",
+                    "convenio"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/{id}/alergias/revisar": {
+      "post": {
+        "summary": "BL-18.4: revisar o texto antigo (If-Match obrigatório)",
+        "tags": [
+          "pacientes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "itens": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "substancia": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "nome": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nome"
+                          ]
+                        },
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "medicamento",
+                            "alimento",
+                            "latex",
+                            "contraste",
+                            "outro"
+                          ]
+                        },
+                        "reacao": {
+                          "type": "string"
+                        },
+                        "gravidade": {
+                          "type": "string",
+                          "enum": [
+                            "leve",
+                            "moderada",
+                            "grave",
+                            "anafilaxia"
+                          ]
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "relatada",
+                            "confirmada"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "substancia",
+                        "tipo",
+                        "gravidade",
+                        "origem"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "itens"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "ativo": {
+                      "type": "boolean"
+                    },
+                    "inativadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "motivoInativacao": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeSocial": {
+                      "type": "string"
+                    },
+                    "cpf": {
+                      "type": "string"
+                    },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dataNascimento": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sexo": {
+                      "type": "string",
+                      "enum": [
+                        "feminino",
+                        "masculino",
+                        "outro",
+                        "nao_informado"
+                      ]
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "endereco": {
+                      "type": "object",
+                      "properties": {
+                        "cep": {
+                          "type": "string"
+                        },
+                        "logradouro": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "complemento": {
+                          "type": "string"
+                        },
+                        "bairro": {
+                          "type": "string"
+                        },
+                        "cidade": {
+                          "type": "string"
+                        },
+                        "uf": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        }
+                      },
+                      "required": [
+                        "cep",
+                        "logradouro",
+                        "numero",
+                        "bairro",
+                        "cidade",
+                        "uf"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "convenio": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "particular"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tipo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "convenio"
+                              ]
+                            },
+                            "nome": {
+                              "type": "string"
+                            },
+                            "carteirinha": {
+                              "type": "string"
+                            },
+                            "validade": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "nome",
+                            "carteirinha"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "responsavel": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "parentesco",
+                        "telefone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "tipoSanguineo": {
+                      "type": "string",
+                      "enum": [
+                        "A+",
+                        "A-",
+                        "B+",
+                        "B-",
+                        "AB+",
+                        "AB-",
+                        "O+",
+                        "O-"
+                      ]
+                    },
+                    "alergias": {
+                      "type": "string"
+                    },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "contatoEmergencia": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "telefone",
+                        "parentesco"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observacoes": {
+                      "type": "string"
+                    },
+                    "consentimentoLgpd": {
+                      "type": "object",
+                      "properties": {
+                        "aceito": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "aceito",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "obito": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "referencia": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "internacao",
+                                "atendimento"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "referencia"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "ativo",
+                    "nome",
+                    "dataNascimento",
+                    "sexo",
+                    "telefone",
+                    "convenio"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -4799,6 +7510,152 @@
                         "alergias": {
                           "type": "string"
                         },
+                        "alergiasLista": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "substancia": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "nome": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "nome"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "tipo": {
+                                "type": "string",
+                                "enum": [
+                                  "medicamento",
+                                  "alimento",
+                                  "latex",
+                                  "contraste",
+                                  "outro"
+                                ]
+                              },
+                              "reacao": {
+                                "type": "string"
+                              },
+                              "gravidade": {
+                                "type": "string",
+                                "enum": [
+                                  "leve",
+                                  "moderada",
+                                  "grave",
+                                  "anafilaxia"
+                                ]
+                              },
+                              "origem": {
+                                "type": "string",
+                                "enum": [
+                                  "relatada",
+                                  "confirmada"
+                                ]
+                              },
+                              "situacao": {
+                                "type": "string",
+                                "enum": [
+                                  "ativa",
+                                  "inativa"
+                                ]
+                              },
+                              "doTextoAntigo": {
+                                "type": "boolean"
+                              },
+                              "registradaEm": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "inativacao": {
+                                "type": "object",
+                                "properties": {
+                                  "em": {
+                                    "type": "string"
+                                  },
+                                  "autor": {
+                                    "type": "string"
+                                  },
+                                  "autorId": {
+                                    "type": "string"
+                                  },
+                                  "motivo": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "em",
+                                  "autor",
+                                  "motivo"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "substancia",
+                              "tipo",
+                              "gravidade",
+                              "origem",
+                              "situacao",
+                              "registradaEm",
+                              "autor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "semAlergiasConhecidas": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "autor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "alergiasRevisadas": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "autor"
+                          ],
+                          "additionalProperties": false
+                        },
                         "contatoEmergencia": {
                           "type": "object",
                           "properties": {
@@ -5142,6 +7999,152 @@
                         },
                         "alergias": {
                           "type": "string"
+                        },
+                        "alergiasLista": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "substancia": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "nome": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "nome"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "tipo": {
+                                "type": "string",
+                                "enum": [
+                                  "medicamento",
+                                  "alimento",
+                                  "latex",
+                                  "contraste",
+                                  "outro"
+                                ]
+                              },
+                              "reacao": {
+                                "type": "string"
+                              },
+                              "gravidade": {
+                                "type": "string",
+                                "enum": [
+                                  "leve",
+                                  "moderada",
+                                  "grave",
+                                  "anafilaxia"
+                                ]
+                              },
+                              "origem": {
+                                "type": "string",
+                                "enum": [
+                                  "relatada",
+                                  "confirmada"
+                                ]
+                              },
+                              "situacao": {
+                                "type": "string",
+                                "enum": [
+                                  "ativa",
+                                  "inativa"
+                                ]
+                              },
+                              "doTextoAntigo": {
+                                "type": "boolean"
+                              },
+                              "registradaEm": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "inativacao": {
+                                "type": "object",
+                                "properties": {
+                                  "em": {
+                                    "type": "string"
+                                  },
+                                  "autor": {
+                                    "type": "string"
+                                  },
+                                  "autorId": {
+                                    "type": "string"
+                                  },
+                                  "motivo": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "em",
+                                  "autor",
+                                  "motivo"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "substancia",
+                              "tipo",
+                              "gravidade",
+                              "origem",
+                              "situacao",
+                              "registradaEm",
+                              "autor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "semAlergiasConhecidas": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "autor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "alergiasRevisadas": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "autor"
+                          ],
+                          "additionalProperties": false
                         },
                         "contatoEmergencia": {
                           "type": "object",
@@ -5663,6 +8666,152 @@
                     "alergias": {
                       "type": "string"
                     },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "contatoEmergencia": {
                       "type": "object",
                       "properties": {
@@ -6076,6 +9225,152 @@
                     },
                     "alergias": {
                       "type": "string"
+                    },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
                     },
                     "contatoEmergencia": {
                       "type": "object",
@@ -6735,6 +10030,152 @@
                     },
                     "alergias": {
                       "type": "string"
+                    },
+                    "alergiasLista": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "substancia": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "nome": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "nome"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "medicamento",
+                              "alimento",
+                              "latex",
+                              "contraste",
+                              "outro"
+                            ]
+                          },
+                          "reacao": {
+                            "type": "string"
+                          },
+                          "gravidade": {
+                            "type": "string",
+                            "enum": [
+                              "leve",
+                              "moderada",
+                              "grave",
+                              "anafilaxia"
+                            ]
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "relatada",
+                              "confirmada"
+                            ]
+                          },
+                          "situacao": {
+                            "type": "string",
+                            "enum": [
+                              "ativa",
+                              "inativa"
+                            ]
+                          },
+                          "doTextoAntigo": {
+                            "type": "boolean"
+                          },
+                          "registradaEm": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          },
+                          "inativacao": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "motivo": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "autor",
+                              "motivo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "substancia",
+                          "tipo",
+                          "gravidade",
+                          "origem",
+                          "situacao",
+                          "registradaEm",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "semAlergiasConhecidas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "alergiasRevisadas": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
                     },
                     "contatoEmergencia": {
                       "type": "object",
@@ -8711,6 +12152,9 @@
                       "pacienteAlergias": {
                         "type": "string"
                       },
+                      "pacienteSemAlergias": {
+                        "type": "boolean"
+                      },
                       "medicoNome": {
                         "type": "string"
                       },
@@ -8917,6 +12361,9 @@
                     "pacienteAlergias": {
                       "type": "string"
                     },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
+                    },
                     "medicoNome": {
                       "type": "string"
                     },
@@ -9079,6 +12526,9 @@
                     },
                     "pacienteAlergias": {
                       "type": "string"
+                    },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
                     },
                     "medicoNome": {
                       "type": "string"
@@ -9294,6 +12744,9 @@
                     },
                     "pacienteAlergias": {
                       "type": "string"
+                    },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
                     },
                     "medicoNome": {
                       "type": "string"
@@ -9651,6 +13104,9 @@
                     "pacienteAlergias": {
                       "type": "string"
                     },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
+                    },
                     "medicoNome": {
                       "type": "string"
                     },
@@ -9815,6 +13271,9 @@
                     "pacienteAlergias": {
                       "type": "string"
                     },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
+                    },
                     "medicoNome": {
                       "type": "string"
                     },
@@ -9978,6 +13437,9 @@
                     },
                     "pacienteAlergias": {
                       "type": "string"
+                    },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
                     },
                     "medicoNome": {
                       "type": "string"
@@ -10860,6 +14322,9 @@
                       },
                       "pacienteAlergias": {
                         "type": "string"
+                      },
+                      "pacienteSemAlergias": {
+                        "type": "boolean"
                       },
                       "medicoNome": {
                         "type": "string"
@@ -12298,6 +15763,9 @@
                       "pacienteAlergias": {
                         "type": "string"
                       },
+                      "pacienteSemAlergias": {
+                        "type": "boolean"
+                      },
                       "leitoCodigo": {
                         "type": "string"
                       },
@@ -13351,6 +16819,9 @@
                           "pacienteAlergias": {
                             "type": "string"
                           },
+                          "pacienteSemAlergias": {
+                            "type": "boolean"
+                          },
                           "leitoCodigo": {
                             "type": "string"
                           },
@@ -13891,6 +17362,9 @@
                     },
                     "pacienteAlergias": {
                       "type": "string"
+                    },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
                     },
                     "leitoCodigo": {
                       "type": "string"
@@ -16438,6 +19912,9 @@
                           "pacienteAlergias": {
                             "type": "string"
                           },
+                          "pacienteSemAlergias": {
+                            "type": "boolean"
+                          },
                           "medicoNome": {
                             "type": "string"
                           },
@@ -16875,6 +20352,9 @@
                           },
                           "pacienteAlergias": {
                             "type": "string"
+                          },
+                          "pacienteSemAlergias": {
+                            "type": "boolean"
                           },
                           "medicoNome": {
                             "type": "string"
@@ -17314,6 +20794,9 @@
                           "pacienteAlergias": {
                             "type": "string"
                           },
+                          "pacienteSemAlergias": {
+                            "type": "boolean"
+                          },
                           "medicoNome": {
                             "type": "string"
                           },
@@ -17752,6 +21235,9 @@
                           "pacienteAlergias": {
                             "type": "string"
                           },
+                          "pacienteSemAlergias": {
+                            "type": "boolean"
+                          },
                           "medicoNome": {
                             "type": "string"
                           },
@@ -18189,6 +21675,9 @@
                           },
                           "pacienteAlergias": {
                             "type": "string"
+                          },
+                          "pacienteSemAlergias": {
+                            "type": "boolean"
                           },
                           "medicoNome": {
                             "type": "string"
@@ -18860,6 +22349,9 @@
                           },
                           "pacienteAlergias": {
                             "type": "string"
+                          },
+                          "pacienteSemAlergias": {
+                            "type": "boolean"
                           },
                           "medicoNome": {
                             "type": "string"
@@ -19798,6 +23290,9 @@
                     },
                     "pacienteAlergias": {
                       "type": "string"
+                    },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
                     },
                     "medicoNome": {
                       "type": "string"
@@ -24625,6 +28120,152 @@
                         "alergias": {
                           "type": "string"
                         },
+                        "alergiasLista": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "substancia": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "nome": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "nome"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "tipo": {
+                                "type": "string",
+                                "enum": [
+                                  "medicamento",
+                                  "alimento",
+                                  "latex",
+                                  "contraste",
+                                  "outro"
+                                ]
+                              },
+                              "reacao": {
+                                "type": "string"
+                              },
+                              "gravidade": {
+                                "type": "string",
+                                "enum": [
+                                  "leve",
+                                  "moderada",
+                                  "grave",
+                                  "anafilaxia"
+                                ]
+                              },
+                              "origem": {
+                                "type": "string",
+                                "enum": [
+                                  "relatada",
+                                  "confirmada"
+                                ]
+                              },
+                              "situacao": {
+                                "type": "string",
+                                "enum": [
+                                  "ativa",
+                                  "inativa"
+                                ]
+                              },
+                              "doTextoAntigo": {
+                                "type": "boolean"
+                              },
+                              "registradaEm": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "inativacao": {
+                                "type": "object",
+                                "properties": {
+                                  "em": {
+                                    "type": "string"
+                                  },
+                                  "autor": {
+                                    "type": "string"
+                                  },
+                                  "autorId": {
+                                    "type": "string"
+                                  },
+                                  "motivo": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "em",
+                                  "autor",
+                                  "motivo"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "substancia",
+                              "tipo",
+                              "gravidade",
+                              "origem",
+                              "situacao",
+                              "registradaEm",
+                              "autor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "semAlergiasConhecidas": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "autor"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "alergiasRevisadas": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "autor"
+                          ],
+                          "additionalProperties": false
+                        },
                         "contatoEmergencia": {
                           "type": "object",
                           "properties": {
@@ -27783,6 +31424,9 @@
                           },
                           "justificativa": {
                             "type": "string"
+                          },
+                          "segundoProfissional": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -28188,6 +31832,9 @@
                         },
                         "justificativa": {
                           "type": "string"
+                        },
+                        "segundoProfissional": {
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -28328,6 +31975,9 @@
                             "type": "string"
                           },
                           "justificativa": {
+                            "type": "string"
+                          },
+                          "segundoProfissional": {
                             "type": "string"
                           }
                         },
@@ -28575,6 +32225,9 @@
                           },
                           "justificativa": {
                             "type": "string"
+                          },
+                          "segundoProfissional": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -28805,6 +32458,9 @@
                           },
                           "justificativa": {
                             "type": "string"
+                          },
+                          "segundoProfissional": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -29019,6 +32675,9 @@
                             },
                             "justificativa": {
                               "type": "string"
+                            },
+                            "segundoProfissional": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -29200,6 +32859,26 @@
                           ]
                         },
                         "candidato": {
+                          "type": "string"
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "codigo",
+                            "texto",
+                            "texto_antigo"
+                          ]
+                        },
+                        "gravidade": {
+                          "type": "string",
+                          "enum": [
+                            "leve",
+                            "moderada",
+                            "grave",
+                            "anafilaxia"
+                          ]
+                        },
+                        "alergiaId": {
                           "type": "string"
                         }
                       },
