@@ -146,7 +146,7 @@ describe('carga: 1.000 pacientes e 3.000 consultas (14.5.2)', () => {
     const buscas: [string, Parameters<typeof listarPacientes>[0]][] = [
       ['nome', { busca: 'silva' }],
       ['nome sem acento', { busca: 'iris' }],
-      ['CPF', { busca: pacientes[500].cpf.slice(0, 6) }],
+      ['CPF', { busca: pacientes[500]!.cpf!.slice(0, 6) }],
       ['ordenar por idade, pág. 50', { ordenarPor: 'idade', ordem: 'desc', pagina: 50 }],
     ];
     for (const [rotulo, filtros] of buscas) {

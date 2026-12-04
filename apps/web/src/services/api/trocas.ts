@@ -6,6 +6,8 @@ export const SERVICOS_DO_MODO_API = [
   'consultas',
   // Fase 31: bloqueios de agenda.
   'bloqueios',
+  // Fase 32: união de cadastros.
+  'uniao',
   'atividades',
   'painel',
   'leitos',

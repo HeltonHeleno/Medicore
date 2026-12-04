@@ -1,9 +1,10 @@
-import { UserPlus } from 'lucide-react';
+import { UserPlus, UserRoundSearch } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
+import { tdoc } from '@medicore/dominio/i18n/pt-BR/documentos';
 import { ErroConflito, ErroValidacao } from '@medicore/dominio/erros';
-import { vincularPaciente } from '../../services/emergencia';
+import { cadastrarNaoIdentificado, vincularPaciente } from '../../services/emergencia';
 import type { AtendimentoDetalhado } from '@medicore/dominio/types';
 import { ComboboxPaciente, type OpcaoPaciente } from '../pacientes/ComboboxPaciente';
 import { Button } from '../ui/Button';
@@ -64,6 +65,20 @@ export function DialogoVincular({
     }
   }
 
+  /** Fase 32 (BL-13.3): sem saber quem é, cria o cadastro "Não identificado" e liga. */
+  async function naoIdentificado() {
+    if (!atendimento) return;
+    setEnviando(true);
+    setErro(undefined);
+    try {
+      const r = await cadastrarNaoIdentificado(atendimento.id, atendimento.versao);
+      aoVinculado(r.paciente.nome);
+    } catch (e) {
+      setEnviando(false);
+      aoErro(e);
+    }
+  }
+
   const voltar = atendimento
     ? `/pacientes/novo?voltarPara=${encodeURIComponent(`/emergencia/${atendimento.id}`)}${
         atendimento.provisorio ? `&sexo=${atendimento.provisorio.sexo}` : ''
@@ -115,6 +130,20 @@ export function DialogoVincular({
             <UserPlus size={16} aria-hidden />
             {d.cadastrarNovo}
           </Link>
+        )}
+        {atendimento?.provisorio && (
+          <div className="space-y-1.5 border-t border-border pt-3">
+            <p className="text-[13px] text-text-muted">{tdoc.ni.descricao}</p>
+            <Button
+              type="button"
+              variante="contorno"
+              disabled={enviando}
+              iconeEsquerda={<UserRoundSearch size={16} />}
+              onClick={() => void naoIdentificado()}
+            >
+              {tdoc.ni.acao}
+            </Button>
+          </div>
         )}
       </form>
     </Modal>

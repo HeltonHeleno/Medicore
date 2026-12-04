@@ -126,7 +126,7 @@ describe('Cadastro (P1)', () => {
 
     const joao = repoPacientes.obter('pac-joao-pereira')!;
     await user.clear(cpf);
-    await user.type(cpf, joao.cpf);
+    await user.type(cpf, joao.cpf!);
     await user.tab();
     expect(await screen.findByText('Já existe um paciente com este CPF')).toBeInTheDocument();
     expect(
@@ -317,7 +317,7 @@ describe('Detalhe', () => {
 
   it('CPF oculto por padrão (R-P4), alergias em destaque e nome civil (R-P6)', async () => {
     const user = userEvent.setup();
-    const cpf = repoPacientes.obter('pac-rafaela-martins')!.cpf;
+    const cpf = repoPacientes.obter('pac-rafaela-martins')!.cpf!;
     repoPacientes.atualizar('pac-rafaela-martins', { alergias: 'Iodo' });
     renderizarComRotas('/pacientes/pac-rafaela-martins');
     expect(

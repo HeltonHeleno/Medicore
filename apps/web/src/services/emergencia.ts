@@ -26,13 +26,14 @@ import type {
   FiltrosHistoricoEmergencia,
   LeitoAvaliado,
   Medico,
+  Paciente,
   Paginado,
   StatusAtendimento,
 } from '@medicore/dominio/types';
 import { autorAtual } from '@medicore/dominio/utils/autor';
 import { paginar } from '@medicore/dominio/utils/busca';
 import { avaliarLeitos, perfilDoPaciente } from '@medicore/dominio/utils/compatibilidade-leito';
-import { dataDoInstante, idade } from '@medicore/dominio/utils/datas';
+import { dataDoInstante, hojeNoFuso, idade } from '@medicore/dominio/utils/datas';
 import {
   acimaDoPrazo,
   calcularPrazo,
@@ -40,6 +41,10 @@ import {
   ordenarFila,
 } from '@medicore/dominio/utils/fila';
 import { gerarId } from '@medicore/dominio/utils/id';
+import {
+  montarNaoIdentificado,
+  proximoNaoIdentificado,
+} from '@medicore/dominio/utils/cadastros-sem-documento';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { avaliarSinais } from '@medicore/dominio/utils/sinais-vitais';
 import {
@@ -601,6 +606,43 @@ export const vincularPaciente = (
           }),
         ],
       });
+    }),
+  );
+
+/**
+ * Fase 32 (BL-13.3): cria o cadastro "Não identificado" a partir da identificação provisória
+ * e o liga ao atendimento, na mesma transação (o E7 de um cadastro novo).
+ */
+export const cadastrarNaoIdentificado = (
+  id: string,
+  versao: number,
+): Promise<{ atendimento: Atendimento; paciente: Paciente }> =>
+  executar(() =>
+    transacao(() => {
+      const a = atendimentoEm(id, versao);
+      if (a.pacienteId) throw transicaoInvalida(te.regras.jaVinculado);
+      const momento = agora().toISOString();
+      const numero = proximoNaoIdentificado(repoPacientes.todos().map((p) => p.nome));
+      const paciente = repoPacientes.inserir({
+        ...montarNaoIdentificado(a, numero, hojeNoFuso()),
+        id: gerarId(),
+        criadoEm: momento,
+        atualizadoEm: momento,
+        versao: 1,
+      });
+      registrarAtividade(
+        'paciente_cadastrado',
+        t.textosAtividade.pacienteCadastrado(paciente.nome),
+        paciente.id,
+      );
+      const atendimento = repoAtendimentos.atualizar(id, {
+        pacienteId: paciente.id,
+        eventos: [
+          ...a.eventos,
+          evento('vinculado', { detalhe: a.provisorio?.descricao, para: paciente.nome }),
+        ],
+      });
+      return { atendimento, paciente };
     }),
   );
 

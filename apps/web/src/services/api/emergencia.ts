@@ -20,6 +20,8 @@ export const solicitarLeito: typeof L.solicitarLeito = c.solicitarLeito;
 export const encerrar: typeof L.encerrar = c.encerrar;
 export const reabrir: typeof L.reabrir = c.reabrir;
 export const vincularPaciente: typeof L.vincularPaciente = c.vincularPaciente;
+export const cadastrarNaoIdentificado: typeof L.cadastrarNaoIdentificado =
+  c.cadastrarNaoIdentificado;
 export const leitosParaObservacao: typeof L.leitosParaObservacao = c.leitosParaObservacao;
 export const medicosParaChamar: typeof L.medicosParaChamar = c.medicosParaChamar;
 

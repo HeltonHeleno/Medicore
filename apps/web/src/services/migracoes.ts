@@ -47,7 +47,7 @@ export const migracaoPacientesExtras: Migracao = {
     }
     const ids = new Set(lista.map((p) => p.id));
     const usados = new Set(
-      lista.flatMap((p) => [p.cpf, ...(p.responsavel ? [p.responsavel.cpf] : [])]),
+      lista.flatMap((p) => [p.cpf, p.responsavel?.cpf]).filter((c): c is string => Boolean(c)),
     );
     const extras = gerarPacientesExtras(usados, agora().toISOString()).filter(
       (p) => !ids.has(p.id),

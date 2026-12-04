@@ -1,10 +1,25 @@
-import type { Paciente, Sexo } from '@medicore/dominio/types';
+import type {
+  MotivoSemDocumento,
+  Paciente,
+  Sexo,
+  TipoIdentificacao,
+} from '@medicore/dominio/types';
+import { identificacaoDe } from '@medicore/dominio/utils/documentos';
 
 /** Forma dos valores no formulário (tudo texto, para os campos serem controlados). */
 export interface ValoresPaciente {
   nome: string;
   nomeSocial: string;
+  /** Fase 32 (D37): o documento principal. */
+  identificacao: TipoIdentificacao;
   cpf: string;
+  documento: { numero: string; paisEmissor: string };
+  semDocumento: {
+    motivo: MotivoSemDocumento | '';
+    descricao: string;
+    idadeEstimada: boolean;
+    horaNascimento: string;
+  };
   dataNascimento: string;
   sexo: Sexo | '';
   telefone: string;
@@ -38,7 +53,18 @@ export function valoresDoPaciente(pac?: Paciente): ValoresPaciente {
   return {
     nome: pac?.nome ?? '',
     nomeSocial: pac?.nomeSocial ?? '',
+    identificacao: pac ? identificacaoDe(pac) : 'cpf',
     cpf: pac?.cpf ?? '',
+    documento: {
+      numero: pac?.documento?.numero ?? '',
+      paisEmissor: pac?.documento?.paisEmissor ?? '',
+    },
+    semDocumento: {
+      motivo: pac?.semDocumento?.motivo ?? '',
+      descricao: pac?.semDocumento?.descricao ?? '',
+      idadeEstimada: Boolean(pac?.semDocumento?.idadeEstimada),
+      horaNascimento: pac?.semDocumento?.horaNascimento ?? '',
+    },
     dataNascimento: pac?.dataNascimento ?? '',
     sexo: pac?.sexo ?? '',
     telefone: pac?.telefone ?? '',
@@ -75,6 +101,7 @@ export function valoresDoPaciente(pac?: Paciente): ValoresPaciente {
       parentesco: pac?.contatoEmergencia?.parentesco ?? '',
     },
     observacoes: pac?.observacoes ?? '',
-    consentimentoLgpd: Boolean(pac),
+    // Fase 32: o não identificado chega sem consentimento; o formulário pede o aceite.
+    consentimentoLgpd: Boolean(pac?.consentimentoLgpd),
   };
 }

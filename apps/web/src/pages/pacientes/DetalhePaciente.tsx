@@ -4,15 +4,28 @@ import { HistoricoAcesso } from '../../components/auditoria/HistoricoAcesso';
 import { COM_LOGIN } from '../../services/acesso';
 import {
   ArrowLeft,
+  Baby,
   CalendarPlus,
+  GitMerge,
   Eye,
   FileText,
   EyeOff,
   Pencil,
   Trash2,
   UserCheck,
+  UserRoundSearch,
   UserX,
 } from 'lucide-react';
+import { tdoc } from '@medicore/dominio/i18n/pt-BR/documentos';
+import { CardDuplicados } from '../../components/pacientes/CardDuplicados';
+import { DialogoRecemNascido } from '../../components/pacientes/DialogoRecemNascido';
+import { SeloIdentificacao } from '../../components/pacientes/SeloIdentificacao';
+import {
+  formatarNumeroDocumento,
+  identificacaoDe,
+  ocultarNumeroDocumento,
+  semDocumentoAinda,
+} from '@medicore/dominio/utils/documentos';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlertaAlergias } from '../../components/pacientes/AlertaAlergias';
@@ -56,6 +69,7 @@ export default function DetalhePaciente() {
   const acoes = useAcoesPaciente();
   const voltarPara = useVoltarPara('/pacientes');
   const [mostrarCpf, setMostrarCpf] = useState(false);
+  const [rnAberto, setRnAberto] = useState(false);
 
   if (erro instanceof ErroNaoEncontrado) {
     return (
@@ -87,6 +101,63 @@ export default function DetalhePaciente() {
   const podeExcluir = agenda.data !== null && consultas.length === 0;
   const conv = paciente.convenio;
   const vencido = conv.tipo === 'convenio' && conv.validade && conv.validade < hojeNoFuso();
+  const doc = paciente.documento;
+  const semDoc = paciente.semDocumento;
+  const botaoMostrar = (
+    <button
+      type="button"
+      aria-pressed={mostrarCpf}
+      onClick={() => setMostrarCpf((v) => !v)}
+      className="inline-flex items-center gap-1 rounded text-[13px] font-medium text-on-primary-light hover:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+    >
+      {mostrarCpf ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
+      {mostrarCpf ? p.ocultarCpf : p.mostrarCpf}
+    </button>
+  );
+  // Fase 32 (BL-13.1): a linha do documento depende do tipo de identificação.
+  const linhaDocumento = paciente.cpf
+    ? {
+        termo: p.campos.cpf,
+        descricao: (
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <span className="tabular-nums">
+              {mostrarCpf ? mascararCpf(paciente.cpf) : ocultarCpf(paciente.cpf)}
+            </span>
+            {botaoMostrar}
+          </span>
+        ),
+      }
+    : doc
+      ? {
+          termo: t.identificacao.tipos[doc.tipo],
+          descricao: (
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <span className="tabular-nums">
+                {mostrarCpf || doc.numero.includes('*')
+                  ? formatarNumeroDocumento(doc)
+                  : ocultarNumeroDocumento(doc)}
+              </span>
+              {!doc.numero.includes('*') && botaoMostrar}
+              {doc.paisEmissor && (
+                <span className="text-text-muted">
+                  ({tdoc.detalhe.pais}: {doc.paisEmissor})
+                </span>
+              )}
+            </span>
+          ),
+        }
+      : {
+          termo: tdoc.detalhe.documento,
+          descricao: (
+            <span>
+              {t.identificacao.motivos[semDoc?.motivo ?? 'outro']}
+              {semDoc?.horaNascimento && ` ${tdoc.detalhe.hora(semDoc.horaNascimento)}`}
+              {semDoc?.descricao && (
+                <span className="mt-0.5 block text-[13px] text-text-muted">{semDoc.descricao}</span>
+              )}
+            </span>
+          ),
+        };
 
   return (
     <>
@@ -100,7 +171,12 @@ export default function DetalhePaciente() {
       <CabecalhoPagina
         titulo={nome}
         breadcrumbFinal={nome}
-        aoLadoDoTitulo={<BadgeSituacao ativo={paciente.ativo} />}
+        aoLadoDoTitulo={
+          <span className="inline-flex flex-wrap gap-1.5">
+            <BadgeSituacao ativo={paciente.ativo} />
+            <SeloIdentificacao identificacao={identificacaoDe(paciente)} motivo={semDoc?.motivo} />
+          </span>
+        }
         descricao={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Avatar nome={nome} tamanho={28} className="ring-0" />
@@ -148,6 +224,27 @@ export default function DetalhePaciente() {
                       aoClicar: () => void acoes.reativar(alvo),
                       permissao: 'pacientes.editar' as const,
                     },
+                // Fase 32 (BL-13.2, BL-13.4)
+                ...(paciente.ativo && paciente.sexo === 'feminino'
+                  ? [
+                      {
+                        rotulo: tdoc.rn.acao,
+                        icone: Baby,
+                        aoClicar: () => setRnAberto(true),
+                        permissao: 'pacientes.editar' as const,
+                      },
+                    ]
+                  : []),
+                ...(!paciente.unidoA
+                  ? [
+                      {
+                        rotulo: tdoc.uniao.titulo,
+                        icone: GitMerge,
+                        href: `/pacientes/${id}/unir`,
+                        permissao: 'pacientes.unir' as const,
+                      },
+                    ]
+                  : []),
                 ...(podeExcluir
                   ? [
                       {
@@ -176,8 +273,37 @@ export default function DetalhePaciente() {
         }
       />
 
+      {rnAberto && (
+        <DialogoRecemNascido mae={paciente} aberto aoFechar={() => setRnAberto(false)} />
+      )}
+
       <div className="space-y-5">
-        {!paciente.ativo && (
+        {paciente.unidoA && (
+          <p className="rounded-[var(--radius-card)] border border-border bg-bg px-4 py-3 text-[14px]">
+            {tdoc.detalhe.unidoA}{' '}
+            <Link
+              to={`/pacientes/${paciente.unidoA.pacienteId}`}
+              className="font-medium text-on-primary-light underline underline-offset-2"
+            >
+              {tdoc.detalhe.abrirUnido}
+            </Link>
+          </p>
+        )}
+        {paciente.ativo && semDocumentoAinda(paciente) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-warning/40 bg-card px-4 py-3">
+            <p className="text-[14px]">{tdoc.detalhe.identificarAjuda}</p>
+            <SePode acao="pacientes.editar">
+              <ButtonLink
+                to={`/pacientes/${id}/editar`}
+                variante="contorno"
+                iconeEsquerda={<UserRoundSearch size={16} />}
+              >
+                {tdoc.detalhe.identificar}
+              </ButtonLink>
+            </SePode>
+          </div>
+        )}
+        {!paciente.ativo && !paciente.unidoA && (
           <p className="rounded-[var(--radius-card)] border border-border bg-bg px-4 py-3 text-[14px]">
             {p.inativoDesde(
               paciente.inativadoEm ? formatarData(dataDoInstante(paciente.inativadoEm)) : '—',
@@ -193,29 +319,24 @@ export default function DetalhePaciente() {
             <DescricaoLista
               itens={[
                 ...(paciente.nomeSocial ? [{ termo: p.nomeCivil, descricao: paciente.nome }] : []),
-                {
-                  termo: p.campos.cpf,
-                  descricao: (
-                    <span className="inline-flex flex-wrap items-center gap-2">
-                      <span className="tabular-nums">
-                        {mostrarCpf ? mascararCpf(paciente.cpf) : ocultarCpf(paciente.cpf)}
-                      </span>
-                      <button
-                        type="button"
-                        aria-pressed={mostrarCpf}
-                        onClick={() => setMostrarCpf((v) => !v)}
-                        className="inline-flex items-center gap-1 rounded text-[13px] font-medium text-on-primary-light hover:underline focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                      >
-                        {mostrarCpf ? (
-                          <EyeOff size={14} aria-hidden />
-                        ) : (
-                          <Eye size={14} aria-hidden />
-                        )}
-                        {mostrarCpf ? p.ocultarCpf : p.mostrarCpf}
-                      </button>
-                    </span>
-                  ),
-                },
+                linhaDocumento,
+                ...(paciente.maeId
+                  ? [
+                      {
+                        termo: tdoc.detalhe.mae,
+                        descricao: (
+                          <Link
+                            to={`/pacientes/${paciente.maeId}`}
+                            className="font-medium text-on-primary-light underline underline-offset-2"
+                          >
+                            {paciente.responsavel?.parentesco === t.identificacao.parentescoMae
+                              ? paciente.responsavel.nome
+                              : tdoc.detalhe.mae}
+                          </Link>
+                        ),
+                      },
+                    ]
+                  : []),
                 {
                   termo: p.campos.dataNascimento,
                   descricao: `${formatarData(paciente.dataNascimento)} (${p.anos(idade(paciente.dataNascimento))})`,
@@ -252,7 +373,9 @@ export default function DetalhePaciente() {
                   { termo: p.campos.parentesco, descricao: paciente.responsavel.parentesco },
                   {
                     termo: p.campos.responsavelCpf,
-                    descricao: ocultarCpf(paciente.responsavel.cpf),
+                    descricao: paciente.responsavel.cpf
+                      ? ocultarCpf(paciente.responsavel.cpf)
+                      : undefined,
                   },
                   {
                     termo: p.campos.responsavelTelefone,
@@ -298,6 +421,8 @@ export default function DetalhePaciente() {
               ]}
             />
           </Card>
+
+          {!paciente.unidoA && <CardDuplicados pacienteId={paciente.id} />}
 
           {paciente.contatoEmergencia && (
             <Card titulo={p.cards.emergencia}>

@@ -53,6 +53,12 @@ const rotasPacientes: RouteObject = {
           lazy: pagina(() => import('./pages/pacientes/EditarPaciente')),
           handle: handle(t.pacientes.editar, t.pacientes.editarBreadcrumb),
         },
+        // Fase 32 (BL-13.4): comparar e unir dois cadastros.
+        {
+          path: 'unir',
+          lazy: pagina(() => import('./pages/pacientes/UnirPacientes')),
+          handle: handle(t.identificacao.unirTitulo, t.identificacao.unirLink),
+        },
         // Fase 29 (BL-03.4): relatório ao titular (só com login: os dados vêm da API).
         ...(COM_LOGIN
           ? [
