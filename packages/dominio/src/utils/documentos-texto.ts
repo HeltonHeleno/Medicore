@@ -4,7 +4,7 @@
  */
 import { t } from '../i18n/pt-BR';
 import type { Paciente } from '../types/paciente';
-import { ocultarNumeroDocumento } from './documentos';
+import { ocultarNumeroDocumento } from './identificacao';
 import { ocultarCpf } from './mascaras';
 
 /** "***.982.247-**", "CNS *** **** **** 2348", "Passaporte ****3456" ou "Não identificado". */

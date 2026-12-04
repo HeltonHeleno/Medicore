@@ -377,13 +377,24 @@ export function FormPaciente({
               verificandoCpf ? (
                 p.cpfVerificando
               ) : errors.cpf?.type === 'cpf_duplicado' && cpfExistente ? (
-                <Link
-                  to={`/pacientes/${cpfExistente.id}`}
-                  className="font-medium text-on-primary-light underline underline-offset-2"
-                >
-                  {t.erros.abrirExistente}
-                  {cpfExistente.nomeExibicao && ` (${cpfExistente.nomeExibicao})`}
-                </Link>
+                <span className="inline-flex flex-wrap gap-x-3">
+                  <Link
+                    to={`/pacientes/${cpfExistente.id}`}
+                    className="font-medium text-on-primary-light underline underline-offset-2"
+                  >
+                    {t.erros.abrirExistente}
+                    {cpfExistente.nomeExibicao && ` (${cpfExistente.nomeExibicao})`}
+                  </Link>
+                  {/* Fase 32: identificando quem estava sem documento, o caminho é unir. */}
+                  {paciente && semDocumentoAinda(paciente) && (
+                    <Link
+                      to={`/pacientes/${cpfExistente.id}/unir?outro=${paciente.id}`}
+                      className="font-medium text-on-primary-light underline underline-offset-2"
+                    >
+                      {tdoc.form.unirComExistente}
+                    </Link>
+                  )}
+                </span>
               ) : undefined
             }
           >

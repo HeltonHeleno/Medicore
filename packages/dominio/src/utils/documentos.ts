@@ -5,13 +5,16 @@
  * (CNS, passaporte, RNE/CRNM) ou "sem documento" (recém-nascido, não identificado, outro).
  * A unicidade (R-ID1) é por tipo + número: `chaveDocumento`.
  */
-import type {
-  DocumentoPaciente,
-  Paciente,
-  TipoDocumento,
-  TipoIdentificacao,
-} from '../types/paciente';
+import type { DocumentoPaciente, Paciente, TipoDocumento } from '../types/paciente';
+import { normalizarNumeroDocumento } from './identificacao';
 import { cpfValido, somenteDigitos } from './validacao';
+
+export {
+  identificacaoDe,
+  normalizarNumeroDocumento,
+  ocultarNumeroDocumento,
+  semDocumentoAinda,
+} from './identificacao';
 
 /**
  * CNS (Cartão Nacional de Saúde): 15 dígitos. Os que começam com 1 ou 2 são definitivos
@@ -29,16 +32,6 @@ export function cnsValido(valor: string): boolean {
 const PASSAPORTE = /^[A-Z0-9]{5,12}$/;
 /** RNE (letra + 7 caracteres) e CRNM (letra + 6 dígitos + letra): letra + 6 a 9 caracteres. */
 const RNE = /^[A-Z][A-Z0-9]{6,9}$/;
-
-/** Guarda o número sem máscara: CNS só dígitos; passaporte e RNE em maiúsculas, sem pontuação. */
-export function normalizarNumeroDocumento(tipo: TipoDocumento | 'cpf', numero: string): string {
-  if (tipo === 'cpf' || tipo === 'cns') return somenteDigitos(numero);
-  return numero
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '');
-}
 
 /** O número (já normalizado ou não) é válido para o tipo? */
 export function numeroDocumentoValido(tipo: TipoDocumento | 'cpf', numero: string): boolean {
@@ -59,32 +52,10 @@ export function numeroDocumentoValido(tipo: TipoDocumento | 'cpf', numero: strin
 export const chaveDocumento = (d: Pick<DocumentoPaciente, 'tipo' | 'numero'>): string =>
   `${d.tipo}:${normalizarNumeroDocumento(d.tipo, d.numero)}`;
 
-/** Que identificação o paciente tem. Registros antigos (só CPF) dão 'cpf'. */
-export function identificacaoDe(
-  p: Pick<Paciente, 'cpf' | 'documento' | 'semDocumento'>,
-): TipoIdentificacao {
-  if (p.documento) return p.documento.tipo;
-  if (p.semDocumento) return 'sem_documento';
-  return 'cpf';
-}
-
-/** O paciente ainda não tem documento (selo "Sem documento", ação "Identificar"). */
-export const semDocumentoAinda = (p: Pick<Paciente, 'cpf' | 'documento' | 'semDocumento'>) =>
-  !p.cpf && !p.documento;
-
 /** "123456789012345" → "123 4567 8901 2345" (formato impresso no cartão). */
 export function mascararCns(valor: string): string {
   const d = somenteDigitos(valor).slice(0, 15);
   return [d.slice(0, 3), d.slice(3, 7), d.slice(7, 11), d.slice(11)].filter(Boolean).join(' ');
-}
-
-/** R-P4 estendida: nas listas, só os 4 últimos caracteres do documento aparecem. */
-export function ocultarNumeroDocumento(d: Pick<DocumentoPaciente, 'tipo' | 'numero'>): string {
-  const n = normalizarNumeroDocumento(d.tipo, d.numero);
-  if (d.tipo === 'cns') {
-    return `*** **** **** ${n.slice(-4)}`;
-  }
-  return `${'*'.repeat(Math.max(0, n.length - 4))}${n.slice(-4)}`;
 }
 
 /** O número completo, formatado para o detalhe. */

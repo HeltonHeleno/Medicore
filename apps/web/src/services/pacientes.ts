@@ -24,13 +24,7 @@ import { filtrarPorTermo, ordenar, paginar } from '@medicore/dominio/utils/busca
 import { idade } from '@medicore/dominio/utils/datas';
 import { gerarId } from '@medicore/dominio/utils/id';
 import { nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
-import { montarRecemNascido } from '@medicore/dominio/utils/cadastros-sem-documento';
-import {
-  chaveDocumento,
-  identificacaoDe,
-  semDocumentoAinda,
-  sugerirDuplicados,
-} from '@medicore/dominio/utils/documentos';
+import { identificacaoDe, semDocumentoAinda } from '@medicore/dominio/utils/identificacao';
 import { rotuloDocumentoOculto } from '@medicore/dominio/utils/documentos-texto';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { registrarAtividade } from './atividades';
@@ -90,7 +84,15 @@ async function validar(entrada: EntradaPaciente): Promise<DadosPaciente> {
   return r.data;
 }
 
-const comDocumento = (doc: Pick<DocumentoPaciente, 'tipo' | 'numero'>, ignorarId?: string) => {
+// Fase 32: as regras dos documentos (chave, A20, recém-nascido) vêm sob demanda, como o zod.
+const regrasDocumentos = () => import('@medicore/dominio/utils/documentos');
+type Regras = Awaited<ReturnType<typeof regrasDocumentos>>;
+
+const comDocumento = (
+  { chaveDocumento }: Regras,
+  doc: Pick<DocumentoPaciente, 'tipo' | 'numero'>,
+  ignorarId?: string,
+) => {
   const chave = chaveDocumento(doc);
   return repoPacientes
     .todos()
@@ -99,6 +101,7 @@ const comDocumento = (doc: Pick<DocumentoPaciente, 'tipo' | 'numero'>, ignorarId
 
 /** R-P1 e R-ID1: o CPF e o documento (tipo + número) são únicos. */
 function garantirDocumentoUnico(
+  regras: Regras,
   dados: Pick<DadosPaciente, 'cpf' | 'documento'>,
   ignorarId?: string,
 ) {
@@ -112,7 +115,7 @@ function garantirDocumentoUnico(
     }
   }
   if (dados.documento) {
-    const existente = comDocumento(dados.documento, ignorarId);
+    const existente = comDocumento(regras, dados.documento, ignorarId);
     if (existente) {
       throw new ErroConflito('documento_duplicado', t.erros.documentoDuplicado, {
         campo: 'documento.numero',
@@ -197,18 +200,21 @@ export const pacienteComCpf = (
   });
 
 /** Fase 32 (R-ID1): cadastro que já usa este documento, ou `null`. */
-export const pacienteComDocumento = (
+export const pacienteComDocumento = async (
   doc: Pick<DocumentoPaciente, 'tipo' | 'numero'>,
   ignorarId?: string,
-): Promise<{ id: string; nomeExibicao: string } | null> =>
-  executar(() => {
-    const p = comDocumento(doc, ignorarId);
+): Promise<{ id: string; nomeExibicao: string } | null> => {
+  const regras = await regrasDocumentos();
+  return executar(() => {
+    const p = comDocumento(regras, doc, ignorarId);
     return p ? { id: p.id, nomeExibicao: nomeExibicaoPaciente(p) } : null;
   });
+};
 
 /** A20: cadastros que podem ser o mesmo paciente (documento igual ou nome e nascimento). */
-export const duplicadosDoPaciente = (id: string): Promise<DuplicadoSugerido[]> =>
-  executar(() => {
+export const duplicadosDoPaciente = async (id: string): Promise<DuplicadoSugerido[]> => {
+  const { sugerirDuplicados } = await regrasDocumentos();
+  return executar(() => {
     const alvo = obterOuFalhar(id);
     const todos = repoPacientes.todos();
     return sugerirDuplicados(alvo, todos).map((s) => {
@@ -222,6 +228,7 @@ export const duplicadosDoPaciente = (id: string): Promise<DuplicadoSugerido[]> =
       };
     });
   });
+};
 
 /** O paciente já teve alguma consulta? (R-P3: só sem consultas pode ser excluído). */
 export const pacienteTemConsultas = (id: string): Promise<boolean> =>
@@ -236,9 +243,10 @@ export const consultasFuturasDoPaciente = (id: string): Promise<Consulta[]> =>
 /** P1 */
 export const criarPaciente = async (entrada: EntradaPaciente): Promise<Paciente> => {
   const dados = await validar(entrada);
+  const regras = await regrasDocumentos();
   return executar(() =>
     transacao(() => {
-      garantirDocumentoUnico(dados);
+      garantirDocumentoUnico(regras, dados);
       const momento = agora().toISOString();
       const paciente = repoPacientes.inserir({
         ...semConsentimento(dados),
@@ -266,11 +274,12 @@ export const atualizarPaciente = async (
   versao: number,
 ): Promise<Paciente> => {
   const dados = await validar(entrada);
+  const regras = await regrasDocumentos();
   return executar(() =>
     transacao(() => {
       const atual = obterOuFalhar(id);
       if (atual.versao !== versao) throw new ErroConcorrencia();
-      garantirDocumentoUnico(dados, id);
+      garantirDocumentoUnico(regras, dados, id);
       const identificado = semDocumentoAinda(atual) && Boolean(dados.cpf || dados.documento);
       const paciente = repoPacientes.atualizar(id, {
         ...OPCIONAIS,
@@ -308,6 +317,7 @@ export const cadastrarRecemNascido = async (
   entrada: EntradaRecemNascido,
 ): Promise<Paciente> => {
   const { esquemaRecemNascido } = await import('@medicore/dominio/schemas/paciente');
+  const { montarRecemNascido } = await import('@medicore/dominio/utils/cadastros-sem-documento');
   const r = esquemaRecemNascido.safeParse(entrada);
   if (!r.success) throw ErroValidacao.deZod(r.error);
   return executar(() =>
