@@ -10,6 +10,9 @@ const ROTAS = [
   '/pacientes/novo',
   '/pacientes/pac-ana-silva',
   '/pacientes/pac-ana-silva/editar',
+  // Fase 32: comparar e unir (com e sem o outro escolhido).
+  '/pacientes/pac-ana-silva/unir',
+  '/pacientes/pac-ana-silva/unir?outro=pac-joao-pereira',
   '/medicos',
   '/medicos/novo',
   '/medicos/med-paulo-mendes',

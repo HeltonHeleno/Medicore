@@ -107,7 +107,8 @@ export default function EditarPaciente() {
         }
         aoEnviar={async (dados) => {
           // P2, passo 3: trocar o CPF pede confirmação.
-          if (dados.cpf !== base.cpf) {
+          // Fase 32: só quando um CPF vira outro (trocar o tipo de documento não pede).
+          if (base.cpf && dados.cpf && dados.cpf !== base.cpf) {
             const ok = await confirmar({
               titulo: p.alterarCpfTitulo,
               mensagem: p.alterarCpfMensagem(mascararCpf(base.cpf), mascararCpf(dados.cpf)),

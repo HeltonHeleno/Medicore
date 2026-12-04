@@ -74,7 +74,7 @@
 | 5 | BL-04 | Criptografia, backup e guarda dos dados | Agora | M | BL-01 | 🟨 código pronto (Fase 30); falta 👤 KMS, bucket, aprovação jurídica |
 | 6 | BL-05 | Monitoramento de erros (ex.: Sentry) — Fase 23: código pronto, falta o DSN; invariantes no servidor (BL-05.4) na Fase 26 | Agora | P | — | 🟨 |
 | 7 | BL-10 | Horários por dia da semana e bloqueios de agenda — Fase 31 com o código pronto (janelas por dia, bloqueios, consultas a reagendar) | Próximo | M | — | 🟨 |
-| 8 | BL-13 | Pacientes sem CPF (recém-nascido, estrangeiro, CNS) | Próximo | M | — | 🟨 |
+| 8 | BL-13 | Pacientes sem CPF (recém-nascido, estrangeiro, CNS) — Fase 32 com o código pronto (documento principal, recém-nascido, não identificado, duplicados e união) | Próximo | M | — | 🟨 |
 | 9 | BL-18 | Cadastro estruturado de alergias | Próximo | M | — | 🟨 |
 | 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) | Próximo | M | Plano de operações | 🟨 |
 | 11 | BL-23 | CID-10 na internação e no desfecho da emergência | Próximo | M | Plano de operações | 🟨 |

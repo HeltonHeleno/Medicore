@@ -42,6 +42,11 @@ export const ROTAS: Record<string, Exigencia> = {
   'DELETE /api/v1/pacientes/:id': 'pacientes.editar',
   'POST /api/v1/pacientes/:id/inativar': 'pacientes.editar',
   'POST /api/v1/pacientes/:id/reativar': 'pacientes.editar',
+  // Fase 32 (BL-13): recém-nascido a partir da mãe; a união (prévia e gravação) é de
+  // Administrador e Recepção. Os duplicados sugeridos (A20) são uma leitura (`ver`).
+  'POST /api/v1/pacientes/:id/recem-nascido': 'pacientes.editar',
+  'GET /api/v1/pacientes/:id/uniao/:outroId': 'pacientes.unir',
+  'POST /api/v1/pacientes/:id/uniao': 'pacientes.unir',
 
   // Médicos (P6–P8). "Consultas afetadas" é uma pergunta (POST pelo tamanho do corpo).
   'POST /api/v1/medicos': 'medicos.editar',
@@ -69,6 +74,7 @@ export const ROTAS: Record<string, Exigencia> = {
   // Emergência (E1–E10)
   'POST /api/v1/atendimentos': 'emergencia.chegada',
   'POST /api/v1/atendimentos/:id/vincular': 'emergencia.chegada',
+  'POST /api/v1/atendimentos/:id/nao-identificado': 'emergencia.chegada',
   'POST /api/v1/atendimentos/:id/triagem': 'emergencia.triagem',
   'POST /api/v1/atendimentos/:id/reavaliacao': 'emergencia.triagem',
   'POST /api/v1/atendimentos/:id/chamar': 'emergencia.atendimento',

@@ -1,19 +1,28 @@
 /** Fase 25 (25.1.1) — Rotas de pacientes (P1–P5). */
 import {
   consulta,
+  duplicadoSugerido,
   filtrosPacientes,
   paciente,
   pacienteResumo,
   pendenciaModulo,
+  previaUniao,
   referenciaCadastro,
 } from '@medicore/dominio/contrato/cadastros';
+import { TIPOS_DOCUMENTO } from '@medicore/dominio/types';
 import { respostaLista } from '@medicore/dominio/contrato/lista';
-import { esquemaPaciente } from '@medicore/dominio/schemas/paciente';
+import {
+  esquemaPaciente,
+  esquemaRecemNascido,
+  esquemaUniao,
+} from '@medicore/dominio/schemas/paciente';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Banco } from '../banco/conexao';
 import { naoModificado, responderComVersao, versaoExigida, versaoOpcional } from '../http/versao';
 import * as s from '../servicos/pacientes';
+import * as u from '../servicos/operacoes/uniao';
+import { gravar, ler } from '../servicos/operacoes/unidade';
 
 const comId = z.object({ id: z.string() });
 const tags = ['pacientes'];
@@ -55,6 +64,89 @@ export function rotasPacientes(banco: Banco): FastifyPluginAsyncZod {
         },
       },
       async (req) => s.pacienteComCpf(banco, req.params.cpf, req.query.ignorarId),
+    );
+
+    app.get(
+      '/pacientes/documento/:tipo/:numero',
+      {
+        schema: {
+          tags,
+          summary: 'Fase 32: cadastro que já usa o documento (tipo + número, R-ID1)',
+          params: z.object({ tipo: z.enum(TIPOS_DOCUMENTO), numero: z.string().min(1).max(30) }),
+          querystring: z.object({ ignorarId: z.string().optional() }),
+          response: { 200: referenciaCadastro },
+        },
+      },
+      async (req) =>
+        s.pacienteComDocumento(
+          banco,
+          { tipo: req.params.tipo, numero: req.params.numero },
+          req.query.ignorarId,
+        ),
+    );
+
+    app.get(
+      '/pacientes/:id/duplicados',
+      {
+        schema: {
+          tags,
+          summary: 'A20: cadastros que podem ser o mesmo paciente',
+          params: comId,
+          response: { 200: z.array(duplicadoSugerido) },
+        },
+      },
+      async (req) => s.duplicadosDoPaciente(banco, req.params.id),
+    );
+
+    app.get(
+      '/pacientes/:id/uniao/:outroId',
+      {
+        schema: {
+          tags,
+          summary: 'BL-13.4: prévia da união (diferenças, o que passa e os conflitos)',
+          params: z.object({ id: z.string(), outroId: z.string() }),
+          response: { 200: previaUniao },
+        },
+      },
+      async (req) => ler(banco, () => u.previaUniao(req.params.id, req.params.outroId)),
+    );
+
+    app.post(
+      '/pacientes/:id/uniao',
+      {
+        schema: {
+          tags,
+          summary: 'BL-13.4: une o outro cadastro a este (If-Match obrigatório, deste cadastro)',
+          params: comId,
+          body: esquemaUniao,
+          response: { 200: paciente },
+        },
+      },
+      async (req, res) => {
+        const p = await gravar(banco, ['internacao', 'estoque'], () =>
+          u.unirPacientes(req.params.id, req.body, versaoExigida(req)),
+        );
+        responderComVersao(req, res, p.versao);
+        return p;
+      },
+    );
+
+    app.post(
+      '/pacientes/:id/recem-nascido',
+      {
+        schema: {
+          tags,
+          summary: 'BL-13.2: cadastra o recém-nascido a partir da mãe',
+          params: comId,
+          body: esquemaRecemNascido,
+          response: { 201: paciente },
+        },
+      },
+      async (req, res) => {
+        const p = await s.cadastrarRecemNascido(banco, req.params.id, req.body);
+        responderComVersao(req, res, p.versao);
+        return res.status(201).send(p);
+      },
     );
 
     app.get(

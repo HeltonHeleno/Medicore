@@ -70,7 +70,10 @@ jobs:
 
   api:
     name: API e banco
-    runs-on: ubuntu-latest
+    # Fixo em 24.04: o ensaio de restauração precisa do cliente do PostgreSQL 16 (o do servidor), que
+    # o Ubuntu 26.04 (o `ubuntu-latest` desde 12/2026) não tem; um `pg_dump` mais novo grava
+    # comandos que o 16 recusa.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

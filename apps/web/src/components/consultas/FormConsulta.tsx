@@ -30,7 +30,7 @@ import {
   dataDoInstante,
   somarDias,
 } from '@medicore/dominio/utils/datas';
-import { ocultarCpf } from '@medicore/dominio/utils/mascaras';
+import { rotuloDocumentoOculto } from '@medicore/dominio/utils/documentos-texto';
 import { agora } from '@medicore/dominio/utils/relogio';
 import {
   ComboboxPaciente,
@@ -151,7 +151,7 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
         setPaciente({
           id: p.id,
           nomeExibicao: nomeExibicaoPaciente(p),
-          cpfMascarado: ocultarCpf(p.cpf),
+          cpfMascarado: rotuloDocumentoOculto(p),
         }),
       )
       .catch(() => setValue('pacienteId', ''));

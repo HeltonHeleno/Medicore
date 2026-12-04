@@ -11,6 +11,9 @@ export const listarPacientes: typeof L.listarPacientes = emPaginas(c.listarPacie
 export const obterPaciente: typeof L.obterPaciente = c.obterPaciente;
 export const cpfDisponivel: typeof L.cpfDisponivel = c.cpfDisponivel;
 export const pacienteComCpf: typeof L.pacienteComCpf = c.pacienteComCpf;
+export const pacienteComDocumento: typeof L.pacienteComDocumento = c.pacienteComDocumento;
+export const duplicadosDoPaciente: typeof L.duplicadosDoPaciente = c.duplicadosDoPaciente;
+export const cadastrarRecemNascido: typeof L.cadastrarRecemNascido = c.cadastrarRecemNascido;
 export const pacienteTemConsultas: typeof L.pacienteTemConsultas = c.pacienteTemConsultas;
 export const consultasFuturasDoPaciente: typeof L.consultasFuturasDoPaciente =
   c.consultasFuturasDoPaciente;

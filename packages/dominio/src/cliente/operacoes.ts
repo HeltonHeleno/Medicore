@@ -34,6 +34,7 @@ import type {
 import type {
   AlertaOperacional,
   Atendimento,
+  Paciente,
   AtendimentoDetalhado,
   Consulta,
   Dispensacao,
@@ -200,6 +201,13 @@ export function criarClienteOperacoes(transporte: TransporteApi) {
       ),
     vincularPaciente: (id: string, pacienteId: string, versao: number) =>
       post<Atendimento>(`/atendimentos/${enc(id)}/vincular`, { pacienteId }, versao),
+    // Fase 32 (BL-13.3)
+    cadastrarNaoIdentificado: (id: string, versao: number) =>
+      post<{ atendimento: Atendimento; paciente: Paciente }>(
+        `/atendimentos/${enc(id)}/nao-identificado`,
+        {},
+        versao,
+      ),
     leitosParaObservacao: (id: string) =>
       get<LeitoAvaliado[]>(`/atendimentos/${enc(id)}/leitos-observacao`),
     medicosParaChamar: () => get<Medico[]>('/emergencia/medicos'),

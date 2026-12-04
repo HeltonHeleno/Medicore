@@ -29,6 +29,8 @@ export const ACOES = [
   'pacientes.editar',
   /** Ver o CPF completo (sem a máscara). */
   'pacientes.verCpf',
+  /** Fase 32 (BL-13.4): unir dois cadastros do mesmo paciente. */
+  'pacientes.unir',
   /** Cadastrar e editar médico; disponibilidade (P6–P8, BL-10). */
   'medicos.editar',
   /** Agendar, reagendar, cancelar e registrar consultas (P9–P13). */
@@ -70,6 +72,7 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'usuarios.administrar': ['administrador'],
   'pacientes.editar': ['administrador', 'recepcao', 'enfermagem', 'medico'],
   'pacientes.verCpf': ['administrador', 'recepcao', 'medico'],
+  'pacientes.unir': ['administrador', 'recepcao'],
   'medicos.editar': ['administrador', 'recepcao', 'gestao'],
   'agenda.editar': ['administrador', 'recepcao', 'medico'],
   'emergencia.chegada': ['administrador', 'recepcao', 'enfermagem'],

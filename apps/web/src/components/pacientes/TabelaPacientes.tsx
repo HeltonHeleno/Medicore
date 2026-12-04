@@ -8,6 +8,7 @@ import { formatarDataHora } from '@medicore/dominio/utils/datas';
 import { mascararTelefone } from '@medicore/dominio/utils/mascaras';
 import { Avatar } from '../ui/Avatar';
 import { BadgeSituacao } from '../ui/BadgeSituacao';
+import { SeloIdentificacao } from './SeloIdentificacao';
 import { DataTable, type Coluna, type OrdenacaoTabela } from '../ui/lista/DataTable';
 import { MenuAcoes } from '../ui/lista/MenuAcoes';
 
@@ -60,7 +61,12 @@ export function TabelaPacientes({ dados, ...resto }: TabelaPacientesProps) {
     {
       id: 'cpf',
       titulo: p.colunas.cpf,
-      celula: (r) => <span className="tabular-nums">{r.cpfMascarado}</span>,
+      celula: (r) =>
+        r.identificacao === 'sem_documento' ? (
+          <SeloIdentificacao identificacao={r.identificacao} texto={r.cpfMascarado} />
+        ) : (
+          <span className="tabular-nums">{r.cpfMascarado}</span>
+        ),
     },
     { id: 'idade', titulo: p.colunas.idade, ordenavel: true, celula: (r) => p.anos(r.idade) },
     {

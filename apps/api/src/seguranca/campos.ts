@@ -16,6 +16,11 @@ interface Campo {
   indice?: { coluna: string; normalizar: (v: string) => string };
   /** Campo JSON: cifra só estes campos de dentro. */
   aninhados?: readonly string[];
+  /**
+   * Campo JSON com índice cego (Fase 32): o texto indexado sai do objeto aberto
+   * (ex.: o documento indexa "tipo:número").
+   */
+  chaveDoIndice?: (aberto: Record<string, unknown>) => string;
 }
 
 export const CAMPOS_CIFRADOS: Record<string, Record<string, Campo>> = {
@@ -23,6 +28,12 @@ export const CAMPOS_CIFRADOS: Record<string, Record<string, Campo>> = {
     cpf: { indice: { coluna: 'cpfHash', normalizar: digitos } },
     telefone: { indice: { coluna: 'telefoneHash', normalizar: digitos } },
     email: {},
+    // Fase 32 (R-ID1): o número do documento vai cifrado; o índice é de "tipo:número".
+    documento: {
+      aninhados: ['numero'],
+      indice: { coluna: 'documentoHash', normalizar: (v) => v },
+      chaveDoIndice: (d) => `${String(d.tipo)}:${String(d.numero)}`,
+    },
     responsavel: { aninhados: ['cpf', 'telefone'] },
     contatoEmergencia: { aninhados: ['telefone'] },
   },
@@ -74,8 +85,16 @@ export function cifrarLinha<T extends Record<string, unknown>>(tabela: string, l
       continue;
     }
     if (campo.aninhados) {
-      if (ehObjeto(valor))
-        copia[nome] = transformarAninhado(valor, campo.aninhados, contexto, cifrar);
+      if (ehObjeto(valor)) {
+        const aberto = transformarAninhado(valor, campo.aninhados, contexto, decifrar);
+        copia[nome] = transformarAninhado(aberto, campo.aninhados, contexto, cifrar);
+        if (campo.indice && campo.chaveDoIndice) {
+          copia[campo.indice.coluna] = indiceCego(
+            campo.indice.normalizar(campo.chaveDoIndice(aberto)),
+            contexto,
+          );
+        }
+      }
       continue;
     }
     if (typeof valor !== 'string') continue;

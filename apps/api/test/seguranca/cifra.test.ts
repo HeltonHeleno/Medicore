@@ -155,7 +155,11 @@ describe('uma cópia do banco não expõe identificadores (BL-04.2)', () => {
       '52998224725',
       '11955554444',
       'copia@exemplo.com',
-      ...semearPacientes().flatMap((p) => [p.cpf, p.telefone.replace(/\D/g, ''), p.email ?? '']),
+      ...semearPacientes().flatMap((p) => [
+        p.cpf ?? '',
+        p.telefone.replace(/\D/g, ''),
+        p.email ?? '',
+      ]),
       ...semearMedicos().flatMap((m) => [m.email, m.telefone.replace(/\D/g, '')]),
     ].filter((v) => v.length >= 8);
     for (const s of segredos) expect(despejo, s).not.toContain(s);
@@ -176,7 +180,7 @@ describe('uma cópia do banco não expõe identificadores (BL-04.2)', () => {
     });
     expect(r.itens.map((x) => x.id)).toEqual([p!.id]);
     expect(r.itens[0]!.telefone).toBe(p!.telefone);
-    expect(await cliente.pacienteComCpf(b.app, p!.cpf)).toMatchObject({ id: p!.id });
+    expect(await cliente.pacienteComCpf(b.app, p!.cpf!)).toMatchObject({ id: p!.id });
   });
 });
 
@@ -204,7 +208,7 @@ describe('dados de antes da Fase 30 (30.2.2)', () => {
     ).rows;
     expect(linha!.cpf).toMatch(/^enc:v1:/);
     expect(linha!.responsavel.cpf).toMatch(/^enc:v1:/);
-    expect(linha!.cpf_hash).toBe(indicePara('pacientes', 'cpf', p!.cpf));
+    expect(linha!.cpf_hash).toBe(indicePara('pacientes', 'cpf', p!.cpf!));
     expect(await cifrarDadosExistentes(b.dono)).toEqual({ pacientes: 0, medicos: 0 });
     expect((await b.dono.execute(sql`select count(*)::int as n from auditoria`)).rows[0]).toEqual(
       antes,

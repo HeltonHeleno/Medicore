@@ -76,12 +76,14 @@ test('bloqueio de férias: atingidas sem cancelar, reagendar uma e desfazer', as
   // BL-10.4: desfazer; as que sobraram voltam ao normal
   const vigentes = page.getByRole('table', { name: 'Bloqueios vigentes' });
   // O botão fica no fim da página: o Playwright rola até ele, e rolar fecha o menu (MenuAcoes).
+  // Abre o menu e escolhe "Desfazer" pelo teclado (sem rolar), de novo se o menu fechar.
+  const confirmar = page.getByRole('alertdialog', { name: 'Desfazer o bloqueio?' });
   await expect(async () => {
     await vigentes.getByRole('button', { name: /^Mais ações para Dr\. Gustavo Martins/ }).click();
-    await expect(page.getByRole('menuitem', { name: 'Desfazer' })).toBeVisible({ timeout: 1000 });
+    await page.getByRole('menuitem', { name: 'Desfazer' }).focus({ timeout: 1000 });
+    await page.keyboard.press('Enter');
+    await expect(confirmar).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await page.getByRole('menuitem', { name: 'Desfazer' }).click();
-  const confirmar = page.getByRole('alertdialog', { name: 'Desfazer o bloqueio?' });
   await confirmar.getByRole('textbox').fill('Férias adiadas');
   await confirmar.getByRole('button', { name: 'Desfazer bloqueio' }).click();
   await toast(page, 'Bloqueio desfeito.');

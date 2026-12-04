@@ -183,6 +183,12 @@ export const t = {
     maximo: (n: number) => `Use no máximo ${n} caracteres`,
     nomeCompleto: 'Informe nome e sobrenome',
     cpfInvalido: 'Informe um CPF válido',
+    // Fase 32 (D37): outros documentos.
+    documentoInvalido: {
+      cns: 'Informe um CNS válido (15 dígitos)',
+      passaporte: 'Informe o número do passaporte (5 a 12 letras e números)',
+      rne: 'Informe um RNE/CRNM válido (começa com uma letra)',
+    },
     telefoneInvalido: 'Informe um telefone válido com DDD',
     emailInvalido: 'Informe um e-mail válido',
     cepInvalido: 'Informe um CEP com 8 dígitos',
@@ -233,6 +239,7 @@ export const t = {
     resumoValidacao: (n: number) =>
       n === 1 ? '1 campo precisa de correção' : `${n} campos precisam de correção`,
     cpfDuplicado: 'Já existe um paciente com este CPF',
+    documentoDuplicado: 'Já existe um paciente com este documento',
     crmDuplicado: 'Já existe um médico com este CRM',
     emailDuplicado: 'Já existe um médico com este e-mail',
     abrirExistente: 'Abrir cadastro existente',
@@ -298,6 +305,10 @@ export const t = {
   /** Textos da linha do tempo, gerados pelos serviços. */
   textosAtividade: {
     pacienteCadastrado: (nome: string) => `Paciente ${nome} cadastrado`,
+    // Fase 32 (BL-13)
+    recemNascidoCadastrado: (nome: string, mae: string) => `${nome} cadastrado (mãe: ${mae})`,
+    pacienteIdentificado: (nome: string) => `Paciente ${nome} identificado`,
+    pacientesUnidos: (outro: string, manter: string) => `Cadastro ${outro} unido a ${manter}`,
     pacienteInativado: (nome: string) => `Cadastro de ${nome} inativado`,
     medicoCadastrado: (nome: string, departamento: string) =>
       `${nome} entrou na equipe de ${departamento}`,
@@ -482,6 +493,27 @@ export const t = {
     anuncio: (titulo: string) => `Página: ${titulo}`,
   },
 
+  /** Fase 32 (BL-13, D37): rótulos curtos do documento (listas, selos, detalhe). */
+  identificacao: {
+    tipos: {
+      cpf: 'CPF',
+      cns: 'CNS',
+      passaporte: 'Passaporte',
+      rne: 'RNE/CRNM',
+      sem_documento: 'Sem documento',
+    },
+    motivos: {
+      recem_nascido: 'Recém-nascido',
+      nao_identificado: 'Não identificado',
+      outro: 'Sem documento',
+    },
+    nomeRecemNascido: (mae: string) => `RN de ${mae}`,
+    nomeNaoIdentificado: (numero: string) => `Não identificado ${numero}`,
+    parentescoMae: 'Mãe',
+    /** Título e trilha da página de união (a rota fica no pacote inicial). */
+    unirTitulo: 'Unir cadastros',
+    unirLink: 'Unir',
+  },
   pacientes: {
     titulo: 'Pacientes',
     descricaoLista: 'Cadastro de pacientes do hospital.',
@@ -501,7 +533,7 @@ export const t = {
     legendaTabela: 'Lista de pacientes',
     colunas: {
       nome: 'Nome',
-      cpf: 'CPF',
+      cpf: 'Documento',
       idade: 'Idade',
       telefone: 'Telefone',
       convenio: 'Convênio',

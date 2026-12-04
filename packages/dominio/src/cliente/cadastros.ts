@@ -12,7 +12,7 @@
 import type { EntradaFormBloqueio } from '../schemas/bloqueio';
 import type { EntradaAgendamento } from '../schemas/consulta';
 import type { EntradaMedico } from '../schemas/medico';
-import type { EntradaPaciente } from '../schemas/paciente';
+import type { EntradaPaciente, EntradaRecemNascido, EntradaUniao } from '../schemas/paciente';
 import type { PendenciaModulo } from '../erros';
 import type { DepartamentoBase } from '../config/departamentos';
 import type {
@@ -28,7 +28,10 @@ import type {
   HorarioAgenda,
   Medico,
   MedicoResumo,
+  DocumentoPaciente,
+  DuplicadoSugerido,
   Paciente,
+  PreviaUniao,
   PacienteResumo,
   Paginado,
   ResultadoBloqueio,
@@ -88,6 +91,33 @@ export function criarClienteCadastros(transporte: TransporteApi) {
     obterPaciente: (id: string) =>
       chamar<Paciente>({ metodo: 'GET', caminho: `/pacientes/${enc(id)}` }),
     pacienteComCpf,
+    // Fase 32 (BL-13)
+    pacienteComDocumento: (doc: Pick<DocumentoPaciente, 'tipo' | 'numero'>, ignorarId?: string) =>
+      chamar<{ id: string; nomeExibicao: string } | null>({
+        metodo: 'GET',
+        caminho: `/pacientes/documento/${enc(doc.tipo)}/${enc(doc.numero)}`,
+        consulta: { ignorarId },
+      }),
+    duplicadosDoPaciente: (id: string) =>
+      chamar<DuplicadoSugerido[]>({ metodo: 'GET', caminho: `/pacientes/${enc(id)}/duplicados` }),
+    cadastrarRecemNascido: (maeId: string, entrada: EntradaRecemNascido) =>
+      chamar<Paciente>({
+        metodo: 'POST',
+        caminho: `/pacientes/${enc(maeId)}/recem-nascido`,
+        corpo: entrada,
+      }),
+    previaUniao: (manterId: string, outroId: string) =>
+      chamar<PreviaUniao>({
+        metodo: 'GET',
+        caminho: `/pacientes/${enc(manterId)}/uniao/${enc(outroId)}`,
+      }),
+    unirPacientes: (manterId: string, entrada: EntradaUniao, versao: number) =>
+      chamar<Paciente>({
+        metodo: 'POST',
+        caminho: `/pacientes/${enc(manterId)}/uniao`,
+        corpo: entrada,
+        versao,
+      }),
     cpfDisponivel: async (cpf: string, ignorarId?: string) =>
       (await pacienteComCpf(cpf, ignorarId)) === null,
     pacienteTemConsultas: async (id: string) =>

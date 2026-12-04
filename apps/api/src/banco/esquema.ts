@@ -25,6 +25,7 @@ import type {
   CorRisco,
   Crm,
   Desfecho,
+  DocumentoPaciente,
   Disponibilidade,
   Endereco,
   EventoAtendimento,
@@ -34,6 +35,7 @@ import type {
   ItemDispensacao,
   Reavaliacao,
   Responsavel,
+  SemDocumento,
   TipoAlta,
   TipoDesfecho,
   Triagem,
@@ -81,7 +83,13 @@ export const pacientes = pgTable(
     ...inativavel,
     nome: text().notNull(),
     nomeSocial: text(),
-    cpf: text().notNull(),
+    /** Fase 32 (D37): opcional; o paciente tem CPF, outro documento ou "sem documento". */
+    cpf: text(),
+    /** Fase 32: documento principal quando não é o CPF (o número vai cifrado). */
+    documento: jsonb().$type<DocumentoPaciente>(),
+    semDocumento: jsonb().$type<SemDocumento>(),
+    maeId: text(),
+    unidoA: jsonb().$type<{ pacienteId: string; em: string }>(),
     dataNascimento: date({ mode: 'string' }).notNull(),
     sexo: text().notNull(),
     telefone: text().notNull(),
@@ -93,7 +101,7 @@ export const pacientes = pgTable(
     alergias: text(),
     contatoEmergencia: jsonb().$type<ContatoEmergencia>(),
     observacoes: text(),
-    consentimentoLgpd: jsonb().$type<{ aceito: true; em: string }>().notNull(),
+    consentimentoLgpd: jsonb().$type<{ aceito: true; em: string }>(),
     obito: jsonb().$type<{
       em: string;
       referencia: { tipo: 'internacao' | 'atendimento'; id: string };
@@ -101,10 +109,21 @@ export const pacientes = pgTable(
     /** Fase 30 (BL-04.2): índices cegos (HMAC) do CPF e do telefone; os campos vão cifrados. */
     cpfHash: text(),
     telefoneHash: text(),
+    /** Fase 32 (R-ID1): índice cego de "tipo:número" do documento. */
+    documentoHash: text(),
   },
   (t) => [
     // R-P1: CPF único (pelo índice cego: o CPF em si fica cifrado).
     uniqueIndex('pacientes_cpf_hash_unico').on(t.cpfHash),
+    // R-ID1: tipo + número do documento único.
+    uniqueIndex('pacientes_documento_hash_unico').on(t.documentoHash),
+    index('pacientes_mae').on(t.maeId),
+    // D37: exatamente uma identificação — CPF, documento ou "sem documento". O cadastro unido a
+    // outro (BL-13.4) pode ter perdido o documento para o que ficou.
+    check(
+      'pacientes_uma_identificacao',
+      sql`${t.unidoA} is not null or (num_nonnulls(${t.cpf}, ${t.documento}, ${t.semDocumento}) = 1)`,
+    ),
     index('pacientes_telefone_hash').on(t.telefoneHash),
     index('pacientes_nome').on(t.nome),
   ],

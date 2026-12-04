@@ -10,6 +10,10 @@ export type TipoAtividade =
   // Fase 31 (BL-10.2, BL-10.4)
   | 'agenda_bloqueada'
   | 'bloqueio_desfeito'
+  // Fase 32 (BL-13.2–13.4)
+  | 'recem_nascido_cadastrado'
+  | 'paciente_identificado'
+  | 'pacientes_unidos'
   // Módulos operacionais (Fase 15)
   | 'paciente_internado'
   | 'paciente_transferido'

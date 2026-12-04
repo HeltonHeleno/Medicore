@@ -14,7 +14,7 @@ import { usarApi } from '../apoio/cliente';
 const { cliente } = usarApi('2026-11-09T08:00:00-03:00');
 
 /** Fase 30: um CPF e um telefone inteiros dos dados de exemplo (a busca exata acha). */
-const CPF_INTEIRO = semearPacientes()[0]!.cpf.replace(
+const CPF_INTEIRO = semearPacientes()[0]!.cpf!.replace(
   /(\d{3})(\d{3})(\d{3})(\d{2})/,
   '$1.$2.$3-$4',
 );
@@ -58,7 +58,9 @@ describe('pacientes: busca e ordem iguais às das telas', () => {
     const esperado = soDigitos
       ? semearPacientes()
           .filter((p) =>
-            [p.cpf, p.telefone].some((v) => v.replace(/\D/g, '') === termo.replace(/\D/g, '')),
+            [p.cpf ?? '', p.telefone].some(
+              (v) => v.replace(/\D/g, '') === termo.replace(/\D/g, ''),
+            ),
           )
           .map((p) => p.id)
       : filtrarPorTermo(semearPacientes(), termo, {

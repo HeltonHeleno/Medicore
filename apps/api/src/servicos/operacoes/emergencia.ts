@@ -31,13 +31,21 @@ import type {
   FiltrosHistoricoEmergencia,
   LeitoAvaliado,
   Medico,
+  Paciente,
   Paginado,
   StatusAtendimento,
 } from '@medicore/dominio/types';
 import { autoria } from '@medicore/dominio/utils/autor';
 import { paginar } from '@medicore/dominio/utils/busca';
 import { avaliarLeitos, perfilDoPaciente } from '@medicore/dominio/utils/compatibilidade-leito';
-import { dataDoInstante, idade } from '@medicore/dominio/utils/datas';
+import { dataDoInstante, hojeNoFuso, idade } from '@medicore/dominio/utils/datas';
+import {
+  montarNaoIdentificado,
+  prefixoNaoIdentificado,
+  proximoNaoIdentificado,
+} from '@medicore/dominio/utils/cadastros-sem-documento';
+import { sql } from 'drizzle-orm';
+import { pacientes as tabelaPacientes } from '../../banco/esquema';
 import {
   acimaDoPrazo,
   calcularPrazo,
@@ -589,6 +597,51 @@ export const vincularPaciente = (id: string, pacienteId: string, versao: number)
           }),
         ],
       });
+    }),
+  );
+
+/**
+ * Fase 32 (BL-13.3): cria o cadastro "Não identificado" a partir da identificação provisória
+ * e o liga ao atendimento, na mesma transação (o E7 de um cadastro novo).
+ */
+export const cadastrarNaoIdentificado = (
+  id: string,
+  versao: number,
+): { atendimento: Atendimento; paciente: Paciente } =>
+  executar(() =>
+    transacao(() => {
+      const a = atendimentoEm(id, versao);
+      if (a.pacienteId) throw transicaoInvalida(te.regras.jaVinculado);
+      const momento = agora().toISOString();
+      // Só os nomes no padrão (o nome não é cifrado): a tabela inteira não precisa ser lida.
+      const prefixo = prefixoNaoIdentificado();
+      const nomes = repoPacientes
+        .onde(
+          'nao-identificados',
+          () => sql`${tabelaPacientes.nome} like ${`${prefixo}%`}`,
+          (p) => p.nome.startsWith(prefixo),
+        )
+        .map((p) => p.nome);
+      const paciente = repoPacientes.inserir({
+        ...montarNaoIdentificado(a, proximoNaoIdentificado(nomes), hojeNoFuso()),
+        id: gerarId(),
+        criadoEm: momento,
+        atualizadoEm: momento,
+        versao: 1,
+      });
+      registrarAtividade(
+        'paciente_cadastrado',
+        t.textosAtividade.pacienteCadastrado(paciente.nome),
+        paciente.id,
+      );
+      const atendimento = repoAtendimentos.atualizar(id, {
+        pacienteId: paciente.id,
+        eventos: [
+          ...a.eventos,
+          evento('vinculado', { detalhe: a.provisorio?.descricao, para: paciente.nome }),
+        ],
+      });
+      return { atendimento, paciente };
     }),
   );
 

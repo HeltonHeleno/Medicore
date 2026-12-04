@@ -15,6 +15,7 @@ import { deLinha } from '../banco/conversao';
 import { ErroPermissao, ErroSessao } from '@medicore/dominio/erros';
 import { ta } from '@medicore/dominio/i18n/pt-BR/acesso';
 import { pode, type Acao } from '@medicore/dominio/permissoes';
+import { ocultarNumeroDocumento } from '@medicore/dominio/utils/documentos';
 import { ocultarCpf } from '@medicore/dominio/utils/mascaras';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { eq } from 'drizzle-orm';
@@ -80,7 +81,10 @@ export function csrfConfere(requisicao: FastifyRequest, sessao: Sessao): boolean
 const ehObjeto = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** Oculta `cpf` e `responsavel.cpf` de um paciente (ou de uma lista deles). */
+/**
+ * Oculta `cpf`, `responsavel.cpf` e (Fase 32) o número do documento de um paciente, de uma
+ * lista deles ou dos dois cadastros da prévia da união (`manter`/`outro`).
+ */
 function ocultarCpfs(corpo: unknown): unknown {
   if (Array.isArray(corpo)) return corpo.map(ocultarCpfs);
   if (!ehObjeto(corpo)) return corpo;
@@ -89,11 +93,22 @@ function ocultarCpfs(corpo: unknown): unknown {
   if (ehObjeto(copia.responsavel) && typeof copia.responsavel.cpf === 'string') {
     copia.responsavel = { ...copia.responsavel, cpf: ocultarCpf(copia.responsavel.cpf) };
   }
-  if (Array.isArray(copia.itens)) copia.itens = copia.itens.map(ocultarCpfs);
+  const doc = copia.documento;
+  if (ehObjeto(doc) && typeof doc.numero === 'string' && typeof doc.tipo === 'string') {
+    copia.documento = {
+      ...doc,
+      numero: ocultarNumeroDocumento({ tipo: doc.tipo as never, numero: doc.numero }),
+    };
+  }
+  for (const chave of ['itens', 'manter', 'outro']) {
+    if (chave in copia) copia[chave] = ocultarCpfs(copia[chave]);
+  }
   return copia;
 }
 
-const ROTAS_DE_PACIENTE = /^\/api\/v1\/pacientes(\/cpf\/:cpf|\/:id)?$/;
+/** Rotas que devolvem cadastros de paciente (o CPF e o documento saem ocultos). */
+const ROTAS_DE_PACIENTE =
+  /^\/api\/v1\/pacientes(\/cpf\/:cpf|\/documento\/:tipo\/:numero|\/:id|\/:id\/uniao\/:outroId|\/:id\/uniao|\/:id\/recem-nascido)?$/;
 
 export function registrarGuarda(app: FastifyInstance, banco: Banco): void {
   app.addHook('onRoute', (rota) => {
@@ -157,18 +172,34 @@ async function manterCpfOculto(banco: Banco, requisicao: FastifyRequest) {
   const corpo = requisicao.body;
   if (!ehObjeto(corpo)) return;
   const responsavel = ehObjeto(corpo.responsavel) ? corpo.responsavel : undefined;
+  const documento = ehObjeto(corpo.documento) ? corpo.documento : undefined;
   const oculto = (v: unknown) => typeof v === 'string' && v.includes('*');
-  if (!oculto(corpo.cpf) && !oculto(responsavel?.cpf)) return;
+  if (!oculto(corpo.cpf) && !oculto(responsavel?.cpf) && !oculto(documento?.numero)) return;
   const { id } = requisicao.params as { id: string };
   const [atual] = await banco
-    .select({ cpf: pacientes.cpf, responsavel: pacientes.responsavel })
+    .select({
+      cpf: pacientes.cpf,
+      responsavel: pacientes.responsavel,
+      documento: pacientes.documento,
+    })
     .from(pacientes)
     .where(eq(pacientes.id, id));
   if (!atual) return;
   // Fase 30: o CPF gravado está cifrado; volta aberto para a validação do domínio.
-  const gravado = deLinha<{ cpf: string; responsavel?: { cpf?: string } }>(pacientes, atual);
-  if (oculto(corpo.cpf)) corpo.cpf = gravado.cpf;
+  const gravado = deLinha<{
+    cpf?: string;
+    responsavel?: { cpf?: string };
+    documento?: { tipo: string; numero: string };
+  }>(pacientes, atual);
+  if (oculto(corpo.cpf)) corpo.cpf = gravado.cpf ?? '';
   if (responsavel && oculto(responsavel.cpf)) {
     responsavel.cpf = gravado.responsavel?.cpf ?? '';
+  }
+  // Fase 32: o número oculto do documento volta como o gravado, se o tipo não mudou.
+  if (documento && oculto(documento.numero)) {
+    documento.numero =
+      gravado.documento && gravado.documento.tipo === corpo.identificacao
+        ? gravado.documento.numero
+        : '';
   }
 }

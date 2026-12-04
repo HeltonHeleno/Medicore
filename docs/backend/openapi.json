@@ -2554,6 +2554,16 @@
                           "cpfMascarado": {
                             "type": "string"
                           },
+                          "identificacao": {
+                            "type": "string",
+                            "enum": [
+                              "cpf",
+                              "cns",
+                              "passaporte",
+                              "rne",
+                              "sem_documento"
+                            ]
+                          },
                           "idade": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -2636,8 +2646,69 @@
                   "nomeSocial": {
                     "type": "string"
                   },
+                  "identificacao": {
+                    "type": "string",
+                    "enum": [
+                      "cpf",
+                      "cns",
+                      "passaporte",
+                      "rne",
+                      "sem_documento"
+                    ]
+                  },
                   "cpf": {
                     "type": "string"
+                  },
+                  "documento": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "cns",
+                          "passaporte",
+                          "rne"
+                        ]
+                      },
+                      "numero": {
+                        "type": "string"
+                      },
+                      "paisEmissor": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "semDocumento": {
+                    "type": "object",
+                    "properties": {
+                      "motivo": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "recem_nascido",
+                              "nao_identificado",
+                              "outro"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              ""
+                            ]
+                          }
+                        ]
+                      },
+                      "descricao": {
+                        "type": "string"
+                      },
+                      "idadeEstimada": {
+                        "type": "boolean"
+                      },
+                      "horaNascimento": {
+                        "type": "string"
+                      }
+                    }
                   },
                   "dataNascimento": {
                     "type": "string",
@@ -2783,7 +2854,6 @@
                     },
                     "required": [
                       "nome",
-                      "cpf",
                       "parentesco",
                       "telefone"
                     ]
@@ -2835,10 +2905,8 @@
                 },
                 "required": [
                   "nome",
-                  "cpf",
                   "dataNascimento",
                   "sexo",
-                  "telefone",
                   "convenio",
                   "consentimentoLgpd"
                 ]
@@ -2888,6 +2956,79 @@
                     },
                     "cpf": {
                       "type": "string"
+                    },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
                     },
                     "dataNascimento": {
                       "type": "string",
@@ -3009,7 +3150,6 @@
                       },
                       "required": [
                         "nome",
-                        "cpf",
                         "parentesco",
                         "telefone"
                       ],
@@ -3116,12 +3256,10 @@
                     "versao",
                     "ativo",
                     "nome",
-                    "cpf",
                     "dataNascimento",
                     "sexo",
                     "telefone",
-                    "convenio",
-                    "consentimentoLgpd"
+                    "convenio"
                   ],
                   "additionalProperties": false
                 }
@@ -3189,6 +3327,79 @@
                     "cpf": {
                       "type": "string"
                     },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
                     "dataNascimento": {
                       "type": "string",
                       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
@@ -3309,7 +3520,6 @@
                       },
                       "required": [
                         "nome",
-                        "cpf",
                         "parentesco",
                         "telefone"
                       ],
@@ -3416,12 +3626,10 @@
                     "versao",
                     "ativo",
                     "nome",
-                    "cpf",
                     "dataNascimento",
                     "sexo",
                     "telefone",
-                    "convenio",
-                    "consentimentoLgpd"
+                    "convenio"
                   ],
                   "additionalProperties": false
                 }
@@ -3448,8 +3656,69 @@
                   "nomeSocial": {
                     "type": "string"
                   },
+                  "identificacao": {
+                    "type": "string",
+                    "enum": [
+                      "cpf",
+                      "cns",
+                      "passaporte",
+                      "rne",
+                      "sem_documento"
+                    ]
+                  },
                   "cpf": {
                     "type": "string"
+                  },
+                  "documento": {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "cns",
+                          "passaporte",
+                          "rne"
+                        ]
+                      },
+                      "numero": {
+                        "type": "string"
+                      },
+                      "paisEmissor": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "semDocumento": {
+                    "type": "object",
+                    "properties": {
+                      "motivo": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "recem_nascido",
+                              "nao_identificado",
+                              "outro"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              ""
+                            ]
+                          }
+                        ]
+                      },
+                      "descricao": {
+                        "type": "string"
+                      },
+                      "idadeEstimada": {
+                        "type": "boolean"
+                      },
+                      "horaNascimento": {
+                        "type": "string"
+                      }
+                    }
                   },
                   "dataNascimento": {
                     "type": "string",
@@ -3595,7 +3864,6 @@
                     },
                     "required": [
                       "nome",
-                      "cpf",
                       "parentesco",
                       "telefone"
                     ]
@@ -3647,10 +3915,8 @@
                 },
                 "required": [
                   "nome",
-                  "cpf",
                   "dataNascimento",
                   "sexo",
-                  "telefone",
                   "convenio",
                   "consentimentoLgpd"
                 ]
@@ -3710,6 +3976,79 @@
                     },
                     "cpf": {
                       "type": "string"
+                    },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
                     },
                     "dataNascimento": {
                       "type": "string",
@@ -3831,7 +4170,6 @@
                       },
                       "required": [
                         "nome",
-                        "cpf",
                         "parentesco",
                         "telefone"
                       ],
@@ -3938,12 +4276,10 @@
                     "versao",
                     "ativo",
                     "nome",
-                    "cpf",
                     "dataNascimento",
                     "sexo",
                     "telefone",
-                    "convenio",
-                    "consentimentoLgpd"
+                    "convenio"
                   ],
                   "additionalProperties": false
                 }
@@ -4027,6 +4363,1811 @@
                     }
                   ],
                   "description": "Cadastro que já usa o documento, ou null"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/documento/{tipo}/{numero}": {
+      "get": {
+        "summary": "Fase 32: cadastro que já usa o documento (tipo + número, R-ID1)",
+        "tags": [
+          "pacientes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "ignorarId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "cns",
+                "passaporte",
+                "rne"
+              ]
+            },
+            "in": "path",
+            "name": "tipo",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "in": "path",
+            "name": "numero",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cadastro que já usa o documento, ou null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nomeExibicao": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nomeExibicao"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Cadastro que já usa o documento, ou null"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/{id}/duplicados": {
+      "get": {
+        "summary": "A20: cadastros que podem ser o mesmo paciente",
+        "tags": [
+          "pacientes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pacienteId": {
+                        "type": "string"
+                      },
+                      "motivo": {
+                        "type": "string",
+                        "enum": [
+                          "documento",
+                          "nome_nascimento"
+                        ]
+                      },
+                      "semelhanca": {
+                        "type": "number"
+                      },
+                      "nomeExibicao": {
+                        "type": "string"
+                      },
+                      "dataNascimento": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "documento": {
+                        "type": "string"
+                      },
+                      "ativo": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "pacienteId",
+                      "motivo",
+                      "semelhanca",
+                      "nomeExibicao",
+                      "dataNascimento",
+                      "documento",
+                      "ativo"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/{id}/uniao/{outroId}": {
+      "get": {
+        "summary": "BL-13.4: prévia da união (diferenças, o que passa e os conflitos)",
+        "tags": [
+          "pacientes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "outroId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "manter": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "criadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "atualizadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "versao": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "ativo": {
+                          "type": "boolean"
+                        },
+                        "inativadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "motivoInativacao": {
+                          "type": "string"
+                        },
+                        "nome": {
+                          "type": "string"
+                        },
+                        "nomeSocial": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "documento": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "cns",
+                                "passaporte",
+                                "rne"
+                              ]
+                            },
+                            "numero": {
+                              "type": "string"
+                            },
+                            "paisEmissor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "numero"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "semDocumento": {
+                          "type": "object",
+                          "properties": {
+                            "motivo": {
+                              "type": "string",
+                              "enum": [
+                                "recem_nascido",
+                                "nao_identificado",
+                                "outro"
+                              ]
+                            },
+                            "descricao": {
+                              "type": "string"
+                            },
+                            "idadeEstimada": {
+                              "type": "boolean"
+                            },
+                            "horaNascimento": {
+                              "type": "string"
+                            },
+                            "atendimentoId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "motivo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maeId": {
+                          "type": "string"
+                        },
+                        "unidoA": {
+                          "type": "object",
+                          "properties": {
+                            "pacienteId": {
+                              "type": "string"
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            }
+                          },
+                          "required": [
+                            "pacienteId",
+                            "em"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "dataNascimento": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "sexo": {
+                          "type": "string",
+                          "enum": [
+                            "feminino",
+                            "masculino",
+                            "outro",
+                            "nao_informado"
+                          ]
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "endereco": {
+                          "type": "object",
+                          "properties": {
+                            "cep": {
+                              "type": "string"
+                            },
+                            "logradouro": {
+                              "type": "string"
+                            },
+                            "numero": {
+                              "type": "string"
+                            },
+                            "complemento": {
+                              "type": "string"
+                            },
+                            "bairro": {
+                              "type": "string"
+                            },
+                            "cidade": {
+                              "type": "string"
+                            },
+                            "uf": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            }
+                          },
+                          "required": [
+                            "cep",
+                            "logradouro",
+                            "numero",
+                            "bairro",
+                            "cidade",
+                            "uf"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "convenio": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "particular"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "tipo"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "convenio"
+                                  ]
+                                },
+                                "nome": {
+                                  "type": "string"
+                                },
+                                "carteirinha": {
+                                  "type": "string"
+                                },
+                                "validade": {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                }
+                              },
+                              "required": [
+                                "tipo",
+                                "nome",
+                                "carteirinha"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "responsavel": {
+                          "type": "object",
+                          "properties": {
+                            "nome": {
+                              "type": "string"
+                            },
+                            "cpf": {
+                              "type": "string"
+                            },
+                            "parentesco": {
+                              "type": "string"
+                            },
+                            "telefone": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nome",
+                            "parentesco",
+                            "telefone"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "tipoSanguineo": {
+                          "type": "string",
+                          "enum": [
+                            "A+",
+                            "A-",
+                            "B+",
+                            "B-",
+                            "AB+",
+                            "AB-",
+                            "O+",
+                            "O-"
+                          ]
+                        },
+                        "alergias": {
+                          "type": "string"
+                        },
+                        "contatoEmergencia": {
+                          "type": "object",
+                          "properties": {
+                            "nome": {
+                              "type": "string"
+                            },
+                            "telefone": {
+                              "type": "string"
+                            },
+                            "parentesco": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nome",
+                            "telefone",
+                            "parentesco"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "observacoes": {
+                          "type": "string"
+                        },
+                        "consentimentoLgpd": {
+                          "type": "object",
+                          "properties": {
+                            "aceito": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            }
+                          },
+                          "required": [
+                            "aceito",
+                            "em"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "obito": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "referencia": {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "internacao",
+                                    "atendimento"
+                                  ]
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "tipo",
+                                "id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "referencia"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "criadoEm",
+                        "atualizadoEm",
+                        "versao",
+                        "ativo",
+                        "nome",
+                        "dataNascimento",
+                        "sexo",
+                        "telefone",
+                        "convenio"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "outro": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "criadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "atualizadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "versao": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "ativo": {
+                          "type": "boolean"
+                        },
+                        "inativadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "motivoInativacao": {
+                          "type": "string"
+                        },
+                        "nome": {
+                          "type": "string"
+                        },
+                        "nomeSocial": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "documento": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "cns",
+                                "passaporte",
+                                "rne"
+                              ]
+                            },
+                            "numero": {
+                              "type": "string"
+                            },
+                            "paisEmissor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "numero"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "semDocumento": {
+                          "type": "object",
+                          "properties": {
+                            "motivo": {
+                              "type": "string",
+                              "enum": [
+                                "recem_nascido",
+                                "nao_identificado",
+                                "outro"
+                              ]
+                            },
+                            "descricao": {
+                              "type": "string"
+                            },
+                            "idadeEstimada": {
+                              "type": "boolean"
+                            },
+                            "horaNascimento": {
+                              "type": "string"
+                            },
+                            "atendimentoId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "motivo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maeId": {
+                          "type": "string"
+                        },
+                        "unidoA": {
+                          "type": "object",
+                          "properties": {
+                            "pacienteId": {
+                              "type": "string"
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            }
+                          },
+                          "required": [
+                            "pacienteId",
+                            "em"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "dataNascimento": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "sexo": {
+                          "type": "string",
+                          "enum": [
+                            "feminino",
+                            "masculino",
+                            "outro",
+                            "nao_informado"
+                          ]
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "endereco": {
+                          "type": "object",
+                          "properties": {
+                            "cep": {
+                              "type": "string"
+                            },
+                            "logradouro": {
+                              "type": "string"
+                            },
+                            "numero": {
+                              "type": "string"
+                            },
+                            "complemento": {
+                              "type": "string"
+                            },
+                            "bairro": {
+                              "type": "string"
+                            },
+                            "cidade": {
+                              "type": "string"
+                            },
+                            "uf": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            }
+                          },
+                          "required": [
+                            "cep",
+                            "logradouro",
+                            "numero",
+                            "bairro",
+                            "cidade",
+                            "uf"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "convenio": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "particular"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "tipo"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "convenio"
+                                  ]
+                                },
+                                "nome": {
+                                  "type": "string"
+                                },
+                                "carteirinha": {
+                                  "type": "string"
+                                },
+                                "validade": {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                }
+                              },
+                              "required": [
+                                "tipo",
+                                "nome",
+                                "carteirinha"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "responsavel": {
+                          "type": "object",
+                          "properties": {
+                            "nome": {
+                              "type": "string"
+                            },
+                            "cpf": {
+                              "type": "string"
+                            },
+                            "parentesco": {
+                              "type": "string"
+                            },
+                            "telefone": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nome",
+                            "parentesco",
+                            "telefone"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "tipoSanguineo": {
+                          "type": "string",
+                          "enum": [
+                            "A+",
+                            "A-",
+                            "B+",
+                            "B-",
+                            "AB+",
+                            "AB-",
+                            "O+",
+                            "O-"
+                          ]
+                        },
+                        "alergias": {
+                          "type": "string"
+                        },
+                        "contatoEmergencia": {
+                          "type": "object",
+                          "properties": {
+                            "nome": {
+                              "type": "string"
+                            },
+                            "telefone": {
+                              "type": "string"
+                            },
+                            "parentesco": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nome",
+                            "telefone",
+                            "parentesco"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "observacoes": {
+                          "type": "string"
+                        },
+                        "consentimentoLgpd": {
+                          "type": "object",
+                          "properties": {
+                            "aceito": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            }
+                          },
+                          "required": [
+                            "aceito",
+                            "em"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "obito": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "referencia": {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "internacao",
+                                    "atendimento"
+                                  ]
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "tipo",
+                                "id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "referencia"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "criadoEm",
+                        "atualizadoEm",
+                        "versao",
+                        "ativo",
+                        "nome",
+                        "dataNascimento",
+                        "sexo",
+                        "telefone",
+                        "convenio"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "divergentes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "padrao": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "enum": [
+                          "manter",
+                          "outro"
+                        ]
+                      }
+                    },
+                    "resumo": {
+                      "type": "object",
+                      "properties": {
+                        "consultas": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "internacoes": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "atendimentos": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "dispensacoes": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "solicitacoes": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "filhos": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "consultas",
+                        "internacoes",
+                        "atendimentos",
+                        "dispensacoes",
+                        "solicitacoes",
+                        "filhos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "conflitos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "manter": {
+                            "type": "string"
+                          },
+                          "outro": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "tipo",
+                          "manter",
+                          "outro"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "manter",
+                    "outro",
+                    "divergentes",
+                    "padrao",
+                    "resumo",
+                    "conflitos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/{id}/uniao": {
+      "post": {
+        "summary": "BL-13.4: une o outro cadastro a este (If-Match obrigatório, deste cadastro)",
+        "tags": [
+          "pacientes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "outroId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "versaoOutro": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "escolhas": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "enum": [
+                        "nome",
+                        "nomeSocial",
+                        "identificacao",
+                        "dataNascimento",
+                        "sexo",
+                        "telefone",
+                        "email",
+                        "endereco",
+                        "convenio",
+                        "responsavel",
+                        "tipoSanguineo",
+                        "contatoEmergencia"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "enum": [
+                        "manter",
+                        "outro"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "outroId",
+                  "versaoOutro"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "ativo": {
+                      "type": "boolean"
+                    },
+                    "inativadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "motivoInativacao": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeSocial": {
+                      "type": "string"
+                    },
+                    "cpf": {
+                      "type": "string"
+                    },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dataNascimento": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sexo": {
+                      "type": "string",
+                      "enum": [
+                        "feminino",
+                        "masculino",
+                        "outro",
+                        "nao_informado"
+                      ]
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "endereco": {
+                      "type": "object",
+                      "properties": {
+                        "cep": {
+                          "type": "string"
+                        },
+                        "logradouro": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "complemento": {
+                          "type": "string"
+                        },
+                        "bairro": {
+                          "type": "string"
+                        },
+                        "cidade": {
+                          "type": "string"
+                        },
+                        "uf": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        }
+                      },
+                      "required": [
+                        "cep",
+                        "logradouro",
+                        "numero",
+                        "bairro",
+                        "cidade",
+                        "uf"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "convenio": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "particular"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tipo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "convenio"
+                              ]
+                            },
+                            "nome": {
+                              "type": "string"
+                            },
+                            "carteirinha": {
+                              "type": "string"
+                            },
+                            "validade": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "nome",
+                            "carteirinha"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "responsavel": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "parentesco",
+                        "telefone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "tipoSanguineo": {
+                      "type": "string",
+                      "enum": [
+                        "A+",
+                        "A-",
+                        "B+",
+                        "B-",
+                        "AB+",
+                        "AB-",
+                        "O+",
+                        "O-"
+                      ]
+                    },
+                    "alergias": {
+                      "type": "string"
+                    },
+                    "contatoEmergencia": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "telefone",
+                        "parentesco"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observacoes": {
+                      "type": "string"
+                    },
+                    "consentimentoLgpd": {
+                      "type": "object",
+                      "properties": {
+                        "aceito": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "aceito",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "obito": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "referencia": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "internacao",
+                                "atendimento"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "referencia"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "ativo",
+                    "nome",
+                    "dataNascimento",
+                    "sexo",
+                    "telefone",
+                    "convenio"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pacientes/{id}/recem-nascido": {
+      "post": {
+        "summary": "BL-13.2: cadastra o recém-nascido a partir da mãe",
+        "tags": [
+          "pacientes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "dataNascimento": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "horaNascimento": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "sexo": {
+                    "type": "string",
+                    "enum": [
+                      "feminino",
+                      "masculino",
+                      "outro",
+                      "nao_informado"
+                    ]
+                  },
+                  "consentimentoLgpd": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "dataNascimento",
+                  "sexo",
+                  "consentimentoLgpd"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "ativo": {
+                      "type": "boolean"
+                    },
+                    "inativadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "motivoInativacao": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeSocial": {
+                      "type": "string"
+                    },
+                    "cpf": {
+                      "type": "string"
+                    },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dataNascimento": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "sexo": {
+                      "type": "string",
+                      "enum": [
+                        "feminino",
+                        "masculino",
+                        "outro",
+                        "nao_informado"
+                      ]
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "endereco": {
+                      "type": "object",
+                      "properties": {
+                        "cep": {
+                          "type": "string"
+                        },
+                        "logradouro": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "complemento": {
+                          "type": "string"
+                        },
+                        "bairro": {
+                          "type": "string"
+                        },
+                        "cidade": {
+                          "type": "string"
+                        },
+                        "uf": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 2
+                        }
+                      },
+                      "required": [
+                        "cep",
+                        "logradouro",
+                        "numero",
+                        "bairro",
+                        "cidade",
+                        "uf"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "convenio": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "particular"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tipo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "convenio"
+                              ]
+                            },
+                            "nome": {
+                              "type": "string"
+                            },
+                            "carteirinha": {
+                              "type": "string"
+                            },
+                            "validade": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "nome",
+                            "carteirinha"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "responsavel": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "parentesco",
+                        "telefone"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "tipoSanguineo": {
+                      "type": "string",
+                      "enum": [
+                        "A+",
+                        "A-",
+                        "B+",
+                        "B-",
+                        "AB+",
+                        "AB-",
+                        "O+",
+                        "O-"
+                      ]
+                    },
+                    "alergias": {
+                      "type": "string"
+                    },
+                    "contatoEmergencia": {
+                      "type": "object",
+                      "properties": {
+                        "nome": {
+                          "type": "string"
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "parentesco": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "nome",
+                        "telefone",
+                        "parentesco"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "observacoes": {
+                      "type": "string"
+                    },
+                    "consentimentoLgpd": {
+                      "type": "object",
+                      "properties": {
+                        "aceito": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "aceito",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "obito": {
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "referencia": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "internacao",
+                                "atendimento"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "id"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "referencia"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "ativo",
+                    "nome",
+                    "dataNascimento",
+                    "sexo",
+                    "telefone",
+                    "convenio"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -4381,6 +6522,79 @@
                     "cpf": {
                       "type": "string"
                     },
+                    "documento": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "cns",
+                            "passaporte",
+                            "rne"
+                          ]
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "paisEmissor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "tipo",
+                        "numero"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "semDocumento": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "recem_nascido",
+                            "nao_identificado",
+                            "outro"
+                          ]
+                        },
+                        "descricao": {
+                          "type": "string"
+                        },
+                        "idadeEstimada": {
+                          "type": "boolean"
+                        },
+                        "horaNascimento": {
+                          "type": "string"
+                        },
+                        "atendimentoId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maeId": {
+                      "type": "string"
+                    },
+                    "unidoA": {
+                      "type": "object",
+                      "properties": {
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        }
+                      },
+                      "required": [
+                        "pacienteId",
+                        "em"
+                      ],
+                      "additionalProperties": false
+                    },
                     "dataNascimento": {
                       "type": "string",
                       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
@@ -4501,7 +6715,6 @@
                       },
                       "required": [
                         "nome",
-                        "cpf",
                         "parentesco",
                         "telefone"
                       ],
@@ -4608,12 +6821,10 @@
                     "versao",
                     "ativo",
                     "nome",
-                    "cpf",
                     "dataNascimento",
                     "sexo",
                     "telefone",
-                    "convenio",
-                    "consentimentoLgpd"
+                    "convenio"
                   ],
                   "additionalProperties": false
                 }
@@ -21747,6 +23958,769 @@
                     "reavaliacoes",
                     "status",
                     "eventos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/atendimentos/{id}/nao-identificado": {
+      "post": {
+        "summary": "Fase 32 (BL-13.3): cadastra como não identificado e vincula (If-Match obrigatório)",
+        "tags": [
+          "emergência"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "atendimento": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "criadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "atualizadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "versao": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "arquivado": {
+                          "type": "boolean"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "pacienteId": {
+                          "type": "string"
+                        },
+                        "provisorio": {
+                          "type": "object",
+                          "properties": {
+                            "descricao": {
+                              "type": "string"
+                            },
+                            "sexo": {
+                              "type": "string",
+                              "enum": [
+                                "feminino",
+                                "masculino",
+                                "outro",
+                                "nao_informado"
+                              ]
+                            },
+                            "idadeAproximada": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "descricao",
+                            "sexo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "chegadaEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "modoChegada": {
+                          "type": "string",
+                          "enum": [
+                            "meios_proprios",
+                            "ambulancia",
+                            "samu",
+                            "bombeiros",
+                            "policia"
+                          ]
+                        },
+                        "queixa": {
+                          "type": "string"
+                        },
+                        "risco": {
+                          "type": "string",
+                          "enum": [
+                            "vermelho",
+                            "laranja",
+                            "amarelo",
+                            "verde",
+                            "azul"
+                          ]
+                        },
+                        "prazo": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "triagens": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string",
+                                "description": "Data e hora em ISO 8601, UTC"
+                              },
+                              "profissional": {
+                                "type": "string"
+                              },
+                              "risco": {
+                                "type": "string",
+                                "enum": [
+                                  "vermelho",
+                                  "laranja",
+                                  "amarelo",
+                                  "verde",
+                                  "azul"
+                                ]
+                              },
+                              "sinais": {
+                                "type": "object",
+                                "properties": {
+                                  "pas": {
+                                    "type": "number"
+                                  },
+                                  "pad": {
+                                    "type": "number"
+                                  },
+                                  "fc": {
+                                    "type": "number"
+                                  },
+                                  "fr": {
+                                    "type": "number"
+                                  },
+                                  "temperatura": {
+                                    "type": "number"
+                                  },
+                                  "spo2": {
+                                    "type": "number"
+                                  },
+                                  "dor": {
+                                    "type": "number"
+                                  },
+                                  "glicemia": {
+                                    "type": "number"
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "pesoKg": {
+                                "type": "number"
+                              },
+                              "observacao": {
+                                "type": "string"
+                              },
+                              "justificativa": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "profissional",
+                              "risco",
+                              "sinais",
+                              "autor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "reavaliacoes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "em": {
+                                "type": "string",
+                                "description": "Data e hora em ISO 8601, UTC"
+                              },
+                              "sinais": {
+                                "type": "object",
+                                "properties": {
+                                  "pas": {
+                                    "type": "number"
+                                  },
+                                  "pad": {
+                                    "type": "number"
+                                  },
+                                  "fc": {
+                                    "type": "number"
+                                  },
+                                  "fr": {
+                                    "type": "number"
+                                  },
+                                  "temperatura": {
+                                    "type": "number"
+                                  },
+                                  "spo2": {
+                                    "type": "number"
+                                  },
+                                  "dor": {
+                                    "type": "number"
+                                  },
+                                  "glicemia": {
+                                    "type": "number"
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "observacao": {
+                                "type": "string"
+                              },
+                              "autor": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "em",
+                              "sinais",
+                              "autor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "aguardando_triagem",
+                            "aguardando_atendimento",
+                            "em_atendimento",
+                            "em_observacao",
+                            "aguardando_leito",
+                            "encerrado"
+                          ]
+                        },
+                        "medicoId": {
+                          "type": "string"
+                        },
+                        "leitoObservacaoId": {
+                          "type": "string"
+                        },
+                        "solicitacaoId": {
+                          "type": "string"
+                        },
+                        "statusAntesDoLeito": {
+                          "type": "string",
+                          "enum": [
+                            "aguardando_triagem",
+                            "aguardando_atendimento",
+                            "em_atendimento",
+                            "em_observacao",
+                            "aguardando_leito",
+                            "encerrado"
+                          ]
+                        },
+                        "desfecho": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "alta",
+                                "internacao",
+                                "transferencia",
+                                "obito",
+                                "evasao"
+                              ]
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "hospitalDestino": {
+                              "type": "string"
+                            },
+                            "observacao": {
+                              "type": "string"
+                            },
+                            "internacaoId": {
+                              "type": "string"
+                            },
+                            "registradoEm": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "statusAnterior": {
+                              "type": "string",
+                              "enum": [
+                                "aguardando_triagem",
+                                "aguardando_atendimento",
+                                "em_atendimento",
+                                "em_observacao",
+                                "aguardando_leito",
+                                "encerrado"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "em",
+                            "registradoEm",
+                            "statusAnterior"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "eventos": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "tipo": {
+                                "type": "string",
+                                "enum": [
+                                  "chegada",
+                                  "triagem",
+                                  "reavaliacao",
+                                  "chamado",
+                                  "observacao",
+                                  "retomado",
+                                  "leito_solicitado",
+                                  "solicitacao_cancelada",
+                                  "vinculado",
+                                  "desfecho",
+                                  "reaberto"
+                                ]
+                              },
+                              "em": {
+                                "type": "string",
+                                "description": "Data e hora em ISO 8601, UTC"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              },
+                              "de": {
+                                "type": "string"
+                              },
+                              "para": {
+                                "type": "string"
+                              },
+                              "detalhe": {
+                                "type": "string"
+                              },
+                              "medicoId": {
+                                "type": "string"
+                              },
+                              "excessoMin": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "tipo",
+                              "em",
+                              "autor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "criadoEm",
+                        "atualizadoEm",
+                        "versao",
+                        "numero",
+                        "chegadaEm",
+                        "modoChegada",
+                        "queixa",
+                        "triagens",
+                        "reavaliacoes",
+                        "status",
+                        "eventos"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "paciente": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "criadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "atualizadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "versao": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "ativo": {
+                          "type": "boolean"
+                        },
+                        "inativadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "motivoInativacao": {
+                          "type": "string"
+                        },
+                        "nome": {
+                          "type": "string"
+                        },
+                        "nomeSocial": {
+                          "type": "string"
+                        },
+                        "cpf": {
+                          "type": "string"
+                        },
+                        "documento": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "cns",
+                                "passaporte",
+                                "rne"
+                              ]
+                            },
+                            "numero": {
+                              "type": "string"
+                            },
+                            "paisEmissor": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "numero"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "semDocumento": {
+                          "type": "object",
+                          "properties": {
+                            "motivo": {
+                              "type": "string",
+                              "enum": [
+                                "recem_nascido",
+                                "nao_identificado",
+                                "outro"
+                              ]
+                            },
+                            "descricao": {
+                              "type": "string"
+                            },
+                            "idadeEstimada": {
+                              "type": "boolean"
+                            },
+                            "horaNascimento": {
+                              "type": "string"
+                            },
+                            "atendimentoId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "motivo"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "maeId": {
+                          "type": "string"
+                        },
+                        "unidoA": {
+                          "type": "object",
+                          "properties": {
+                            "pacienteId": {
+                              "type": "string"
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            }
+                          },
+                          "required": [
+                            "pacienteId",
+                            "em"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "dataNascimento": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "sexo": {
+                          "type": "string",
+                          "enum": [
+                            "feminino",
+                            "masculino",
+                            "outro",
+                            "nao_informado"
+                          ]
+                        },
+                        "telefone": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "endereco": {
+                          "type": "object",
+                          "properties": {
+                            "cep": {
+                              "type": "string"
+                            },
+                            "logradouro": {
+                              "type": "string"
+                            },
+                            "numero": {
+                              "type": "string"
+                            },
+                            "complemento": {
+                              "type": "string"
+                            },
+                            "bairro": {
+                              "type": "string"
+                            },
+                            "cidade": {
+                              "type": "string"
+                            },
+                            "uf": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            }
+                          },
+                          "required": [
+                            "cep",
+                            "logradouro",
+                            "numero",
+                            "bairro",
+                            "cidade",
+                            "uf"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "convenio": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "particular"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "tipo"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "convenio"
+                                  ]
+                                },
+                                "nome": {
+                                  "type": "string"
+                                },
+                                "carteirinha": {
+                                  "type": "string"
+                                },
+                                "validade": {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                }
+                              },
+                              "required": [
+                                "tipo",
+                                "nome",
+                                "carteirinha"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "responsavel": {
+                          "type": "object",
+                          "properties": {
+                            "nome": {
+                              "type": "string"
+                            },
+                            "cpf": {
+                              "type": "string"
+                            },
+                            "parentesco": {
+                              "type": "string"
+                            },
+                            "telefone": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nome",
+                            "parentesco",
+                            "telefone"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "tipoSanguineo": {
+                          "type": "string",
+                          "enum": [
+                            "A+",
+                            "A-",
+                            "B+",
+                            "B-",
+                            "AB+",
+                            "AB-",
+                            "O+",
+                            "O-"
+                          ]
+                        },
+                        "alergias": {
+                          "type": "string"
+                        },
+                        "contatoEmergencia": {
+                          "type": "object",
+                          "properties": {
+                            "nome": {
+                              "type": "string"
+                            },
+                            "telefone": {
+                              "type": "string"
+                            },
+                            "parentesco": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "nome",
+                            "telefone",
+                            "parentesco"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "observacoes": {
+                          "type": "string"
+                        },
+                        "consentimentoLgpd": {
+                          "type": "object",
+                          "properties": {
+                            "aceito": {
+                              "type": "boolean",
+                              "enum": [
+                                true
+                              ]
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            }
+                          },
+                          "required": [
+                            "aceito",
+                            "em"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "obito": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "referencia": {
+                              "type": "object",
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "internacao",
+                                    "atendimento"
+                                  ]
+                                },
+                                "id": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "tipo",
+                                "id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "em",
+                            "referencia"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "criadoEm",
+                        "atualizadoEm",
+                        "versao",
+                        "ativo",
+                        "nome",
+                        "dataNascimento",
+                        "sexo",
+                        "telefone",
+                        "convenio"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "atendimento",
+                    "paciente"
                   ],
                   "additionalProperties": false
                 }

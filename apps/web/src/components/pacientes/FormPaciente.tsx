@@ -13,8 +13,20 @@ import {
 } from '@medicore/dominio/schemas/paciente';
 import { buscarCep } from '../../services/cep';
 import { ErroConflito } from '@medicore/dominio/erros';
-import { pacienteComCpf } from '../../services/pacientes';
-import { UFS, type Paciente } from '@medicore/dominio/types';
+import { pacienteComCpf, pacienteComDocumento } from '../../services/pacientes';
+import { tdoc } from '@medicore/dominio/i18n/pt-BR/documentos';
+import {
+  MOTIVOS_SEM_DOCUMENTO,
+  TIPOS_IDENTIFICACAO,
+  UFS,
+  type Paciente,
+  type TipoDocumento,
+} from '@medicore/dominio/types';
+import {
+  normalizarNumeroDocumento,
+  numeroDocumentoValido,
+  semDocumentoAinda,
+} from '@medicore/dominio/utils/documentos';
 import {
   dataValida,
   formatarData,
@@ -43,7 +55,13 @@ const c = p.campos;
 const ROTULOS: Record<string, string> = {
   nome: c.nome,
   nomeSocial: c.nomeSocial,
+  identificacao: tdoc.form.tipo,
   cpf: c.cpf,
+  'documento.numero': tdoc.detalhe.documento,
+  'documento.paisEmissor': tdoc.form.paisEmissor,
+  'semDocumento.motivo': tdoc.form.motivo,
+  'semDocumento.descricao': tdoc.form.descricao,
+  'semDocumento.horaNascimento': tdoc.form.horaNascimento,
   dataNascimento: c.dataNascimento,
   sexo: c.sexo,
   telefone: c.telefone,
@@ -103,6 +121,10 @@ export function FormPaciente({
     null,
   );
   const [verificandoCpf, setVerificandoCpf] = useState(false);
+  // Fase 32 (R-ID1): o documento (tipo + número) também é único.
+  const [docExistente, setDocExistente] = useState<{ id: string; nomeExibicao: string } | null>(
+    null,
+  );
   const [estadoCep, setEstadoCep] = useState<EstadoCep>('ocioso');
 
   const { form, enviar, enviando, resumo, tentativa } = useFormularioEntidade({
@@ -116,6 +138,13 @@ export function FormPaciente({
     aoErroServico: (erro) => {
       if (erro instanceof ErroConflito && erro.codigo === 'cpf_duplicado' && erro.detalhes?.id) {
         setCpfExistente({ id: String(erro.detalhes.id), nomeExibicao: '' });
+      }
+      if (
+        erro instanceof ErroConflito &&
+        erro.codigo === 'documento_duplicado' &&
+        erro.detalhes?.id
+      ) {
+        setDocExistente({ id: String(erro.detalhes.id), nomeExibicao: '' });
       }
     },
   });
@@ -141,10 +170,22 @@ export function FormPaciente({
     if (!editando) setFocus('nome');
   }, [editando, setFocus]);
 
-  const [dataNascimento, tipoConvenio, validade, cep, responsavel] = useWatch({
-    control,
-    name: ['dataNascimento', 'convenio.tipo', 'convenio.validade', 'endereco.cep', 'responsavel'],
-  });
+  const [dataNascimento, tipoConvenio, validade, cep, responsavel, identificacao, motivo] =
+    useWatch({
+      control,
+      name: [
+        'dataNascimento',
+        'convenio.tipo',
+        'convenio.validade',
+        'endereco.cep',
+        'responsavel',
+        'identificacao',
+        'semDocumento.motivo',
+      ],
+    });
+  const tipoDocumento: TipoDocumento | null =
+    identificacao === 'cpf' || identificacao === 'sem_documento' ? null : identificacao;
+  const semDocumento = identificacao === 'sem_documento';
 
   const hoje = hojeNoFuso();
   const idadeAtual =
@@ -168,6 +209,24 @@ export function FormPaciente({
       if (existente) setError('cpf', { type: 'cpf_duplicado', message: t.erros.cpfDuplicado });
     } finally {
       setVerificandoCpf(false);
+    }
+  }
+
+  // ── R-ID1: documento disponível ao sair do campo ──
+  async function verificarDocumento() {
+    const numero = getValues('documento.numero');
+    if (!tipoDocumento || !(await trigger('documento.numero'))) return;
+    if (!numeroDocumentoValido(tipoDocumento, numero)) return;
+    const existente = await pacienteComDocumento(
+      { tipo: tipoDocumento, numero: normalizarNumeroDocumento(tipoDocumento, numero) },
+      paciente?.id,
+    );
+    setDocExistente(existente);
+    if (existente) {
+      setError('documento.numero', {
+        type: 'documento_duplicado',
+        message: tdoc.form.documentoExistente(existente.nomeExibicao),
+      });
     }
   }
 
@@ -293,26 +352,144 @@ export function FormPaciente({
           <Input {...register('nomeSocial')} autoComplete="off" maxLength={120} />
         </Campo>
         <Campo
-          rotulo={c.cpf}
-          nome="cpf"
+          rotulo={tdoc.form.tipo}
+          nome="identificacao"
           obrigatorio
-          erro={erroDe('cpf')}
-          dica={
-            verificandoCpf ? (
-              p.cpfVerificando
-            ) : errors.cpf?.type === 'cpf_duplicado' && cpfExistente ? (
-              <Link
-                to={`/pacientes/${cpfExistente.id}`}
-                className="font-medium text-on-primary-light underline underline-offset-2"
-              >
-                {t.erros.abrirExistente}
-                {cpfExistente.nomeExibicao && ` (${cpfExistente.nomeExibicao})`}
-              </Link>
-            ) : undefined
-          }
+          dica={tdoc.form.tipoAjuda}
+          erro={erroDe('identificacao')}
         >
-          {campoMascarado('cpf', 'cpf', verificarCpf)}
+          <Select
+            {...register('identificacao')}
+            vazia={false}
+            opcoes={TIPOS_IDENTIFICACAO.map((tipo) => ({
+              valor: tipo,
+              rotulo: t.identificacao.tipos[tipo],
+            }))}
+          />
         </Campo>
+        {identificacao === 'cpf' && (
+          <Campo
+            rotulo={c.cpf}
+            nome="cpf"
+            obrigatorio
+            erro={erroDe('cpf')}
+            dica={
+              verificandoCpf ? (
+                p.cpfVerificando
+              ) : errors.cpf?.type === 'cpf_duplicado' && cpfExistente ? (
+                <span className="inline-flex flex-wrap gap-x-3">
+                  <Link
+                    to={`/pacientes/${cpfExistente.id}`}
+                    className="font-medium text-on-primary-light underline underline-offset-2"
+                  >
+                    {t.erros.abrirExistente}
+                    {cpfExistente.nomeExibicao && ` (${cpfExistente.nomeExibicao})`}
+                  </Link>
+                  {/* Fase 32: identificando quem estava sem documento, o caminho é unir. */}
+                  {paciente && semDocumentoAinda(paciente) && (
+                    <Link
+                      to={`/pacientes/${cpfExistente.id}/unir?outro=${paciente.id}`}
+                      className="font-medium text-on-primary-light underline underline-offset-2"
+                    >
+                      {tdoc.form.unirComExistente}
+                    </Link>
+                  )}
+                </span>
+              ) : undefined
+            }
+          >
+            {campoMascarado('cpf', 'cpf', verificarCpf)}
+          </Campo>
+        )}
+        {tipoDocumento && (
+          <Campo
+            rotulo={tdoc.form.numero[tipoDocumento]}
+            nome="documento.numero"
+            obrigatorio
+            erro={erroDe('documento.numero')}
+            dica={
+              errors.documento?.numero?.type === 'documento_duplicado' && docExistente ? (
+                <span className="inline-flex flex-wrap gap-x-3">
+                  <Link
+                    to={`/pacientes/${docExistente.id}`}
+                    className="font-medium text-on-primary-light underline underline-offset-2"
+                  >
+                    {tdoc.form.abrirExistente}
+                  </Link>
+                  {paciente && semDocumentoAinda(paciente) && (
+                    <Link
+                      to={`/pacientes/${docExistente.id}/unir?outro=${paciente.id}`}
+                      className="font-medium text-on-primary-light underline underline-offset-2"
+                    >
+                      {tdoc.form.unirComExistente}
+                    </Link>
+                  )}
+                </span>
+              ) : (
+                tdoc.form.ajudaNumero[tipoDocumento]
+              )
+            }
+          >
+            <Input
+              {...register('documento.numero', { onBlur: verificarDocumento })}
+              autoComplete="off"
+              inputMode={tipoDocumento === 'cns' ? 'numeric' : 'text'}
+              maxLength={tipoDocumento === 'cns' ? 18 : 20}
+            />
+          </Campo>
+        )}
+        {tipoDocumento === 'passaporte' && (
+          <Campo
+            rotulo={tdoc.form.paisEmissor}
+            nome="documento.paisEmissor"
+            obrigatorio
+            erro={erroDe('documento.paisEmissor')}
+          >
+            <Input
+              {...register('documento.paisEmissor')}
+              autoComplete="country-name"
+              maxLength={60}
+            />
+          </Campo>
+        )}
+        {semDocumento && (
+          <>
+            <Campo
+              rotulo={tdoc.form.motivo}
+              nome="semDocumento.motivo"
+              obrigatorio
+              erro={erroDe('semDocumento.motivo')}
+            >
+              <Select
+                {...register('semDocumento.motivo')}
+                opcoes={MOTIVOS_SEM_DOCUMENTO.map((m) => ({
+                  valor: m,
+                  rotulo: t.identificacao.motivos[m],
+                }))}
+              />
+            </Campo>
+            {motivo === 'recem_nascido' ? (
+              <Campo
+                rotulo={tdoc.form.horaNascimento}
+                nome="semDocumento.horaNascimento"
+                erro={erroDe('semDocumento.horaNascimento')}
+              >
+                <Input type="time" {...register('semDocumento.horaNascimento')} />
+              </Campo>
+            ) : (
+              <Campo
+                rotulo={tdoc.form.descricao}
+                nome="semDocumento.descricao"
+                obrigatorio={motivo === 'outro'}
+                dica={tdoc.form.descricaoAjuda}
+                erro={erroDe('semDocumento.descricao')}
+                className="sm:col-span-2"
+              >
+                <Textarea {...register('semDocumento.descricao')} rows={2} maxLength={500} />
+              </Campo>
+            )}
+          </>
+        )}
         <Campo
           rotulo={c.dataNascimento}
           nome="dataNascimento"
@@ -329,6 +506,14 @@ export function FormPaciente({
         >
           <Input type="date" max={hoje} {...register('dataNascimento')} />
         </Campo>
+        {semDocumento && motivo === 'nao_identificado' && (
+          <div className="sm:col-span-2">
+            <Checkbox
+              {...register('semDocumento.idadeEstimada')}
+              rotulo={tdoc.form.idadeEstimada}
+            />
+          </div>
+        )}
         <Campo rotulo={c.sexo} nome="sexo" obrigatorio erro={erroDe('sexo')}>
           <Select
             {...register('sexo')}
@@ -388,7 +573,12 @@ export function FormPaciente({
       )}
 
       <SecaoFormulario titulo={p.secoes.contato} colunas={2}>
-        <Campo rotulo={c.telefone} nome="telefone" obrigatorio erro={erroDe('telefone')}>
+        <Campo
+          rotulo={c.telefone}
+          nome="telefone"
+          obrigatorio={!semDocumento}
+          erro={erroDe('telefone')}
+        >
           {campoMascarado('telefone', 'telefone')}
         </Campo>
         <Campo rotulo={c.email} nome="email" erro={erroDe('email')}>
@@ -550,16 +740,23 @@ export function FormPaciente({
       </SecaoFormulario>
 
       <SecaoFormulario titulo={p.secoes.consentimento} colunas={1}>
-        {paciente ? (
+        {paciente?.consentimentoLgpd ? (
           <p className="text-[14px] text-text-muted">
             {c.consentimentoRegistrado(formatarData(dataDoInstante(paciente.consentimentoLgpd.em)))}
           </p>
         ) : (
-          <Checkbox
-            {...register('consentimentoLgpd')}
-            rotulo={c.consentimento}
-            erro={erroDe('consentimentoLgpd')}
-          />
+          <>
+            {paciente && (
+              <p className="rounded-md border border-warning/40 bg-card px-3 py-2 text-[13.5px] text-text">
+                {tdoc.form.consentimentoPendente}
+              </p>
+            )}
+            <Checkbox
+              {...register('consentimentoLgpd')}
+              rotulo={c.consentimento}
+              erro={erroDe('consentimentoLgpd')}
+            />
+          </>
         )}
       </SecaoFormulario>
 
