@@ -125,12 +125,13 @@ describe('P9 — agendar (R-C1 a R-C9)', () => {
 });
 
 describe('R-C5 — horários livres e próximo dia', () => {
-  it('a grade já exclui ocupados e a pausa', async () => {
+  it('a grade já exclui ocupados e a pausa (Fase 31: o espaço entre as janelas)', async () => {
     await agendarConsulta(entrada());
     const grade = await horariosLivres(PAULO, '2026-11-23', 30, 'pac-lucas-ferreira');
     const porHora = Object.fromEntries(grade.map((h) => [h.hora, h]));
     expect(porHora['09:00']).toMatchObject({ livre: false, motivo: 'medico_ocupado' });
-    expect(porHora['12:00']).toMatchObject({ livre: false, motivo: 'pausa' });
+    expect(porHora['12:00']).toBeUndefined(); // 12:00–13:00 fica entre as duas janelas
+    expect(porHora['13:00'].livre).toBe(true);
     expect(porHora['09:30'].livre).toBe(true);
     // Reagendando a própria consulta, o horário dela aparece livre.
     const c = (await ler.consultas()).find(

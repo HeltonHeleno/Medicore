@@ -30,6 +30,8 @@ const COLECOES: Record<string, PgTable> = {
   movimentacoes: e.movimentacoes,
   dispensacoes: e.dispensacoes,
   resumos_mensais: e.resumos,
+  // Fase 31
+  bloqueios: e.bloqueiosAgenda,
 };
 
 const instante = z.object({ agora: z.string().datetime({ offset: true }) });
@@ -71,6 +73,10 @@ export function rotasDeTeste(dono: Banco): FastifyPluginAsyncZod {
       acertarRelogio(req.body.agora);
       const contagens = await semear(dono, { substituir: true, momento: agora() });
       await dono.execute(sql`truncate ${e.rotinas}`);
+      // Fase 31: cada teste começa com a trilha vazia. A semeadura não grava trilha, mas a de um
+      // teste anterior no mesmo minuto simulado empurrava a do teste seguinte para fora da 1ª
+      // página do histórico (o modo API roda um teste por vez; só o dono apaga a trilha).
+      await dono.execute(sql`truncate ${e.auditoria}, ${e.auditoriaSelos}`);
       await renovarSessoes(dono);
       return { agora: agora().toISOString(), contagens: contagens.contagens };
     });
