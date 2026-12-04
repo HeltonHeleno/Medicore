@@ -5,6 +5,7 @@ import {
   filtrosPacientes,
   paciente,
   pacienteResumo,
+  pacienteARevisar,
   pendenciaModulo,
   previaUniao,
   referenciaCadastro,
@@ -22,6 +23,12 @@ import type { Banco } from '../banco/conexao';
 import { naoModificado, responderComVersao, versaoExigida, versaoOpcional } from '../http/versao';
 import * as s from '../servicos/pacientes';
 import * as u from '../servicos/operacoes/uniao';
+import * as al from '../servicos/alergias';
+import {
+  esquemaAlergia,
+  esquemaInativarAlergia,
+  esquemaRevisaoAlergias,
+} from '@medicore/dominio/schemas/alergia';
 import { gravar, ler } from '../servicos/operacoes/unidade';
 
 const comId = z.object({ id: z.string() });
@@ -64,6 +71,105 @@ export function rotasPacientes(banco: Banco): FastifyPluginAsyncZod {
         },
       },
       async (req) => s.pacienteComCpf(banco, req.params.cpf, req.query.ignorarId),
+    );
+
+    // ── Fase 33 (BL-18): alergias estruturadas ──
+    app.get(
+      '/pacientes/alergias-a-revisar',
+      {
+        schema: {
+          tags,
+          summary: 'BL-18.4: pacientes com alergias em texto antigo, a revisar',
+          response: { 200: z.array(pacienteARevisar) },
+        },
+      },
+      async () => al.pacientesComAlergiasARevisar(banco),
+    );
+
+    const comAlergia = z.object({ id: z.string(), alergiaId: z.string() });
+    const respostaPaciente = { 200: paciente };
+
+    app.post(
+      '/pacientes/:id/alergias',
+      {
+        schema: {
+          tags,
+          summary: 'BL-18.1: registrar alergia (R-AL1; If-Match obrigatório)',
+          params: comId,
+          body: esquemaAlergia,
+          response: respostaPaciente,
+        },
+      },
+      async (req, res) => {
+        const p = await al.registrarAlergia(banco, req.params.id, req.body, versaoExigida(req));
+        responderComVersao(req, res, p.versao);
+        return p;
+      },
+    );
+
+    app.post(
+      '/pacientes/:id/alergias/:alergiaId/inativar',
+      {
+        schema: {
+          tags,
+          summary: 'BL-18.3: inativar alergia (R-AL3; If-Match obrigatório)',
+          params: comAlergia,
+          body: esquemaInativarAlergia,
+          response: respostaPaciente,
+        },
+      },
+      async (req, res) => {
+        const p = await al.inativarAlergia(
+          banco,
+          req.params.id,
+          req.params.alergiaId,
+          req.body.motivo,
+          versaoExigida(req),
+        );
+        responderComVersao(req, res, p.versao);
+        return p;
+      },
+    );
+
+    app.post(
+      '/pacientes/:id/sem-alergias',
+      {
+        schema: {
+          tags,
+          summary: 'BL-18.2: registrar "sem alergias conhecidas" (R-AL2; If-Match obrigatório)',
+          params: comId,
+          body: z.object({}).optional(),
+          response: respostaPaciente,
+        },
+      },
+      async (req, res) => {
+        const p = await al.marcarSemAlergias(banco, req.params.id, versaoExigida(req));
+        responderComVersao(req, res, p.versao);
+        return p;
+      },
+    );
+
+    app.post(
+      '/pacientes/:id/alergias/revisar',
+      {
+        schema: {
+          tags,
+          summary: 'BL-18.4: revisar o texto antigo (If-Match obrigatório)',
+          params: comId,
+          body: esquemaRevisaoAlergias,
+          response: respostaPaciente,
+        },
+      },
+      async (req, res) => {
+        const p = await al.revisarAlergias(
+          banco,
+          req.params.id,
+          req.body.itens,
+          versaoExigida(req),
+        );
+        responderComVersao(req, res, p.versao);
+        return p;
+      },
     );
 
     app.get(

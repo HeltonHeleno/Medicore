@@ -25,6 +25,7 @@ import type {
   CorRisco,
   Crm,
   Desfecho,
+  AlergiaPaciente,
   DocumentoPaciente,
   Disponibilidade,
   Endereco,
@@ -76,6 +77,8 @@ const inativavel = {
 
 // ---------------------------------------------------------------- Cadastros e agenda
 
+type RegistroAlergias = { em: string; autor: string; autorId?: string };
+
 export const pacientes = pgTable(
   'pacientes',
   {
@@ -98,7 +101,12 @@ export const pacientes = pgTable(
     convenio: jsonb().$type<Convenio>().notNull(),
     responsavel: jsonb().$type<Responsavel>(),
     tipoSanguineo: text(),
+    /** Texto antigo (Fase 33: só leitura e revisão, BL-18.4). */
     alergias: text(),
+    /** Fase 33 (BL-18, D38): alergias estruturadas e os registros de "sem alergias" e da revisão. */
+    alergiasLista: jsonb().$type<AlergiaPaciente[]>(),
+    semAlergiasConhecidas: jsonb().$type<RegistroAlergias>(),
+    alergiasRevisadas: jsonb().$type<RegistroAlergias>(),
     contatoEmergencia: jsonb().$type<ContatoEmergencia>(),
     observacoes: text(),
     consentimentoLgpd: jsonb().$type<{ aceito: true; em: string }>(),

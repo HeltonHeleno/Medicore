@@ -43,6 +43,12 @@ export const LEITURAS_SENSIVEIS: Record<string, Leitura> = {
     registro: 'id',
     paciente: 'id',
   },
+  // Fase 33 (BL-18.4): a lista mostra o texto das alergias de vários pacientes.
+  '/api/v1/pacientes/alergias-a-revisar': {
+    entidade: 'pacientes',
+    detalhe: () => 'alergias',
+    paciente: 'nenhum',
+  },
   '/api/v1/pacientes/:id/historico-hospitalar': {
     entidade: 'pacientes',
     detalhe: () => 'historico_hospitalar',

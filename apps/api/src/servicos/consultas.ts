@@ -6,6 +6,7 @@
  * gravação espera e vê a primeira, recebendo E-04 pela regra), e o `EXCLUDE` do banco continua
  * como última garantia para o médico.
  */
+import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
 import { nomeDepartamento } from '@medicore/dominio/config/departamentos';
 import type { filtrosAgenda } from '@medicore/dominio/contrato/cadastros';
 import { LIMITE_AGENDA } from '@medicore/dominio/contrato/cadastros';
@@ -93,7 +94,17 @@ export async function bloqueiosVigentes(
 /** Nomes resolvidos, fim, "aguardando registro" (R-C7) e o selo "Em bloqueio" (31.3.2). */
 function detalhar(
   consulta: Consulta,
-  paciente: Pick<Paciente, 'nome' | 'nomeSocial' | 'alergias'> | undefined,
+  paciente:
+    | Pick<
+        Paciente,
+        | 'nome'
+        | 'nomeSocial'
+        | 'alergias'
+        | 'alergiasLista'
+        | 'semAlergiasConhecidas'
+        | 'alergiasRevisadas'
+      >
+    | undefined,
   medico: Pick<Medico, 'nome' | 'tratamento'> | undefined,
   bloqueios: readonly BloqueioAgenda[],
 ): ConsultaDetalhada {
@@ -101,7 +112,7 @@ function detalhar(
   return {
     ...consulta,
     pacienteNome: paciente ? nomeExibicaoPaciente(paciente) : '—',
-    ...(paciente?.alergias ? { pacienteAlergias: paciente.alergias } : {}),
+    ...alergiasDoPaciente(paciente),
     medicoNome: medico ? nomeExibicaoMedico(medico) : '—',
     departamentoNome: nomeDepartamento(consulta.departamentoId),
     fim,
@@ -118,6 +129,9 @@ export async function buscarDetalhadas(tx: Executor, onde: SQL | undefined, limi
       pNome: pacientes.nome,
       pNomeSocial: pacientes.nomeSocial,
       pAlergias: pacientes.alergias,
+      pAlergiasLista: pacientes.alergiasLista,
+      pSemAlergias: pacientes.semAlergiasConhecidas,
+      pRevisadas: pacientes.alergiasRevisadas,
       mNome: medicos.nome,
       mTratamento: medicos.tratamento,
     })
@@ -136,6 +150,9 @@ export async function buscarDetalhadas(tx: Executor, onde: SQL | undefined, limi
             nome: l.pNome,
             nomeSocial: l.pNomeSocial ?? undefined,
             alergias: l.pAlergias ?? undefined,
+            alergiasLista: l.pAlergiasLista ?? undefined,
+            semAlergiasConhecidas: l.pSemAlergias ?? undefined,
+            alergiasRevisadas: l.pRevisadas ?? undefined,
           }
         : undefined,
       l.mNome ? { nome: l.mNome, tratamento: l.mTratamento as Medico['tratamento'] } : undefined,

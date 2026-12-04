@@ -239,7 +239,7 @@ describe('Documento (Fase 32): oculto como o CPF, e a edição sem ver mantém o
         telefone: '11987654321',
         convenio: atual.convenio,
         consentimentoLgpd: true,
-        alergias: 'Iodo',
+        observacoes: 'Iodo',
       },
       headers: { cookie: enf.cookie, 'x-csrf-token': enf.csrf, 'if-match': `"v${atual.versao}"` },
     });
@@ -249,7 +249,7 @@ describe('Documento (Fase 32): oculto como o CPF, e a edição sem ver mantém o
       headers: { cookie: r.cookie },
     });
     expect(depois.json()).toMatchObject({
-      alergias: 'Iodo',
+      observacoes: 'Iodo',
       documento: { tipo: 'cns', numero: '123456789012348' },
     });
   });

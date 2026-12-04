@@ -6,6 +6,7 @@
  * Fase 27), rodando sobre a unidade de trabalho da API (`unidade.ts`, R-API3). Mudou só o que é do
  * servidor: as leituras de tabelas que crescem sempre (consultas, movimentações) e a versão atual no 412.
  */
+import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
 import * as esquemas from '@medicore/dominio/schemas/emergencia';
 import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import { DESFECHO_PERMITIDO, desfechosPermitidos } from '@medicore/dominio/utils/operacoes';
@@ -121,7 +122,7 @@ export function detalharAtendimento(a: Atendimento): AtendimentoDetalhado {
     ...a,
     nomeExibicao: p ? nomeExibicaoPaciente(p) : (a.provisorio?.descricao ?? '—'),
     idade: idadeAtual,
-    pacienteAlergias: p?.alergias,
+    ...alergiasDoPaciente(p),
     medicoNome: a.medicoId ? nomeMedico(a.medicoId) : undefined,
     leitoObservacaoCodigo: a.leitoObservacaoId ? codigoLeito(a.leitoObservacaoId) : undefined,
     esperaMin: minutosDesde(a.chegadaEm, fimEspera ?? momento),

@@ -48,7 +48,7 @@ import type {
   SolicitacaoDetalhada,
   SolicitacaoLeito,
 } from '@medicore/dominio/types';
-import { alergiasNaoInformadas } from '@medicore/dominio/utils/alergia';
+import { alergiasDoPaciente, situacaoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { autoria } from '@medicore/dominio/utils/autor';
 import { filtrarPorTermo, paginar } from '@medicore/dominio/utils/busca';
 import {
@@ -121,8 +121,8 @@ function detalharLeito(l: Leito): LeitoDetalhado {
       atendimentoId: ate?.id,
       atendimentoNumero: ate?.numero,
       diaInternacao: int ? diaDeInternacao(int.inicio) : undefined,
-      temAlergia: Boolean(p?.alergias?.trim()),
-      alergiasNaoInformadas: p ? alergiasNaoInformadas(p.alergias) : true,
+      temAlergia: p ? situacaoAlergias(p).temAlergia : false,
+      alergiasNaoInformadas: p ? situacaoAlergias(p).naoInformadas : true,
       precaucao: int?.precaucao,
       previsaoAlta: int?.previsaoAlta,
       previsaoAltaVencida: Boolean(int?.previsaoAlta && int.previsaoAlta < hoje),
@@ -254,7 +254,7 @@ function detalharInternacao(i: Internacao): InternacaoDetalhada {
     ...i,
     pacienteNome: p ? nomeExibicaoPaciente(p) : '—',
     pacienteIdade: p ? idade(p.dataNascimento) : undefined,
-    pacienteAlergias: p?.alergias,
+    ...alergiasDoPaciente(p),
     leitoCodigo: leito?.codigo ?? '—',
     setorId: leito?.setorId ?? '',
     setorNome: leito ? nomeSetor(leito.setorId) : '—',
