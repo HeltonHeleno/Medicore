@@ -70,7 +70,7 @@
 | **Onda 2** | **Próximo — versões 2.1 a 2.3** | | | **47** | | | |
 | Fase 31 | BL-10 Agenda por dia e bloqueios | 4 | 14 | 6 | 🟨 | 04/12 | |
 | Fase 32 | BL-13 Pacientes sem CPF | 4 | 13 | 5 | 🟨 | 04/12 | |
-| Fase 33 | BL-18 Alergias estruturadas | 5 | 14 | 6 | ⬜ | | |
+| Fase 33 | BL-18 Alergias estruturadas | 5 | 14 | 6 | 🟨 | 04/12 | |
 | Fase 34 | BL-30 Estrutura hospitalar | 4 | 10 | 5 | ⬜ | | |
 | Fase 35 | BL-23 CID-10 | 3 | 7 | 4 | ⬜ | | |
 | Fase 36 | BL-40 Relatórios | 6 | 14 | 7 | ⬜ | | |
@@ -603,34 +603,34 @@ flowchart LR
 **Objetivo:** alergias como lista codificada, com o alerta da dispensação por código e não por texto. **Duração:** 6 dias. **Branch:** `feat/fase-33-alergias`. **Especificação:** BL-18, D38, A18, R-AL1–R-AL3.
 
 ### 33.0 Abertura
-- [ ] **33.0.1** 👤 Criar a branch; conferir a D38 (lista de substâncias e classes); 👤 farmácia valida a lista inicial
-- [ ] **33.0.2** Migração: `substancias` (com classe), `alergias_paciente` (substância, reação, gravidade, situação, autor, data); o campo de texto atual fica como "texto antigo"
+- [x] **33.0.1** 👤 Criar a branch; conferir a D38 (lista de substâncias e classes); 👤 farmácia valida a lista inicial — *branch criada; D38 aprovada como recomendada; catálogo estático em `config/substancias.ts`; 👤 a farmácia ainda valida a lista*
+- [x] **33.0.2** Migração: `substancias` (com classe), `alergias_paciente` (substância, reação, gravidade, situação, autor, data); o campo de texto atual fica como "texto antigo" — *desvio: migração `0009` com três colunas JSONB no paciente (lista, "sem alergias", revisão), sem tabelas; o texto antigo fica em `alergias`*
 
 ### 33.1 Registrar alergia · BL-18.1
-- [ ] **33.1.1** Rota e esquema (R-AL1: sem repetir a mesma substância ativa); busca de substância com autocompletar
-- [ ] **33.1.2** Seção "Alergias" no cadastro e no detalhe do paciente, na triagem e na internação
+- [x] **33.1.1** Rota e esquema (R-AL1: sem repetir a mesma substância ativa); busca de substância com autocompletar — *`POST /pacientes/:id/alergias`; erro `alergia_repetida` no campo; busca por nome e sinônimo, com a opção "não codificada"*
+- [x] **33.1.2** Seção "Alergias" no cadastro e no detalhe do paciente, na triagem e na internação — *cartão "Alergias do paciente" no detalhe; "Registrar alergia" na triagem e na internação; o formulário do paciente não edita mais as alergias (nota para o cartão)*
 
 ### 33.2 Registrar "sem alergias conhecidas" · BL-18.2
-- [ ] **33.2.1** Marcação explícita, com data e autor; some quando uma alergia é registrada (R-AL2); "não informado" ≠ "sem alergias"
+- [x] **33.2.1** Marcação explícita, com data e autor; some quando uma alergia é registrada (R-AL2); "não informado" ≠ "sem alergias" — *`situacaoAlergias` em todas as telas (triagem, atendimento, consulta, escolha do paciente, dispensação)*
 
 ### 33.3 Inativar alergia · BL-18.3
-- [ ] **33.3.1** Inativar com motivo ("descartada após teste"); a alergia fica no histórico, nunca é apagada
+- [x] **33.3.1** Inativar com motivo ("descartada após teste"); a alergia fica no histórico, nunca é apagada — *permissão nova `alergias.inativar` (Enfermagem, Médico)*
 
 ### 33.4 Revisar o texto antigo · BL-18.4
-- [ ] **33.4.1** Lista "Alergias a revisar" com sugestões tiradas do texto (A10 adaptado); quem revisa confirma cada sugestão (R-AL3)
-- [ ] **33.4.2** Selo "Alergia não revisada" no paciente até a revisão
+- [x] **33.4.1** Lista "Alergias a revisar" com sugestões tiradas do texto (A10 adaptado); quem revisa confirma cada sugestão (R-AL3) — *`/pacientes/alergias-a-revisar` (leitura sensível); diálogo com uma linha por parte do texto; permissão `alergias.revisar`*
+- [x] **33.4.2** Selo "Alergia não revisada" no paciente até a revisão
 
 ### 33.5 Alerta na dispensação · BL-18.5
-- [ ] **33.5.1** ⭐ **A18**: confere princípio ativo e classe do medicamento contra as alergias ativas; R-F15 passa a usar o código; texto antigo não revisado mantém o alerta atual · 🔗 A18
-- [ ] **33.5.2** Diálogo do alerta mostra substância, reação e gravidade; justificativa obrigatória como hoje
+- [x] **33.5.1** ⭐ **A18**: confere princípio ativo e classe do medicamento contra as alergias ativas; R-F15 passa a usar o código; texto antigo não revisado mantém o alerta atual · 🔗 A18 — *`alertaAlergia` no domínio, a mais grave vence*
+- [x] **33.5.2** Diálogo do alerta mostra substância, reação e gravidade; justificativa obrigatória como hoje — *anafilaxia pede também o segundo profissional (nome), gravado no alerta confirmado*
 
 ### 33.T Testes
-- [ ] **33.T.1** ⭐ A18 com 100% de ramos (mesma substância, mesma classe, inativa, texto não revisado)
-- [ ] **33.T.2** e2e: registrar alergia → dispensar medicamento da mesma classe → alerta → justificar
-- [ ] **33.T.3** Permissões e auditoria (leitura de alergias é sensível, Fase 29)
+- [x] **33.T.1** ⭐ A18 com 100% de ramos (mesma substância, mesma classe, inativa, texto não revisado)
+- [x] **33.T.2** e2e: registrar alergia → dispensar medicamento da mesma classe → alerta → justificar — *`e2e/cenario13-alergias.spec.ts`, nos dois modos (revisar o texto antigo → amoxicilina × Penicilinas com anafilaxia → segundo profissional)*
+- [x] **33.T.3** Permissões e auditoria (leitura de alergias é sensível, Fase 29) — *matriz automática; a lista a revisar em `LEITURAS_SENSIVEIS`*
 
 ### 33.F Fechamento
-- [ ] **33.F.1** Telas, teclado, axe; `docs/PR_FASE_33.md`; painel; backlog (BL-18 ✅); 👤 PR mesclado; **versão 2.1.0** (👤 tag)
+- [ ] **33.F.1** Telas, teclado, axe; `docs/PR_FASE_33.md`; painel; backlog (BL-18 ✅); 👤 PR mesclado; **versão 2.1.0** (👤 tag) — *capturas em 375 e 1280, claro e escuro, conferidas; axe em `/pacientes/alergias-a-revisar`; `docs/PR_FASE_33.md`; 👤 farmácia valida o catálogo, merge e tag v2.1.0*
 
 ## Fase 34 — BL-30 Estrutura hospitalar editável
 
@@ -1385,4 +1385,5 @@ flowchart LR
 | 04/12/2026 | Encerramento 1 | Versão 2.0.0 (`release/2.0.0`, sobre a Fase 30): versão nos 4 pacotes, README ("Ambientes, login e LGPD"), `docs/RELEASE_2.0.0.md`, linha de base e lições. Achado: o workflow de publicação não tinha a produção, e com `SEMEAR=se-vazio` o contêiner de produção não subiria (a semeadura recusa `producao` e o `&&` para tudo). Corrigido: `producao` manual, só de tag `v*`, com aprovação do ambiente e `SEMEAR=nao`; seção 9 do `PUBLICACAO.md` com a **lista de liberação dos dados reais**. `actionlint` instalado e verde (inclusive a mudança da Fase 30). O painel da especificação estava todo ⬜ desde a Fase 22: atualizado. Checklist da Onda 1: 4 de 9 ✅, o resto depende de você |
 | 04/12/2026 | Fase 31 | Agenda por dia da semana e bloqueios (BL-10): horários em 7 dias × até 3 janelas no cadastro do médico (migração `0007` e v3 do navegador, conferidas contra o domínio nos 8 médicos de exemplo), A19 (janelas − bloqueios − consultas), bloqueios de um médico ou do hospital todo nos dois modos (7 rotas, `medicos.editar`, auditoria), consultas a reagendar com o selo "Em bloqueio" e o aviso na agenda, encurtar e desfazer (as consultas voltam sozinhas: "atingida" é calculado). D36 seguida como recomendada. 1º commit: a CI da `main` estava vermelha desde a 2.0.0 (o ensaio de restauração chamava o `pg_dump` 16 por um caminho que o runner não tem). Achados: (1) a tag `v2.0.0` aponta para o merge da Fase 30 (👤 mover para `4882936`); (2) a trilha da auditoria não era limpa entre os e2e do modo API: um cenário novo mudou a ordem e empurrou a leitura esperada para fora da 1ª página (o `reiniciar` de teste passa a limpar a trilha); (3) o pacote inicial subiu 4,0 kB na 1ª medição: o Painel puxava o serviço e os textos dos bloqueios por `useDados` e por um utilitário com texto — hooks e textos separados, ficou em +1,2 kB (157,6 kB; 149,2 kB no modo API). Domínio 263 testes (96,3%), app 607 (91,6%), API 422 (97,8%), contrato 61; e2e navegador 143, API 25 + 1 pulado. Desvios: horários no cadastro do médico (não numa tabela); feriado como bloqueio do hospital todo (Configurações → Feriados na 38.4.1); aviso no Painel fica para a BL-44.1 |
 | 04/12/2026 | Fase 32 | Pacientes sem CPF (BL-13): um documento principal por paciente (D37 seguida como recomendada) — CPF, CNS (dígito), passaporte (país), RNE/CRNM ou sem documento (recém-nascido, não identificado, outro); R-ID1 por tipo + número, com o número cifrado e o índice cego "tipo:número" (migração `0008`, restrição de uma identificação só); recém-nascido a partir da mãe; "Cadastrar como não identificado" na emergência; A20 (documento igual ou nome ≥ 85% com o mesmo nascimento, sem gêmeos); união nos dois modos com a regra no domínio (`executarUniao`), página de comparação e permissão `pacientes.unir`. 1º commit: a CI da `main` vermelha de novo (runner 26.04 sem o cliente do PostgreSQL 16: job da API em `ubuntu-24.04`) e o cenário 11 no modo API (menu pelo teclado). Achados: (1) o esquema validado duas vezes (tela → serviço → API) voltava ao CPF sem o campo `identificacao`: o tipo passou a ser deduzido dos dados; (2) o pacote inicial subiu 2,2 kB na 1ª medição (as listas puxavam as regras dos documentos): o mínimo foi para `utils/identificacao.ts`, ficou em +1,4 kB (159,4 kB; 150,1 kB no modo API; a Onda 2 já usou +3,0 dos +5 kB). Domínio 307 testes (96,9%), app 630 (91,6%), API 439 (98,0%), contrato 61; e2e navegador 148, API 26 + 1 pulado. Desvios: um documento, não vários; sem a tabela `documentos_paciente`; sem a certidão como tipo; RN para qualquer paciente ativa |
+| 04/12/2026 | Fase 33 | Alergias estruturadas (BL-18): D38 seguida como recomendada — lista no paciente (JSONB, migração `0009`: lista, "sem alergias conhecidas" e revisão), sem as tabelas `substancias`/`alergias_paciente`; catálogo estático de princípios ativos, classes, contrastes, látex e alimentos (👤 farmácia valida); R-AL1 por código ou nome sem acento; "sem alergias" só com a lista vazia (R-AL2); inativar com motivo, no histórico; o texto antigo fica até a revisão pela tela, com sugestões por parte do texto (R-AL3), o selo "Alergia não revisada" e a lista `/pacientes/alergias-a-revisar`; A18 por código de substância e classe, a mais grave vence, não codificados e texto não revisado pela A10; anafilaxia pede o segundo profissional; permissões novas `alergias.inativar` e `alergias.revisar` (Enfermagem, Médico). Achados: (1) os códigos das falhas em snake_case (i18n); (2) o cartão virou "Alergias do paciente" (dois "Alergias" na página); (3) a situação das alergias num módulo leve, o catálogo e a A18 sob demanda: +1,0 kB (160,4 kB; 150,5 kB no modo API; a Onda 2 já usou +4,0 dos +5 kB). Domínio 322 testes (96,9%), app 642 (91,6%), API 446 (98,0%), contrato 61; e2e navegador 151, API 27 + 1 pulado. Desvios: JSONB no paciente; catálogo estático; sem migração por SQL; o formulário não edita alergias; sem registro pela farmácia; segundo profissional por nome |
 | | | |
