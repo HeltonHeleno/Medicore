@@ -79,6 +79,10 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      # O ensaio de restauração (Fase 30) usa pg_dump e pg_restore da versão do servidor; o runner
+      # não traz o cliente 16 (no Ubuntu 24.04, é o pacote padrão).
+      - name: Cliente do PostgreSQL 16
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
       # Sem TEST_DATABASE_URL, os testes sobem o PostgreSQL 16 com Testcontainers (24.2.8).
       - name: Testes da API contra o PostgreSQL, com cobertura
         run: npm run test:coverage -w @medicore/api
