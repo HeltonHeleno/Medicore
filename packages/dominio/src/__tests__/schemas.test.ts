@@ -128,41 +128,73 @@ describe('esquemaMedico', () => {
     telefone: '(11) 3456-7890',
     email: 'paulo@medicore.com.br',
     disponibilidade: {
-      diasSemana: [5, 1, 3, 1],
-      inicio: '08:00',
-      fim: '17:00',
-      pausa: { inicio: '12:00', fim: '13:00' },
+      semana: [
+        [],
+        [
+          { inicio: '13:00', fim: '17:00' },
+          { inicio: '08:00', fim: '12:00' },
+        ],
+        [],
+        [{ inicio: '08:00', fim: '12:00' }],
+        [],
+        [{ inicio: '08:00', fim: '12:00' }],
+        [],
+      ],
       duracaoPadraoMin: 30,
     },
   });
 
-  it('aceita um médico válido e ordena/deduplica os dias', () => {
+  it('aceita um médico válido e ordena as janelas de cada dia', () => {
     const r = esquemaMedico.safeParse(medico());
     expect(r.success).toBe(true);
-    expect(r.data?.disponibilidade.diasSemana).toEqual([1, 3, 5]);
+    expect(r.data?.disponibilidade.semana[1]).toEqual([
+      { inicio: '08:00', fim: '12:00' },
+      { inicio: '13:00', fim: '17:00' },
+    ]);
   });
 
-  it('valida CRM, dias, expediente e pausa (R-M4)', () => {
+  it('valida CRM, dias e janelas (R-AG1)', () => {
     const base = medico();
     expect(
       erros(esquemaMedico.safeParse({ ...base, crm: { numero: '12', uf: 'SP' } }))['crm.numero'],
     ).toBe('Informe um CRM com 4 a 7 dígitos');
-    const disp = base.disponibilidade;
-    const comDisp = (d: object) =>
-      erros(esquemaMedico.safeParse({ ...base, disponibilidade: { ...disp, ...d } }));
-    expect(comDisp({ diasSemana: [] })['disponibilidade.diasSemana']).toBe(
+    const comSegunda = (janelas: { inicio: string; fim: string }[], duracao = 30) =>
+      erros(
+        esquemaMedico.safeParse({
+          ...base,
+          disponibilidade: {
+            semana: [[], janelas, [], [], [], [], []],
+            duracaoPadraoMin: duracao,
+          },
+        }),
+      );
+    expect(comSegunda([])['disponibilidade.semana']).toBe(
       'Selecione pelo menos um dia de atendimento',
     );
-    expect(comDisp({ fim: '07:00' })['disponibilidade.fim']).toBe(
-      'O fim do expediente deve ser depois do início',
+    expect(comSegunda([{ inicio: '10:00', fim: '09:00' }])['disponibilidade.semana.1.0.fim']).toBe(
+      'O fim deve ser depois do início',
     );
     expect(
-      comDisp({ pausa: { inicio: '07:00', fim: '08:30' } })['disponibilidade.pausa.inicio'],
-    ).toBe('A pausa deve estar dentro do expediente');
-    expect(comDisp({ inicio: '08:03' })['disponibilidade.inicio']).toBe(
-      'Use horários em intervalos de 5 minutos',
-    );
-    expect(comDisp({ pausa: { inicio: '', fim: '' } })).toEqual({});
+      comSegunda([{ inicio: '10:00', fim: '10:30' }], 60)['disponibilidade.semana.1.0.fim'],
+    ).toBe('A janela é menor que a duração de uma consulta');
+    expect(
+      comSegunda([
+        { inicio: '08:00', fim: '12:00' },
+        { inicio: '11:00', fim: '14:00' },
+      ])['disponibilidade.semana.1.1.inicio'],
+    ).toBe('Esta janela se sobrepõe à anterior');
+    // Encostadas (12:00 e 12:00) não se sobrepõem.
+    expect(
+      comSegunda([
+        { inicio: '08:00', fim: '12:00' },
+        { inicio: '12:00', fim: '14:00' },
+      ]),
+    ).toEqual({});
+    const quatro = ['08', '09', '10', '11'].map((h) => ({ inicio: `${h}:00`, fim: `${h}:30` }));
+    expect(comSegunda(quatro)['disponibilidade.semana.1']).toBe('No máximo 3 janelas por dia');
+    expect(
+      comSegunda([{ inicio: '08:03', fim: '12:00' }])['disponibilidade.semana.1.0.inicio'],
+    ).toBe('Use horários em intervalos de 5 minutos');
   });
 });
 

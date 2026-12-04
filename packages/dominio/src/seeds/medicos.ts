@@ -2,7 +2,8 @@
  * 8 médicos de exemplo (D6): os 4 da tabela de troca de nomes + 4.
  * Cobrem todos os departamentos; um com pausa, um que não atende às sextas, um inativo.
  */
-import type { DiaSemana, Disponibilidade, Medico, Tratamento } from '../types';
+import type { DiaSemana, DisponibilidadeAntiga, Medico, Tratamento } from '../types';
+import { disponibilidadeDoFormatoAntigo } from '../utils/agenda';
 import { agora } from '../utils/relogio';
 import { criarAleatorio, gerarCrm, gerarFixo, unicos } from './gerador';
 
@@ -14,7 +15,11 @@ interface Modelo {
   nome: string;
   email: string;
   departamentoId: string;
-  disponibilidade: Disponibilidade;
+  /**
+   * Escrita no formato de horário único (mais legível) e convertida para as janelas por dia da
+   * Fase 31 pela mesma função da migração: os médicos de exemplo conferem a migração (BL-10).
+   */
+  disponibilidade: DisponibilidadeAntiga;
   inativo?: boolean;
 }
 
@@ -112,8 +117,9 @@ export function semearMedicos(): Medico[] {
   const rand = criarAleatorio(2026);
   const crm = unicos(() => gerarCrm(rand));
   const momento = agora().toISOString();
-  return MODELOS_MEDICOS.map(({ inativo, ...m }) => ({
+  return MODELOS_MEDICOS.map(({ inativo, disponibilidade, ...m }) => ({
     ...m,
+    disponibilidade: disponibilidadeDoFormatoAntigo(disponibilidade),
     crm: { numero: crm(), uf: 'SP' as const },
     telefone: gerarFixo(rand),
     criadoEm: momento,

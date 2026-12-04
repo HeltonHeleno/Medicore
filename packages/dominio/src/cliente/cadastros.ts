@@ -9,6 +9,7 @@
  *
  * Os erros voltam como as classes de sempre (`erroDeResposta`).
  */
+import type { EntradaFormBloqueio } from '../schemas/bloqueio';
 import type { EntradaAgendamento } from '../schemas/consulta';
 import type { EntradaMedico } from '../schemas/medico';
 import type { EntradaPaciente } from '../schemas/paciente';
@@ -16,10 +17,12 @@ import type { PendenciaModulo } from '../erros';
 import type { DepartamentoBase } from '../config/departamentos';
 import type {
   Atividade,
+  BloqueioDetalhado,
   Consulta,
   ConsultaDetalhada,
   Disponibilidade,
   FiltrosAgenda,
+  FiltrosBloqueios,
   FiltrosMedicos,
   FiltrosPacientes,
   HorarioAgenda,
@@ -28,6 +31,7 @@ import type {
   Paciente,
   PacienteResumo,
   Paginado,
+  ResultadoBloqueio,
   UF,
 } from '../types';
 import { erroDeResposta } from '../contrato/erros';
@@ -228,6 +232,49 @@ export function criarClienteCadastros(transporte: TransporteApi) {
       ).total,
   };
 
+  // ─────────── bloqueios de agenda (Fase 31) ───────────
+  const bloqueios = {
+    listarBloqueios: (filtros: FiltrosBloqueios = {}) =>
+      chamar<BloqueioDetalhado[]>({
+        metodo: 'GET',
+        caminho: '/bloqueios',
+        consulta: { ...filtros },
+      }),
+    obterBloqueio: (id: string) =>
+      chamar<BloqueioDetalhado>({ metodo: 'GET', caminho: `/bloqueios/${enc(id)}` }),
+    previaBloqueio: async (entrada: EntradaFormBloqueio) =>
+      (
+        await chamar<{ consultasAtingidas: number }>({
+          metodo: 'POST',
+          caminho: '/bloqueios/previa',
+          corpo: entrada,
+        })
+      ).consultasAtingidas,
+    listarConsultasAtingidas: (filtros: { bloqueioId?: string; medicoId?: string } = {}) =>
+      chamar<ConsultaDetalhada[]>({
+        metodo: 'GET',
+        caminho: '/agenda/atingidas',
+        consulta: { ...filtros },
+      }),
+    bloquearAgenda: (entrada: EntradaFormBloqueio) =>
+      chamar<ResultadoBloqueio>({ metodo: 'POST', caminho: '/bloqueios', corpo: entrada }),
+    editarBloqueio: (id: string, entrada: EntradaFormBloqueio, versao: number) =>
+      chamar<ResultadoBloqueio>({
+        metodo: 'PUT',
+        caminho: `/bloqueios/${enc(id)}`,
+        corpo: entrada,
+        versao,
+      }),
+    excluirBloqueio: async (id: string, versao: number, motivo?: string) => {
+      await chamar<null>({
+        metodo: 'POST',
+        caminho: `/bloqueios/${enc(id)}/desfazer`,
+        corpo: motivo ? { motivo } : {},
+        versao,
+      });
+    },
+  };
+
   // ─────────── Painel ───────────
   const painel = {
     listarAtividades: ({ limite = 10 }: { limite?: number } = {}) =>
@@ -239,7 +286,7 @@ export function criarClienteCadastros(transporte: TransporteApi) {
       }),
   };
 
-  return { ...pacientes, ...medicos, ...consultas, ...painel };
+  return { ...pacientes, ...medicos, ...consultas, ...bloqueios, ...painel };
 }
 
 export type ClienteCadastros = ReturnType<typeof criarClienteCadastros>;

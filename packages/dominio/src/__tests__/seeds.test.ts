@@ -48,8 +48,9 @@ describe('dados de exemplo (D6)', () => {
     expect(new Set(medicos.map((m) => m.email)).size).toBe(8);
     expect(new Set(medicos.map((m) => m.departamentoId)).size).toBe(6);
     expect(medicos.filter((m) => !m.ativo)).toHaveLength(1);
-    expect(medicos.some((m) => m.disponibilidade.pausa)).toBe(true);
-    expect(medicos.some((m) => !m.disponibilidade.diasSemana.includes(5))).toBe(true);
+    // Fase 31: quem tinha pausa ficou com duas janelas; quem não atende às sextas, sem janela.
+    expect(medicos.some((m) => m.disponibilidade.semana[1]!.length === 2)).toBe(true);
+    expect(medicos.some((m) => m.disponibilidade.semana[5]!.length === 0)).toBe(true);
   });
 
   it('pacientes passam no esquema, com CPFs únicos e os casos especiais', () => {

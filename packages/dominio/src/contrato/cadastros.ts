@@ -6,6 +6,7 @@
  * As entradas (corpo das gravações) são os esquemas de `schemas/` (os mesmos do formulário).
  */
 import { z } from 'zod';
+import { MOTIVOS_BLOQUEIO } from '../types/bloqueio';
 import { comOrdenacao, filtroStatus } from './lista';
 
 // ───────────────────────── peças comuns ─────────────────────────
@@ -106,11 +107,9 @@ export const filtrosPacientes = comOrdenacao(['nome', 'idade', 'proximaConsulta'
 
 // ───────────────────────── médicos ─────────────────────────
 
+/** Fase 31 (D36): janelas por dia da semana; `semana[0]` é o domingo. */
 export const disponibilidade = z.object({
-  diasSemana: z.array(z.number().int().min(0).max(6)),
-  inicio: z.string(),
-  fim: z.string(),
-  pausa: z.object({ inicio: z.string(), fim: z.string() }).optional(),
+  semana: z.array(z.array(z.object({ inicio: z.string(), fim: z.string() }))).length(7),
   duracaoPadraoMin: z.number().int(),
 });
 
@@ -177,6 +176,7 @@ export const consultaDetalhada = consulta.extend({
   departamentoNome: z.string(),
   fim: instante,
   atrasada: z.boolean(),
+  emBloqueio: z.boolean().optional(),
 });
 
 /** A agenda é uma janela de datas (não paginada): até `LIMITE_AGENDA` consultas. */
@@ -203,7 +203,7 @@ export const horarioAgenda = z.object({
   inicio: instante,
   livre: z.boolean(),
   motivo: z
-    .enum(['passado', 'pausa', 'medico_ocupado', 'paciente_ocupado', 'fora_expediente'])
+    .enum(['passado', 'pausa', 'medico_ocupado', 'paciente_ocupado', 'fora_expediente', 'bloqueio'])
     .optional(),
 });
 
@@ -213,6 +213,39 @@ export const consultaHorarios = z.object({
   duracaoMin: z.coerce.number().int().min(5).max(240),
   pacienteId: z.string().optional(),
   ignorarConsultaId: z.string().optional(),
+});
+
+// ───────────────────────── bloqueios de agenda (Fase 31) ─────────────────────────
+
+export const bloqueioAgenda = z.object({
+  ...base,
+  medicoId: z.string().nullable().describe('null = o hospital todo'),
+  inicio: instante,
+  fim: instante.describe('Exclusivo'),
+  motivo: z.enum(MOTIVOS_BLOQUEIO),
+  observacao: z.string().optional(),
+  autor: z.string(),
+  autorId: z.string().optional(),
+});
+
+export const bloqueioDetalhado = bloqueioAgenda.extend({
+  medicoNome: z.string().optional(),
+  consultasAtingidas: z.number().int(),
+});
+
+export const resultadoBloqueio = z.object({
+  bloqueio: bloqueioAgenda,
+  consultasAtingidas: z.number().int(),
+});
+
+export const filtrosBloqueios = z.object({
+  medicoId: z.string().optional(),
+  vigentes: booleanoDaQuery,
+});
+
+export const filtrosAtingidas = z.object({
+  bloqueioId: z.string().optional(),
+  medicoId: z.string().optional(),
 });
 
 export const loteRegistro = z.object({

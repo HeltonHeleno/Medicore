@@ -23,6 +23,12 @@ export const DURACAO_MAX = 120;
 /** Durações padrão aceitas na disponibilidade do médico. */
 export const DURACOES_PADRAO = [15, 20, 30, 45, 60] as const;
 
+/** Fase 31 (D36, R-AG1): janelas de atendimento por dia da semana. */
+export const MAX_JANELAS_DIA = 3;
+
+/** Fase 31 (BL-10.2): duração máxima de um bloqueio de agenda, em dias. */
+export const BLOQUEIO_MAX_DIAS = 366;
+
 /** Itens por página nas listas. */
 export const POR_PAGINA = 10;
 

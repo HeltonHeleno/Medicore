@@ -64,7 +64,9 @@ export type CodigoConflito =
   | 'usuario_duplicado'
   /** Fase 28 (BL-02.1): conta desativada; código do segundo fator errado. */
   | 'conta_desativada'
-  | 'codigo_incorreto';
+  | 'codigo_incorreto'
+  /** Fase 31 (A19, R-C2): o horário cai num bloqueio da agenda. */
+  | 'agenda_bloqueada';
 
 /** Pendência listada no E-17, com o link para resolvê-la. */
 export interface PendenciaModulo {

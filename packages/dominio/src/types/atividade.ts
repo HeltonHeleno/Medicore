@@ -7,6 +7,9 @@ export type TipoAtividade =
   | 'consulta_concluida'
   | 'consulta_cancelada'
   | 'consulta_faltou'
+  // Fase 31 (BL-10.2, BL-10.4)
+  | 'agenda_bloqueada'
+  | 'bloqueio_desfeito'
   // Módulos operacionais (Fase 15)
   | 'paciente_internado'
   | 'paciente_transferido'
