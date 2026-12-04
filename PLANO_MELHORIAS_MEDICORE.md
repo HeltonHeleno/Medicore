@@ -109,15 +109,15 @@
 
 | Fase | Melhoria | Onda | Esforço | Dias | Versão | Status |
 |:---:|---|:---:|:---:|:---:|:---:|:---:|
-| 22 | BL-60 Integração contínua no GitHub | 1 | P | 2 | 1.2.1 | ⬜ |
-| 23 | BL-05 Monitoramento de erros | 1 | P | 2 | 1.2.2 | ⬜ |
-| 24 | BL-01 Backend (1/4): fundação, banco e contrato | 1 | G | 8 | — | ⬜ |
-| 25 | BL-01 Backend (2/4): cadastros e agenda no servidor | 1 | G | 7 | — | ⬜ |
-| 26 | BL-01 Backend (3/4): leitos, emergência e farmácia no servidor | 1 | G | 9 | — | ⬜ |
-| 27 | BL-01 Backend (4/4): o navegador passa a usar a API | 1 | M | 5 | — | ⬜ |
-| 28 | BL-02 Autenticação e perfis de acesso | 1 | G | 8 | — | ⬜ |
-| 29 | BL-03 Auditoria de acesso (LGPD) | 1 | M | 4 | — | ⬜ |
-| 30 | BL-04 Criptografia, backup e guarda dos dados | 1 | M | 4 | 2.0.0 | ⬜ |
+| 22 | BL-60 Integração contínua no GitHub | 1 | P | 2 | 1.2.1 | 🟨 |
+| 23 | BL-05 Monitoramento de erros | 1 | P | 2 | 1.2.2 | 🟨 |
+| 24 | BL-01 Backend (1/4): fundação, banco e contrato | 1 | G | 8 | — | ✅ |
+| 25 | BL-01 Backend (2/4): cadastros e agenda no servidor | 1 | G | 7 | — | 🟨 |
+| 26 | BL-01 Backend (3/4): leitos, emergência e farmácia no servidor | 1 | G | 9 | — | 🟨 |
+| 27 | BL-01 Backend (4/4): o navegador passa a usar a API | 1 | M | 5 | — | 🟨 |
+| 28 | BL-02 Autenticação e perfis de acesso | 1 | G | 8 | — | 🟨 |
+| 29 | BL-03 Auditoria de acesso (LGPD) | 1 | M | 4 | — | 🟨 |
+| 30 | BL-04 Criptografia, backup e guarda dos dados | 1 | M | 4 | 2.0.0 | 🟨 |
 | 31 | BL-10 Horários por dia da semana e bloqueios de agenda | 2 | M | 6 | 2.1.0 | ⬜ |
 | 32 | BL-13 Pacientes sem CPF | 2 | M | 5 | 2.1.0 | ⬜ |
 | 33 | BL-18 Cadastro estruturado de alergias | 2 | M | 6 | 2.1.0 | ⬜ |
@@ -916,15 +916,17 @@ Vale a definição dos planos anteriores (lint, testes, i18n, axe, teclado, esca
 ## 🏁 Checklist final de aceite por onda
 
 ### Onda 1 — versão 2.0.0
-- [ ] Integração contínua verde em todo PR; a `main` só publica com tudo verde
-- [ ] Erros de produção no Sentry, sem dados pessoais
-- [ ] Todos os dados no servidor, com as mesmas regras e as invariantes como restrições do banco
-- [ ] Cenários e2e 1 a 10 verdes contra a API; carga de 50 usuários com p95 < 300 ms
-- [ ] Login com MFA para Administrador e Gestão; cada ação conferida pelo perfil
-- [ ] Auditoria de gravações e de leituras sensíveis, sem possibilidade de alteração
-- [ ] Criptografia em trânsito, em repouso e de campo; restauração de backup testada
-- [ ] Política de guarda e plano de incidente aprovados pelo jurídico
-- [ ] Produção com dados reais liberada; demonstração com dados fictícios separada
+> Marcado no Encerramento 1 (04/12/2026), com a situação real. Os itens abertos dependem de configuração no Google Cloud, na Vercel, no Sentry ou do jurídico; a lista de liberação dos dados reais está em `docs/backend/PUBLICACAO.md`, seção 9.7.
+
+- [ ] Integração contínua verde em todo PR; a `main` só publica com tudo verde — *CI ✅ desde a Fase 22; 👤 falta ligar os Deployment Checks na Vercel (22.3.1)*
+- [ ] Erros de produção no Sentry, sem dados pessoais — *código e filtro testados (Fase 23); 👤 projeto e chaves no Sentry*
+- [x] Todos os dados no servidor, com as mesmas regras e as invariantes como restrições do banco — *modo API (Fases 24–27); 500 operações aleatórias sem violação contra o banco*
+- [x] Cenários e2e 1 a 10 verdes contra a API; carga de 50 usuários com p95 < 300 ms — *3 rodadas verdes; p95 35 ms (Fase 27)*
+- [x] Login com MFA para Administrador e Gestão; cada ação conferida pelo perfil — *matriz 100% testada (Fase 28); 👤 ZAP na homologação*
+- [x] Auditoria de gravações e de leituras sensíveis, sem possibilidade de alteração — *gatilhos no banco, trilha só de inclusão, cadeia de hash (Fase 29)*
+- [ ] Criptografia em trânsito, em repouso e de campo; restauração de backup testada — *código e ensaio local ✅ (Fase 30); 👤 chave no KMS, restauração no Cloud SQL e `testssl.sh`*
+- [ ] Política de guarda e plano de incidente aprovados pelo jurídico — *minutas prontas; 👤 aprovação*
+- [ ] Produção com dados reais liberada; demonstração com dados fictícios separada — *caminho pronto (workflow só de tag, sem semear; `PUBLICACAO.md` seção 9); 👤 publicar e cumprir a lista de liberação*
 
 ### Onda 2 — versões 2.1.0 a 2.3.0
 - [ ] Agenda por dia da semana e bloqueios, sem cancelamento automático
@@ -965,4 +967,5 @@ Vale a definição dos planos anteriores (lint, testes, i18n, axe, teclado, esca
 | 17/11/2026 | **Fase 28:** (1) o login só existe no modo API; o modo navegador continua sem login (tudo liberado). (2) O app chama a API pelo **próprio endereço** (`/api` repassado pelo `middleware.ts` na Vercel e pelo Vite localmente): o cookie da sessão fica de primeira parte (`SameSite=Lax`), sem CORS. (3) R-AU4: código de segurança por sessão no cabeçalho `X-CSRF-Token`. (4) E-mail opcional (Resend); sem provedor, o administrador recebe o link para enviar. (5) Contas de demonstração (um botão por perfil e a "equipe completa") fora da produção. (6) CPF completo só com `pacientes.verCpf`; quem edita sem ver o CPF devolve o valor oculto e a API mantém o gravado. (7) `usuarios.medico_id` sem chave estrangeira (a restauração diária da demonstração apaga os médicos) | |
 | 17/11/2026 | **Fase 29:** (1) o gancho das gravações é do **banco**: um gatilho por tabela grava o antes → depois na mesma transação, com o contexto (quem, IP, navegador, hora do app) marcado por `SET LOCAL` no começo de toda transação (o `SET` não tira o retrato, então as travas da Fase 26 continuam). Nenhum serviço precisa lembrar de auditar. (2) Só o dono das tabelas pode desligar a trilha (semeadura e restauração da demonstração); o usuário da aplicação, nunca. (3) As leituras sensíveis são gravadas antes de a resposta sair: se a gravação falhar, o dado não sai. (4) A cadeia de hash é **por dia fechado** (selo de madrugada), não por registro: assim duas gravações ao mesmo tempo não disputam o "último hash". (5) O relatório ao titular é uma página para imprimir ou salvar em PDF no navegador. (6) Ação nova `titular.atender` (só Administrador). (7) Guarda (D32) ainda sem apagar nada, até o jurídico confirmar o prazo | |
 | 03/12/2026 | **Fase 30:** (1) a cifra é na API, na camada de conversão (`deLinha`/`paraGravar`), com AES-256-GCM e IV sintético (HMAC do campo e do valor): determinística, para a auditoria e a unidade de trabalho não verem mudanças falsas; o nome do campo é o dado associado. (2) Busca e unicidade por **índice cego** (HMAC do valor normalizado): CPF e telefone passam a ser achados só pelo número **inteiro** no modo API. (3) O e-mail dos usuários (login) não é cifrado. (4) Chave em envelope: chave de dados cifrada pelo Cloud KMS, aberta na partida; a produção não aceita chave em variável. (5) A cópia diária é uma rotina da API (exportação do Cloud SQL com a data no nome, conferência da de ontem, alerta no Sentry). (6) **A retenção A15 não roda na produção**: os prazos dela (D15) apagariam o prontuário, que tem guarda mínima de 20 anos (Lei 13.787/2018). (7) O app liga o modo `jitless` do zod, para o CSP não precisar de `unsafe-eval`. Política de guarda e plano de incidente são minutas para o jurídico | |
+| 04/12/2026 | **Encerramento 1 (2.0.0):** (1) a produção fica **separada** dos ambientes de dados fictícios: outro projeto do Google Cloud, instância regional com proteção contra exclusão, outra chave do KMS e outro projeto na Vercel. (2) A produção é publicada **só a partir de uma tag `v*`**, manualmente, com aprovação no ambiente `producao` do GitHub, e nunca semeia o banco (D27). (3) Os dados reais entram só depois da **lista de liberação** (`PUBLICACAO.md`, 9.7). (4) A versão 2.0.0 fecha com o código pronto; 4 dos 9 itens do aceite da Onda 1 dependem de configuração e do jurídico. (5) Painel desta especificação atualizado (estava ⬜ desde a Fase 22) | |
 | | | |

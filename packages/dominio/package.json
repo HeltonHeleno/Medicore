@@ -1,7 +1,7 @@
 {
   "name": "@medicore/dominio",
   "private": true,
-  "version": "1.2.0",
+  "version": "2.0.0",
   "type": "module",
   "description": "Tipos, esquemas, textos, algoritmos puros e erros do MediCore, usados pelo app e pela API (D22).",
   "exports": {

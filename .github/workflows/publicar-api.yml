@@ -2,11 +2,14 @@
 #
 # - A cada push na `main` que mexe na API: homologação e demonstração.
 # - Manual (Actions → "Publicar a API" → Run workflow): um ambiente escolhido.
+# - Produção (Encerramento 1, versão 2.0.0): só manual e só a partir de uma tag `v*` (em "Use workflow
+#   from", escolha a tag). Nunca semeia: o banco de produção nasce vazio (D27). O ambiente `producao`
+#   do GitHub deve exigir aprovação (Settings → Environments → Required reviewers).
 # - Só roda depois da configuração única de `docs/backend/PUBLICACAO.md` (variável GCP_PROJETO).
 #
-# Cada ambiente do GitHub (Settings → Environments: homologacao, demonstracao) tem as variáveis:
+# Cada ambiente do GitHub (Settings → Environments: homologacao, demonstracao, producao) tem as variáveis:
 #   GCP_PROJETO, GCP_REGIAO, GCP_WIF_PROVEDOR, GCP_CONTA_SERVICO, GCP_CONTA_EXECUCAO,
-#   CLOUDSQL_INSTANCIA, CORS_ORIGENS
+#   CLOUDSQL_INSTANCIA, CORS_ORIGENS (e, opcionais, APP_URL, EMAIL_*, COPIA_BUCKET, MIN_INSTANCIAS)
 # Os segredos ficam no Secret Manager (nunca no GitHub); o Cloud Run lê direto de lá.
 name: Publicar a API
 
@@ -23,7 +26,7 @@ on:
       ambiente:
         description: Ambiente
         type: choice
-        options: [homologacao, demonstracao]
+        options: [homologacao, demonstracao, producao]
         default: homologacao
 
 permissions:
@@ -47,6 +50,11 @@ jobs:
       IMAGEM: ${{ vars.GCP_REGIAO }}-docker.pkg.dev/${{ vars.GCP_PROJETO }}/medicore/api:${{ github.sha }}
       SERVICO: medicore-api-${{ matrix.ambiente }}
     steps:
+      - name: Conferir a origem (produção só a partir de uma tag de versão)
+        if: ${{ matrix.ambiente == 'producao' && !startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          echo "::error::A produção só é publicada a partir de uma tag v* (recebido: $GITHUB_REF)."
+          exit 1
       - uses: actions/checkout@v4
       - name: Entrar no Google Cloud (sem chave, por Workload Identity Federation)
         uses: google-github-actions/auth@v2
@@ -71,6 +79,9 @@ jobs:
           if [ "${{ vars.EMAIL_PROVEDOR }}" = "resend" ]; then
             SEGREDOS="$SEGREDOS,RESEND_API_KEY=medicore-$AMBIENTE-resend-api-key:latest"
           fi
+          # Encerramento 1: a produção nunca semeia (a semeadura recusa `producao` e o contêiner não subiria).
+          SEMEAR=se-vazio
+          if [ "$AMBIENTE" = "producao" ]; then SEMEAR=nao; fi
           gcloud run deploy "$SERVICO" \
             --project "${{ vars.GCP_PROJETO }}" \
             --region "${{ vars.GCP_REGIAO }}" \
@@ -78,10 +89,10 @@ jobs:
             --service-account "${{ vars.GCP_CONTA_EXECUCAO }}" \
             --add-cloudsql-instances "${{ vars.CLOUDSQL_INSTANCIA }}" \
             --allow-unauthenticated \
-            --min-instances 0 \
+            --min-instances "${{ vars.MIN_INSTANCIAS || '0' }}" \
             --max-instances 3 \
             --port 3000 \
-            --set-env-vars "^@^AMBIENTE=$AMBIENTE@SEMEAR=se-vazio@ROTINAS=nao@LOG_NIVEL=info@CORS_ORIGENS=${{ vars.CORS_ORIGENS }}@APP_URL=${{ vars.APP_URL }}@EMAIL_PROVEDOR=${{ vars.EMAIL_PROVEDOR }}@EMAIL_REMETENTE=${{ vars.EMAIL_REMETENTE }}@KMS_CHAVE=$KMS_CHAVE@COPIA_BUCKET=${{ vars.COPIA_BUCKET }}@CLOUDSQL_INSTANCIA=${{ vars.CLOUDSQL_INSTANCIA }}" \
+            --set-env-vars "^@^AMBIENTE=$AMBIENTE@SEMEAR=$SEMEAR@ROTINAS=nao@LOG_NIVEL=info@CORS_ORIGENS=${{ vars.CORS_ORIGENS }}@APP_URL=${{ vars.APP_URL }}@EMAIL_PROVEDOR=${{ vars.EMAIL_PROVEDOR }}@EMAIL_REMETENTE=${{ vars.EMAIL_REMETENTE }}@KMS_CHAVE=$KMS_CHAVE@COPIA_BUCKET=${{ vars.COPIA_BUCKET }}@CLOUDSQL_INSTANCIA=${{ vars.CLOUDSQL_INSTANCIA }}" \
             --set-secrets "$SEGREDOS"
       - name: Conferir a saúde
         run: |

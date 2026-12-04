@@ -1,8 +1,8 @@
-# Publicação da API: homologação e demonstração (Fase 27, BL-01.8)
+# Publicação da API: homologação, demonstração e produção (Fase 27, BL-01.8; Encerramento 1)
 
 > **Para quê:** é o passo a passo para colocar a API no ar no Google Cloud (D23: São Paulo) e ligar o app da Vercel nela. A configuração é feita **uma vez**, por quem tem acesso de dono ao projeto do Google Cloud e ao repositório. Depois disso, cada push na `main` publica a API sozinho (`.github/workflows/publicar-api.yml`).
 >
-> Produção (dados reais, com login) fica para depois do BL-02 (Fase 28) e do BL-04 (Fase 30). Aqui são só os ambientes com **dados fictícios** (D27, D28).
+> As seções 1 a 8 montam os ambientes com **dados fictícios** (D27, D28). A **produção** (dados reais, versão 2.0.0) tem projeto, instância, chave e app próprios: seção 9.
 
 ## Visão geral
 
@@ -10,6 +10,7 @@
 | ------------ | ----------------------- | --------------------------- | ----------------------------- | -------------------------------------------------------- |
 | Homologação  | `medicore_homologacao`  | `medicore-api-homologacao`  | Prévia de cada PR (Preview)   | dados de exemplo na primeira subida; ficam (para testar) |
 | Demonstração | `medicore_demonstracao` | `medicore-api-demonstracao` | Endereço público (Production) | dados de exemplo, **restaurados todo dia de madrugada**  |
+| Produção     | `medicore_producao`     | `medicore-api-producao`     | Projeto próprio na Vercel     | **reais**; o banco nasce vazio e nunca é semeado         |
 
 - O contêiner migra o banco a cada subida (idempotente) e, num banco vazio, grava os dados de exemplo (`SEMEAR=se-vazio`; o script recusa produção).
 - As rotinas do dia (retenção A15, lote vencido, invariantes A17 e, na demonstração, a restauração) são chamadas pelo **Cloud Scheduler**: o Cloud Run desliga as instâncias quando não há uso, e o relógio interno da API para junto (por isso `ROTINAS=nao` no Cloud Run). A tabela `rotinas` garante uma execução por dia.
@@ -194,8 +195,92 @@ Sem `VITE_API_URL`, o app continua com os dados no navegador e sem login (como a
 
   O comando mostra o link do primeiro acesso (48 h, uso único). A pessoa define a senha e o segundo fator (obrigatório para Administrador). Depois disso, os convites saem da tela **Configurações → Usuários**.
 
+## 9. Produção (Encerramento 1, versão 2.0.0)
+
+> **Só depois** da lista de liberação no fim desta seção. Até lá, a produção pode existir, mas sem dados reais.
+
+A produção fica **separada** dos ambientes de dados fictícios: outro projeto do Google Cloud, outra instância, outra chave do KMS e outro projeto na Vercel. Assim, ninguém com acesso à homologação ou à demonstração alcança dados reais, e um erro de configuração num ambiente não atinge o outro.
+
+### 9.1 Projeto e banco
+
+Repita as seções 1, 3, 3b e 4 num projeto novo (por exemplo `PROJETO=medicore-prd`), com `AMB=producao` no lugar do laço. A instância é diferente da de homologação: alta disponibilidade em duas zonas (D23), proteção contra exclusão e TLS obrigatório.
+
+```sh
+gcloud sql instances create medicore-prd --database-version=POSTGRES_16 --region="$REGIAO" \
+  --edition=enterprise --tier=db-custom-2-7680 --availability-type=REGIONAL \
+  --storage-auto-increase --deletion-protection --ssl-mode=ENCRYPTED_ONLY \
+  --backup-start-time=05:00 --enable-point-in-time-recovery --retained-transaction-log-days=7
+gcloud sql databases create medicore_producao --instance=medicore-prd
+```
+
+Os papéis do banco são os da seção 2 (`medicore_app`, dono e usuário da API), com senhas novas. **Não** rode a semeadura: ela recusa `AMBIENTE=producao`, e o workflow publica a produção com `SEMEAR=nao`.
+
+Restrinja a entrada do GitHub neste projeto às **tags de versão** (na seção 4, troque a condição do provedor):
+
+```sh
+--attribute-mapping='google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref' \
+--attribute-condition="assertion.repository == 'HeltonHeleno/medicore' && assertion.ref.startsWith('refs/tags/v')"
+```
+
+### 9.2 Backup e alertas
+
+Antes do primeiro dado real, faça a seção 1 do `docs/OPERACAO.md` para a instância `medicore-prd`: bucket `gs://medicore-copias-prd` no projeto das cópias, bloqueio de retenção, papel `medicoreExportarCopia` e o alerta do Cloud Monitoring.
+
+### 9.3 Ambiente `producao` no GitHub
+
+Em **Settings → Environments**, crie `producao` com:
+
+- **Required reviewers:** você (ou a Gestão de TI). Toda publicação da produção espera essa aprovação;
+- **Deployment branches and tags:** só tags `v*`;
+- as variáveis da seção 5 com os valores do projeto `medicore-prd`, mais `COPIA_BUCKET=gs://medicore-copias-prd` e, se quiser evitar a partida a frio, `MIN_INSTANCIAS=1` (custa uma instância ligada o tempo todo).
+
+Para publicar: **Actions → Publicar a API → Run workflow**, em "Use workflow from" escolha a tag (por exemplo `v2.0.0`) e o ambiente `producao`. O workflow recusa a produção fora de uma tag `v*`.
+
+### 9.4 Rotinas do dia
+
+Como na seção 6, com `AMB=producao` e o projeto da produção. Na produção, rodam as invariantes, o selo da auditoria e a cópia; a retenção A15 **não roda** (ela apagaria o prontuário, `docs/POLITICA_DADOS.md`).
+
+### 9.5 App na Vercel
+
+Um **projeto novo** na Vercel (por exemplo `medicore-producao`), ligado ao mesmo repositório, com o domínio do hospital:
+
+| Variável       | Production                          |
+| -------------- | ----------------------------------- |
+| `VITE_API_URL` | `/`                                 |
+| `API_ORIGEM`   | endereço da `medicore-api-producao` |
+
+Na produção, as contas de demonstração não existem e o login pede o segundo fator de Administrador e Gestão. O projeto `medicore` de hoje continua sendo a demonstração. Na API da produção, `CORS_ORIGENS` e `APP_URL` levam o domínio do hospital.
+
+### 9.6 Primeiro administrador
+
+Com o banco ainda sem usuários, rode o comando da seção 8 com os segredos da produção. Pelo Cloud SQL Auth Proxy, numa máquina da TI:
+
+```sh
+cloud-sql-proxy "medicore-prd:$REGIAO:medicore-prd" --port 6543 &
+DATABASE_URL="postgres://<usuario_api>:<senha>@127.0.0.1:6543/medicore_producao" \
+APP_URL="https://<domínio do hospital>" \
+  npm run acesso:primeiro-admin -w @medicore/api -- "Nome Completo" email@hospital.com
+```
+
+A pessoa abre o link, define a senha e o segundo fator. Os outros usuários são convidados em **Configurações → Usuários**, cada um só com os perfis de que precisa.
+
+### 9.7 Lista de liberação dos dados reais (E1.2)
+
+Só cadastre o primeiro paciente real com **todos** os itens marcados:
+
+- [ ] Política de guarda (`docs/POLITICA_DADOS.md`) e plano de incidente (`docs/PLANO_INCIDENTE.md`) aprovados pelo jurídico, com o encarregado (DPO) definido
+- [ ] Contrato de operador de dados com o Google Cloud e a Vercel (RS-21)
+- [ ] Produção publicada a partir da tag `v2.0.0`; `GET /api/v1/saude` responde 200
+- [ ] Chave do KMS e segredo da produção criados; o log da subida mostra "chave dos campos cifrados carregada" com `chave: "kms"`
+- [ ] Cópia do primeiro dia no bucket e um **teste de restauração** registrado em `docs/OPERACAO.md`
+- [ ] `testssl.sh` e os cabeçalhos sem achado nos endereços da produção (`docs/OPERACAO.md`, seção 4)
+- [ ] Sentry ligado na API e no app da produção (BL-05), com o alerta por e-mail
+- [ ] Primeiro administrador entrou com o segundo fator; os perfis dos convidados conferidos
+- [ ] A Vercel só publica com o `verificacoes` verde (Deployment Checks, 22.3.1)
+
 ## Custos (ordem de grandeza)
 
 - Cloud SQL `db-g1-small` com 10 GB: a maior parte do custo (a instância fica ligada).
+- Produção: a instância regional (duas zonas) custa cerca do dobro de uma zonal do mesmo tamanho.
 - Cloud Run com `min-instances 0`: só cobra enquanto atende; a primeira chamada depois de um tempo parado demora alguns segundos (partida a frio).
 - Cloud Scheduler: até 3 tarefas grátis por conta.
