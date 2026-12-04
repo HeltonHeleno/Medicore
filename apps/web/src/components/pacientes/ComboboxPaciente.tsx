@@ -1,4 +1,5 @@
 import { Info } from 'lucide-react';
+import { situacaoAlergias, textoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { useCallback, useEffect, useRef, type Ref } from 'react';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { listarPacientes } from '../../services/pacientes';
@@ -116,7 +117,8 @@ export function ResumoPaciente({
   paciente: Paciente;
   avisarNaoInformadas?: boolean;
 }) {
-  const semAlergias = !paciente.alergias?.trim();
+  // Fase 33: alergias estruturadas e o texto antigo; "sem alergias conhecidas" ≠ não informadas.
+  const s = situacaoAlergias(paciente);
   return (
     <div className="space-y-3">
       <p className="text-[13.5px] text-text-muted">
@@ -125,8 +127,8 @@ export function ResumoPaciente({
           paciente.convenio.tipo === 'convenio' ? paciente.convenio.nome : t.convenio.particular,
         )}
       </p>
-      <AlertaAlergias alergias={paciente.alergias} />
-      {avisarNaoInformadas && semAlergias && (
+      <AlertaAlergias alergias={textoAlergias(paciente)} semAlergias={s.semAlergiasConhecidas} />
+      {avisarNaoInformadas && s.naoInformadas && (
         <p className="flex items-start gap-2 rounded-lg border border-warning/40 px-3 py-2 text-[13.5px] font-medium text-warning">
           <Info size={16} aria-hidden className="mt-0.5 shrink-0" />
           {t.pacientes.alergiasNaoInformadas}

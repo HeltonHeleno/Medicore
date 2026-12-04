@@ -320,8 +320,8 @@ export default function DetalheAtendimento() {
       <div className="space-y-5">
         {a.pacienteId ? (
           <>
-            <AlertaAlergias alergias={a.pacienteAlergias} />
-            {!a.pacienteAlergias?.trim() && (
+            <AlertaAlergias alergias={a.pacienteAlergias} semAlergias={a.pacienteSemAlergias} />
+            {!a.pacienteAlergias?.trim() && !a.pacienteSemAlergias && (
               <p className="flex items-start gap-2 rounded-lg border border-warning/40 px-3 py-2 text-[13.5px] font-medium text-warning">
                 <Info size={16} aria-hidden className="mt-0.5 shrink-0" />
                 {t.pacientes.alergiasNaoInformadas}

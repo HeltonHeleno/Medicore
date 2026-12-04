@@ -1,5 +1,7 @@
 import { OctagonAlert } from 'lucide-react';
+import { tal } from '@medicore/dominio/i18n/pt-BR/alergias';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
+import { Input } from '../ui/form/Input';
 import type { CorrespondenciaAlergia } from '@medicore/dominio/utils/alergia';
 import { Campo } from '../ui/form/Campo';
 import { Checkbox } from '../ui/form/Checkbox';
@@ -17,6 +19,19 @@ interface AlertaAlergiaProps {
   erroJustificativa?: string;
   /** Prefixo dos nomes no formulário (ex.: `itens.0`), para o `ResumoErros` levar ao campo. */
   prefixo: string;
+  /** Fase 33 (BL-18.5): anafilaxia pede o segundo profissional. */
+  segundoProfissional?: string;
+  aoMudarSegundo?: (nome: string) => void;
+  erroSegundo?: string;
+}
+
+/** Fase 33 (A18): de onde veio o alerta — código, texto da alergia ou texto antigo. */
+function origemDoAlerta(c: CorrespondenciaAlergia): string {
+  if (c.origem === 'codigo' && c.gravidade)
+    return tal.dispensacao.porCodigo(c.termo, tal.gravidades[c.gravidade].toLowerCase());
+  if (c.origem === 'texto') return tal.dispensacao.porTexto;
+  if (c.origem === 'texto_antigo') return tal.dispensacao.porTextoAntigo;
+  return tf.avisoAlergia;
 }
 
 /**
@@ -35,7 +50,11 @@ export function AlertaAlergia({
   erroCiente,
   erroJustificativa,
   prefixo,
+  segundoProfissional = '',
+  aoMudarSegundo,
+  erroSegundo,
 }: AlertaAlergiaProps) {
+  const anafilaxia = correspondencia.gravidade === 'anafilaxia';
   const a = tf.alertaAlergia;
   return (
     <div className="space-y-3 rounded-lg border border-danger/40 bg-danger-bg p-3">
@@ -46,7 +65,7 @@ export function AlertaAlergia({
             {a.titulo}: {correspondencia.termo}
           </p>
           <p>{a.detalhe(correspondencia.termo, correspondencia.campo, medicamento)}</p>
-          <p className="mt-0.5 text-[12.5px] text-text-muted">{tf.avisoAlergia}</p>
+          <p className="mt-0.5 text-[12.5px] text-text-muted">{origemDoAlerta(correspondencia)}</p>
         </div>
       </div>
       <Checkbox
@@ -69,6 +88,22 @@ export function AlertaAlergia({
             onChange={(e) => aoMudarJustificativa(e.target.value)}
             maxLength={300}
             rows={2}
+          />
+        </Campo>
+      )}
+      {ciente && anafilaxia && (
+        <Campo
+          rotulo={tal.dispensacao.segundoProfissional}
+          nome={`${prefixo}.segundoProfissional`}
+          obrigatorio
+          dica={tal.dispensacao.segundoProfissionalAjuda}
+          erro={erroSegundo}
+        >
+          <Input
+            value={segundoProfissional}
+            onChange={(e) => aoMudarSegundo?.(e.target.value)}
+            maxLength={120}
+            autoComplete="off"
           />
         </Campo>
       )}

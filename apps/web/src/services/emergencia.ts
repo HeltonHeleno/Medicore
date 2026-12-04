@@ -2,6 +2,7 @@
  * Serviço da Emergência (processos E1–E10).
  * As ações seguem a matriz de ações por estado; o que não vale no estado atual dá E-16.
  */
+import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
 import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import { DESFECHO_PERMITIDO, desfechosPermitidos } from '@medicore/dominio/utils/operacoes';
 import {
@@ -114,7 +115,7 @@ export function detalharAtendimento(a: Atendimento): AtendimentoDetalhado {
     ...a,
     nomeExibicao: p ? nomeExibicaoPaciente(p) : (a.provisorio?.descricao ?? '—'),
     idade: idadeAtual,
-    pacienteAlergias: p?.alergias,
+    ...alergiasDoPaciente(p),
     medicoNome: a.medicoId ? nomeMedico(a.medicoId) : undefined,
     leitoObservacaoCodigo: a.leitoObservacaoId ? codigoLeito(a.leitoObservacaoId) : undefined,
     esperaMin: minutosDesde(a.chegadaEm, fimEspera ?? momento),

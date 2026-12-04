@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { repoPacientes } from '../services/colecoes';
 import { repoAtendimentos } from '../services/colecoes-operacoes';
 import { cadastrarNaoIdentificado, registrarChegada } from '../services/emergencia';
+import { registrarAlergia } from '../services/alergias';
 import { atualizarPaciente, criarPaciente } from '../services/pacientes';
 import { agoraIso, pacienteLivre, prepararOperacoes } from './utils/operacoes';
 import { renderizarComRotas } from './utils/renderizarComRotas';
@@ -151,9 +152,18 @@ describe('Duplicados e união (A20, BL-13.4)', () => {
         consentimentoLgpd: true,
         identificacao: 'sem_documento',
         semDocumento: { motivo: 'nao_identificado' },
-        alergias: 'Látex',
       },
       ni.versao,
+    );
+    await registrarAlergia(
+      ni.id,
+      {
+        substancia: { codigo: 'latex', nome: 'Látex' },
+        tipo: 'latex',
+        gravidade: 'grave',
+        origem: 'relatada',
+      },
+      ni.versao + 1,
     );
     const user = userEvent.setup();
     const { router } = renderizarComRotas(`/pacientes/${antigo.id}`);
@@ -174,7 +184,9 @@ describe('Duplicados e união (A20, BL-13.4)', () => {
     expect(await toast(/Cadastros unidos/)).toBeInTheDocument();
     await waitFor(() => expect(router.state.location.pathname).toBe(`/pacientes/${antigo.id}`));
     expect(repoAtendimentos.obter(atendimento.id)!.pacienteId).toBe(antigo.id);
-    expect(repoPacientes.obter(antigo.id)!.alergias).toContain('Látex');
+    expect(repoPacientes.obter(antigo.id)!.alergiasLista?.map((a) => a.substancia.nome)).toContain(
+      'Látex',
+    );
     expect(repoPacientes.obter(ni.id)!.unidoA?.pacienteId).toBe(antigo.id);
   });
 

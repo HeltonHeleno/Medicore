@@ -8,6 +8,8 @@ export const SERVICOS_DO_MODO_API = [
   'bloqueios',
   // Fase 32: união de cadastros.
   'uniao',
+  // Fase 33: alergias estruturadas.
+  'alergias',
   'atividades',
   'painel',
   'leitos',

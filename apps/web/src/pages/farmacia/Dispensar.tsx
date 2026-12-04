@@ -1,4 +1,5 @@
 import { AlertTriangle, Info, OctagonAlert, Plus } from 'lucide-react';
+import { situacaoAlergias, textoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ItemDispensacao, type ValorItem } from '../../components/farmacia/ItemDispensacao';
@@ -42,6 +43,7 @@ const itemVazio = (medicamentoId = ''): ValorItem => ({
   quantidade: null,
   cienteAlergia: false,
   justificativaAlergia: '',
+  segundoProfissional: '',
   conferiReceita: false,
   confirmoQuantidade: false,
 });
@@ -194,7 +196,11 @@ function FormDispensar({
       return { campo, mensagem, rotulo: m ? d.item(Number(m[1]) + 1) : rotulos[campo] };
     }),
   );
-  const alergiasTexto = dadosPaciente.data?.alergias?.trim();
+  // Fase 33: as alergias registradas (e o texto antigo ainda não revisado).
+  const alergiasTexto = dadosPaciente.data ? textoAlergias(dadosPaciente.data) : undefined;
+  const semAlergias = dadosPaciente.data
+    ? situacaoAlergias(dadosPaciente.data).semAlergiasConhecidas
+    : false;
   const medicoNome = medicos.data?.itens.find((m) => m.id === medicoId)?.nomeExibicao ?? '';
 
   if (!estoque.data || !medicos.data) {
@@ -221,6 +227,10 @@ function FormDispensar({
             <p className="flex items-start gap-2 rounded-lg border border-danger/40 bg-danger-bg px-4 py-2.5 text-[14px] font-semibold text-danger shadow-[var(--shadow-card)]">
               <OctagonAlert size={17} aria-hidden className="mt-0.5 shrink-0" />
               {d.alergias(alergiasTexto)}
+            </p>
+          ) : semAlergias ? (
+            <p className="rounded-lg border border-border bg-card px-4 py-2.5 text-[14px] text-text-muted shadow-[var(--shadow-card)]">
+              {t.pacientes.semAlergiasConhecidas}
             </p>
           ) : (
             <p className="flex items-start gap-2 rounded-lg border border-warning/50 bg-card px-4 py-2.5 text-[14px] font-semibold text-warning shadow-[var(--shadow-card)]">
@@ -262,7 +272,12 @@ function FormDispensar({
                 return resto;
               });
               setItens((atual) =>
-                atual.map((x) => ({ ...x, cienteAlergia: false, justificativaAlergia: '' })),
+                atual.map((x) => ({
+                  ...x,
+                  cienteAlergia: false,
+                  justificativaAlergia: '',
+                  segundoProfissional: '',
+                })),
               );
             }}
           />

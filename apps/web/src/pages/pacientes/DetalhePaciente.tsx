@@ -1,4 +1,6 @@
 import { SePode } from '../../components/acesso/SePode';
+import { CardAlergias } from '../../components/alergias/CardAlergias';
+import { situacaoAlergias, textoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { tau } from '@medicore/dominio/i18n/pt-BR/auditoria';
 import { HistoricoAcesso } from '../../components/auditoria/HistoricoAcesso';
 import { COM_LOGIN } from '../../services/acesso';
@@ -175,6 +177,11 @@ export default function DetalhePaciente() {
           <span className="inline-flex flex-wrap gap-1.5">
             <BadgeSituacao ativo={paciente.ativo} />
             <SeloIdentificacao identificacao={identificacaoDe(paciente)} motivo={semDoc?.motivo} />
+            {situacaoAlergias(paciente).textoARevisar && (
+              <span className="inline-flex items-center rounded border border-warning/50 bg-card px-2 py-1 text-[12px] leading-none font-medium text-text">
+                {t.pacientes.alergiasARevisar}
+              </span>
+            )}
           </span>
         }
         descricao={
@@ -311,7 +318,10 @@ export default function DetalhePaciente() {
             )}
           </p>
         )}
-        <AlertaAlergias alergias={paciente.alergias} />
+        <AlertaAlergias
+          alergias={textoAlergias(paciente)}
+          semAlergias={situacaoAlergias(paciente).semAlergiasConhecidas}
+        />
         <SituacaoHospitalarPaciente pacienteId={paciente.id} ativo={paciente.ativo} />
 
         <div className="grid gap-5 lg:grid-cols-2">
@@ -416,11 +426,13 @@ export default function DetalhePaciente() {
             <DescricaoLista
               itens={[
                 { termo: p.campos.tipoSanguineo, descricao: paciente.tipoSanguineo },
-                { termo: p.campos.alergias, descricao: paciente.alergias },
                 { termo: p.campos.observacoes, descricao: paciente.observacoes, largo: true },
               ]}
             />
           </Card>
+
+          {/* Fase 33 (BL-18): alergias estruturadas, inativas e o texto antigo a revisar. */}
+          <CardAlergias paciente={paciente} aoMudar={recarregar} />
 
           {!paciente.unidoA && <CardDuplicados pacienteId={paciente.id} />}
 

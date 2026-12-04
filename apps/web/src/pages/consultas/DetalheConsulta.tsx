@@ -75,7 +75,7 @@ export default function DetalheConsulta() {
             {a.emBloqueioDetalhe}
           </p>
         )}
-        <AlertaAlergias alergias={c.pacienteAlergias} />
+        <AlertaAlergias alergias={c.pacienteAlergias} semAlergias={c.pacienteSemAlergias} />
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Card titulo={a.cards.dados}>

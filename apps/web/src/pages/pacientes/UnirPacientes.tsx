@@ -8,6 +8,7 @@ import { nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
 import { formatarData } from '@medicore/dominio/utils/datas';
 import { rotuloDocumentoOculto } from '@medicore/dominio/utils/documentos-texto';
 import { mascararTelefone } from '@medicore/dominio/utils/mascaras';
+import { textoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { somarTextos, type CampoUniao, type LadoUniao } from '@medicore/dominio/utils/uniao';
 import { ComboboxPaciente, type OpcaoPaciente } from '../../components/pacientes/ComboboxPaciente';
 import { Button } from '../../components/ui/Button';
@@ -132,7 +133,8 @@ export default function UnirPacientes() {
   const final = { ...padrao, ...escolhas } as Record<CampoUniao, LadoUniao>;
   const campos = divergentes as CampoUniao[];
   const iguais = 12 - campos.length;
-  const alergias = somarTextos(manter.alergias, outro.alergias);
+  // Fase 33: as alergias registradas dos dois e o texto antigo ainda não revisado.
+  const alergias = somarTextos(textoAlergias(manter), textoAlergias(outro));
   const observacoes = somarTextos(manter.observacoes, outro.observacoes);
   const movidos = (Object.keys(resumo) as (keyof typeof resumo)[]).filter((k) => resumo[k] > 0);
   const nomeManter = nomeExibicaoPaciente(manter);

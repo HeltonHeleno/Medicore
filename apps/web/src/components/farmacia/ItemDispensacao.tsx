@@ -23,6 +23,8 @@ export interface ValorItem {
   quantidade: number | null;
   cienteAlergia: boolean;
   justificativaAlergia: string;
+  /** Fase 33 (BL-18.5): anafilaxia. */
+  segundoProfissional: string;
   conferiReceita: boolean;
   confirmoQuantidade: boolean;
 }
@@ -85,6 +87,7 @@ export function ItemDispensacao({
                 medicamentoId: e.target.value,
                 cienteAlergia: false,
                 justificativaAlergia: '',
+                segundoProfissional: '',
                 conferiReceita: false,
               })
             }
@@ -154,6 +157,9 @@ export function ItemDispensacao({
           aoMudarJustificativa={(justificativaAlergia) => aoMudar({ justificativaAlergia })}
           erroCiente={erro('cienteAlergia')}
           erroJustificativa={erro('justificativaAlergia')}
+          segundoProfissional={valor.segundoProfissional}
+          aoMudarSegundo={(segundoProfissional) => aoMudar({ segundoProfissional })}
+          erroSegundo={erro('segundoProfissional')}
           prefixo={prefixo}
         />
       )}
