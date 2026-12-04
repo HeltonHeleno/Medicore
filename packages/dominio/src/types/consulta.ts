@@ -40,6 +40,8 @@ export interface ConsultaDetalhada extends Consulta {
   /** Já considera o nome social (R-P6). */
   pacienteNome: string;
   pacienteAlergias?: string;
+  /** Fase 33 (R-AL2): "sem alergias conhecidas" registrado (≠ não informadas). */
+  pacienteSemAlergias?: boolean;
   medicoNome: string;
   departamentoNome: string;
   /** ISO 8601 (UTC). */

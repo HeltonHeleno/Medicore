@@ -66,7 +66,17 @@ export interface Paciente extends EntidadeBase, Inativavel {
   convenio: Convenio;
   responsavel?: Responsavel;
   tipoSanguineo?: TipoSanguineo;
+  /**
+   * Texto livre de antes da Fase 33 ("texto antigo"). Não é mais editado pelo formulário: é
+   * revisado (BL-18.4) e vira itens de `alergiasLista`.
+   */
   alergias?: string;
+  /** Fase 33 (BL-18, D38): alergias estruturadas (as inativas ficam no histórico, R-AL3). */
+  alergiasLista?: AlergiaPaciente[];
+  /** Fase 33 (BL-18.2, R-AL2): "sem alergias conhecidas" registrado; some com qualquer alergia. */
+  semAlergiasConhecidas?: { em: string; autor: string; autorId?: string };
+  /** Fase 33 (BL-18.4): quando o texto antigo foi revisado (deixa de pedir revisão). */
+  alergiasRevisadas?: { em: string; autor: string; autorId?: string };
   contatoEmergencia?: ContatoEmergencia;
   observacoes?: string;
   /**
@@ -76,6 +86,35 @@ export interface Paciente extends EntidadeBase, Inativavel {
   consentimentoLgpd?: { aceito: true; em: string };
   /** R-X7: inativado por óbito (alta ou desfecho). Desfazer o óbito apaga o campo. */
   obito?: { em: string; referencia: { tipo: 'internacao' | 'atendimento'; id: string } };
+}
+
+/** Fase 33 (D38): tipos, gravidades e origens de uma alergia. */
+export const TIPOS_ALERGIA = ['medicamento', 'alimento', 'latex', 'contraste', 'outro'] as const;
+export type TipoAlergia = (typeof TIPOS_ALERGIA)[number];
+export const GRAVIDADES_ALERGIA = ['leve', 'moderada', 'grave', 'anafilaxia'] as const;
+export type GravidadeAlergia = (typeof GRAVIDADES_ALERGIA)[number];
+export const ORIGENS_ALERGIA = ['relatada', 'confirmada'] as const;
+export type OrigemAlergia = (typeof ORIGENS_ALERGIA)[number];
+
+/** Fase 33 (BL-18, D38): uma alergia do paciente. */
+export interface AlergiaPaciente {
+  id: string;
+  /**
+   * A substância: com `codigo`, do catálogo (`config/substancias.ts`) — o alerta da farmácia
+   * compara pelo código (A18); sem `codigo`, "não codificada" — compara pelo texto (A10).
+   */
+  substancia: { codigo?: string; nome: string };
+  tipo: TipoAlergia;
+  reacao?: string;
+  gravidade: GravidadeAlergia;
+  origem: OrigemAlergia;
+  situacao: 'ativa' | 'inativa';
+  /** Veio da revisão do texto antigo (BL-18.4). */
+  doTextoAntigo?: boolean;
+  registradaEm: string;
+  autor: string;
+  autorId?: string;
+  inativacao?: { em: string; motivo: string; autor: string; autorId?: string };
 }
 
 /** Fase 32 (BL-13): documentos aceitos além do CPF. */

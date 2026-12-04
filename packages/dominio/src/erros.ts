@@ -29,6 +29,8 @@ export type CodigoConflito =
   | 'cpf_duplicado'
   /** Fase 32 (R-ID1): o mesmo tipo + número de documento em outro cadastro. */
   | 'documento_duplicado'
+  /** Fase 33 (R-AL1): a mesma substância já está ativa. */
+  | 'alergia_repetida'
   | 'crm_duplicado'
   | 'email_duplicado'
   | 'paciente_inativo'

@@ -188,6 +188,7 @@ export const internacaoDetalhada = internacao.extend({
   pacienteNome: z.string(),
   pacienteIdade: inteiro.optional(),
   pacienteAlergias: z.string().optional(),
+  pacienteSemAlergias: z.boolean().optional(),
   leitoCodigo: z.string(),
   setorId: z.string(),
   setorNome: z.string(),
@@ -356,6 +357,7 @@ export const atendimentoDetalhado = atendimento.extend({
   nomeExibicao: z.string(),
   idade: inteiro.optional(),
   pacienteAlergias: z.string().optional(),
+  pacienteSemAlergias: z.boolean().optional(),
   medicoNome: z.string().optional(),
   leitoObservacaoCodigo: z.string().optional(),
   esperaMin: z.number(),
@@ -499,6 +501,7 @@ export const dispensacao = z.object({
       medicamentoId: z.string(),
       termo: z.string().optional(),
       justificativa: z.string().optional(),
+      segundoProfissional: z.string().optional(),
     }),
   ),
   status: z.enum(['realizada', 'estornada']),
@@ -573,6 +576,10 @@ export const correspondenciaAlergia = z
     termo: z.string(),
     campo: z.enum(['principioAtivo', 'classe', 'nome']),
     candidato: z.string(),
+    // Fase 33 (A18)
+    origem: z.enum(['codigo', 'texto', 'texto_antigo']).optional(),
+    gravidade: z.enum(['leve', 'moderada', 'grave', 'anafilaxia']).optional(),
+    alergiaId: z.string().optional(),
   })
   .nullable();
 

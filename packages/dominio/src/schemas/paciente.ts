@@ -121,7 +121,6 @@ export const esquemaPaciente = z
     convenio,
     responsavel: opcional(responsavel),
     tipoSanguineo: opcional(z.enum(TIPOS_SANGUINEOS)),
-    alergias: textoOpcional(500),
     contatoEmergencia: opcional(contatoEmergencia),
     observacoes: textoOpcional(1000),
     consentimentoLgpd: z.literal(true, { error: v.consentimento }),

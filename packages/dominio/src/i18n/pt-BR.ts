@@ -596,8 +596,9 @@ export const t = {
       validade: 'Validade da carteirinha',
       tipoSanguineo: 'Tipo sanguíneo',
       alergias: 'Alergias',
+      /** Fase 33: as alergias saíram do formulário (lista estruturada no detalhe). */
       alergiasDica:
-        'Medicamentos, alimentos ou materiais. Aparece em destaque no cadastro e na agenda.',
+        'As alergias são registradas no detalhe do paciente, uma a uma, depois de salvar o cadastro.',
       observacoes: 'Observações',
       responsavelNome: 'Nome do responsável',
       responsavelCpf: 'CPF do responsável',
@@ -645,6 +646,19 @@ export const t = {
     alergiasTitulo: 'Alergias',
     /** R-F15: campo vazio não é o mesmo que "sem alergias". */
     alergiasNaoInformadas: 'Alergias não informadas — confirme com a equipe',
+    /** Fase 33 (R-AL2): registrado de propósito, diferente de "não informadas". */
+    semAlergiasConhecidas: 'Sem alergias conhecidas (registrado)',
+    /** Fase 33 (BL-18.4): o texto antigo ainda não revisado. */
+    alergiasARevisar: 'Alergia não revisada',
+    /** Título e trilha da lista "Pacientes com alergias a revisar" (a rota fica no pacote inicial). */
+    alergiasARevisarTitulo: 'Pacientes com alergias a revisar',
+    alergiasARevisarLink: 'Alergias a revisar',
+    gravidadeAlergia: {
+      leve: 'leve',
+      moderada: 'moderada',
+      grave: 'grave',
+      anafilaxia: 'anafilaxia',
+    },
     inativoDesde: (data: string, motivo?: string) =>
       motivo
         ? `Paciente inativo desde ${data} — motivo: ${motivo}`

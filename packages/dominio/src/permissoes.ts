@@ -31,6 +31,9 @@ export const ACOES = [
   'pacientes.verCpf',
   /** Fase 32 (BL-13.4): unir dois cadastros do mesmo paciente. */
   'pacientes.unir',
+  /** Fase 33 (BL-18.3, BL-18.4): inativar alergia e revisar o texto antigo. */
+  'alergias.inativar',
+  'alergias.revisar',
   /** Cadastrar e editar médico; disponibilidade (P6–P8, BL-10). */
   'medicos.editar',
   /** Agendar, reagendar, cancelar e registrar consultas (P9–P13). */
@@ -73,6 +76,8 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'pacientes.editar': ['administrador', 'recepcao', 'enfermagem', 'medico'],
   'pacientes.verCpf': ['administrador', 'recepcao', 'medico'],
   'pacientes.unir': ['administrador', 'recepcao'],
+  'alergias.inativar': ['enfermagem', 'medico'],
+  'alergias.revisar': ['enfermagem', 'medico'],
   'medicos.editar': ['administrador', 'recepcao', 'gestao'],
   'agenda.editar': ['administrador', 'recepcao', 'medico'],
   'emergencia.chegada': ['administrador', 'recepcao', 'enfermagem'],

@@ -82,6 +82,8 @@ const alertaConfirmado = z.object({
   medicamentoId: z.string(),
   termo: textoOpcional(120),
   justificativa: opcional(justificativa),
+  /** Fase 33 (BL-18.5): anafilaxia pede o segundo profissional. */
+  segundoProfissional: textoOpcional(120),
 });
 
 /** F3 */

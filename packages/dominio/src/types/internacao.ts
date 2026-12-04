@@ -72,6 +72,8 @@ export interface InternacaoDetalhada extends Internacao {
   pacienteNome: string;
   pacienteIdade?: number;
   pacienteAlergias?: string;
+  /** Fase 33 (R-AL2): "sem alergias conhecidas" registrado (≠ não informadas). */
+  pacienteSemAlergias?: boolean;
   leitoCodigo: string;
   setorId: string;
   setorNome: string;
