@@ -64,6 +64,9 @@ jobs:
           AMBIENTE: ${{ matrix.ambiente }}
         run: |
           SEGREDOS="DATABASE_URL=medicore-$AMBIENTE-database-url:latest,DATABASE_URL_MIGRACAO=medicore-$AMBIENTE-database-url-migracao:latest,ROTINAS_CHAVE=medicore-$AMBIENTE-rotinas-chave:latest"
+          # Fase 30 (BL-04.2): a chave de dados, cifrada pela chave do Cloud KMS deste ambiente.
+          SEGREDOS="$SEGREDOS,CHAVE_DADOS_CIFRADA=medicore-$AMBIENTE-chave-dados-cifrada:latest"
+          KMS_CHAVE="projects/${{ vars.GCP_PROJETO }}/locations/${{ vars.GCP_REGIAO }}/keyRings/medicore/cryptoKeys/dados-$AMBIENTE"
           # Fase 28: e-mails de convite e de senha nova (opcional; sem provedor, o link aparece para o administrador).
           if [ "${{ vars.EMAIL_PROVEDOR }}" = "resend" ]; then
             SEGREDOS="$SEGREDOS,RESEND_API_KEY=medicore-$AMBIENTE-resend-api-key:latest"
@@ -78,7 +81,7 @@ jobs:
             --min-instances 0 \
             --max-instances 3 \
             --port 3000 \
-            --set-env-vars "^@^AMBIENTE=$AMBIENTE@SEMEAR=se-vazio@ROTINAS=nao@LOG_NIVEL=info@CORS_ORIGENS=${{ vars.CORS_ORIGENS }}@APP_URL=${{ vars.APP_URL }}@EMAIL_PROVEDOR=${{ vars.EMAIL_PROVEDOR }}@EMAIL_REMETENTE=${{ vars.EMAIL_REMETENTE }}" \
+            --set-env-vars "^@^AMBIENTE=$AMBIENTE@SEMEAR=se-vazio@ROTINAS=nao@LOG_NIVEL=info@CORS_ORIGENS=${{ vars.CORS_ORIGENS }}@APP_URL=${{ vars.APP_URL }}@EMAIL_PROVEDOR=${{ vars.EMAIL_PROVEDOR }}@EMAIL_REMETENTE=${{ vars.EMAIL_REMETENTE }}@KMS_CHAVE=$KMS_CHAVE@COPIA_BUCKET=${{ vars.COPIA_BUCKET }}@CLOUDSQL_INSTANCIA=${{ vars.CLOUDSQL_INSTANCIA }}" \
             --set-secrets "$SEGREDOS"
       - name: Conferir a saúde
         run: |

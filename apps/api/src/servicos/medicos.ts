@@ -2,6 +2,7 @@
  * Fase 25 (25.1.2) — Médicos no servidor (P6–P8, R-M1–R-M4, R-X4).
  * Mesmas regras de `apps/web/src/services/medicos.ts`.
  */
+import { indicePara } from '../seguranca/campos';
 import { DEPARTAMENTOS, nomeDepartamento } from '@medicore/dominio/config/departamentos';
 import type { filtrosMedicos } from '@medicore/dominio/contrato/cadastros';
 import { janela, paginado } from '@medicore/dominio/contrato/lista';
@@ -24,7 +25,7 @@ import { hojeNoFuso, instanteNoFuso, somarDias } from '@medicore/dominio/utils/d
 import { gerarId } from '@medicore/dominio/utils/id';
 import { formatarCrm } from '@medicore/dominio/utils/mascaras';
 import { somenteDigitos } from '@medicore/dominio/utils/validacao';
-import { and, asc, count, desc, eq, ne, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Banco } from '../banco/conexao';
 import { consultas, medicos } from '../banco/esquema';
@@ -60,14 +61,20 @@ const paraMedico = (dados: DadosMedico) => ({
 const crmNumero = sql<string>`(${medicos.crm} ->> 'numero')`;
 const crmUf = sql<string>`(${medicos.crm} ->> 'uf')`;
 
-/** A4: dígitos no CRM e no telefone; palavras no nome (sem o "Dr./Dra."). */
+/**
+ * A4: dígitos no CRM e no telefone; palavras no nome (sem o "Dr./Dra."). Fase 30: o telefone fica
+ * cifrado, então só o telefone inteiro acha (índice cego); o CRM continua com busca por partes.
+ */
 function buscaMedico(termo: string | undefined): SQL | undefined {
   const bruto = (termo ?? '').trim();
   if (!bruto) return undefined;
   const digitos = somenteDigitos(bruto);
   if (digitos.length >= 3 && !/\p{L}/u.test(bruto)) {
     const padrao = `%${digitos}%`;
-    return sql`(regexp_replace(${crmNumero}, '\\D', '', 'g') like ${padrao} or regexp_replace(${medicos.telefone}, '\\D', '', 'g') like ${padrao})`;
+    return or(
+      sql`regexp_replace(${crmNumero}, '\\D', '', 'g') like ${padrao}`,
+      eq(medicos.telefoneHash, indicePara('medicos', 'telefone', digitos)),
+    );
   }
   const alvo = sql`regexp_replace(lower(unaccent(${medicos.nome})), '\\s+', ' ', 'g')`;
   return and(
@@ -192,7 +199,12 @@ async function garantirUnicos(tx: Executor, dados: DadosMedico, ignorarId?: stri
   const [mesmoEmail] = await tx
     .select({ id: medicos.id })
     .from(medicos)
-    .where(and(eq(medicos.email, dados.email), ignorarId ? ne(medicos.id, ignorarId) : undefined))
+    .where(
+      and(
+        eq(medicos.emailHash, indicePara('medicos', 'email', dados.email)),
+        ignorarId ? ne(medicos.id, ignorarId) : undefined,
+      ),
+    )
     .limit(1);
   if (mesmoEmail) {
     throw new ErroConflito('email_duplicado', t.erros.emailDuplicado, {

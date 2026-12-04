@@ -130,8 +130,18 @@ export async function criarServidor(dep: DependenciasServidor) {
     });
   }
 
-  app.addHook('onSend', async (_requisicao, resposta) => {
+  // Fase 30 (BL-04.1): cabeçalhos de segurança em toda resposta. HSTS: o navegador só fala HTTPS
+  // com a API por 2 anos. As respostas JSON não carregam nada nem podem ser emolduradas; a página
+  // da documentação (`/docs`) tem scripts e estilos próprios e fica com o CSP dela.
+  app.addHook('onSend', async (requisicao, resposta) => {
     resposta.header('X-Content-Type-Options', 'nosniff');
+    resposta.header('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+    resposta.header('Referrer-Policy', 'no-referrer');
+    resposta.header('X-Frame-Options', 'DENY');
+    resposta.header('Cross-Origin-Resource-Policy', 'same-site');
+    if (!requisicao.url.startsWith(`${PREFIXO}/docs`)) {
+      resposta.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    }
   });
 
   await app.register(fastifySwagger, {

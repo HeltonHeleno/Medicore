@@ -33,7 +33,7 @@ import { agora } from '@medicore/dominio/utils/relogio';
 import { asc, getTableColumns, getTableName, inArray, sql, type SQL } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 import type { Banco } from '../../banco/conexao';
-import { deLinha } from '../../banco/conversao';
+import { deLinha, paraGravar } from '../../banco/conversao';
 import * as e from '../../banco/esquema';
 import { linhaAtendimento, linhaConsulta } from '../../banco/semear';
 import { type Executor, paraBanco } from '../comum';
@@ -286,7 +286,7 @@ export class RepoMemoria<T extends { id: string }> {
       .filter((id) => !this.lido.linhas.has(id))
       .map((id) => this.mudados.get(id))
       .filter((x): x is Item => !!x)
-      .map((x) => paraBanco(this.filtrar(paraLinha(this.nome, x))));
+      .map((x) => paraGravar(t, paraBanco(this.filtrar(paraLinha(this.nome, x)))));
     for (let i = 0; i < novos.length; i += 200) {
       await tx.insert(t).values(novos.slice(i, i + 200) as never);
     }
@@ -307,7 +307,7 @@ export class RepoMemoria<T extends { id: string }> {
       if (Object.keys(mudancas).length === 0) continue;
       await tx
         .update(t)
-        .set(paraBanco(this.filtrar(mudancas)) as never)
+        .set(paraGravar(t, paraBanco(this.filtrar(mudancas))) as never)
         .where(sql`${id} = ${chave}`);
     }
   }

@@ -43,6 +43,13 @@
       "when": 1794934699145,
       "tag": "0005_auditoria",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796324106404,
+      "tag": "0006_cifra",
+      "breakpoints": true
     }
   ]
 }

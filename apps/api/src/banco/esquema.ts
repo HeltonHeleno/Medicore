@@ -98,10 +98,14 @@ export const pacientes = pgTable(
       em: string;
       referencia: { tipo: 'internacao' | 'atendimento'; id: string };
     }>(),
+    /** Fase 30 (BL-04.2): índices cegos (HMAC) do CPF e do telefone; os campos vão cifrados. */
+    cpfHash: text(),
+    telefoneHash: text(),
   },
   (t) => [
-    // R-P1: CPF único.
-    uniqueIndex('pacientes_cpf_unico').on(t.cpf),
+    // R-P1: CPF único (pelo índice cego: o CPF em si fica cifrado).
+    uniqueIndex('pacientes_cpf_hash_unico').on(t.cpfHash),
+    index('pacientes_telefone_hash').on(t.telefoneHash),
     index('pacientes_nome').on(t.nome),
   ],
 );
@@ -118,11 +122,16 @@ export const medicos = pgTable(
     telefone: text().notNull(),
     email: text().notNull(),
     disponibilidade: jsonb().$type<Disponibilidade>().notNull(),
+    /** Fase 30 (BL-04.2): índices cegos do telefone e do e-mail (em minúsculas). */
+    telefoneHash: text(),
+    emailHash: text(),
   },
   (t) => [
-    // R-M1: CRM (número + UF) único; R-M2: e-mail único, sem diferença de maiúsculas.
+    // R-M1: CRM (número + UF) único; R-M2: e-mail único, sem diferença de maiúsculas (pelo índice
+    // cego do e-mail em minúsculas: o e-mail em si fica cifrado).
     uniqueIndex('medicos_crm_unico').on(sql`(${t.crm} ->> 'numero')`, sql`(${t.crm} ->> 'uf')`),
-    uniqueIndex('medicos_email_unico').on(sql`lower(${t.email})`),
+    uniqueIndex('medicos_email_hash_unico').on(t.emailHash),
+    index('medicos_telefone_hash').on(t.telefoneHash),
     index('medicos_departamento').on(t.departamentoId),
   ],
 );

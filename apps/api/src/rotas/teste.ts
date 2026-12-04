@@ -10,7 +10,7 @@ import type { PgTable } from 'drizzle-orm/pg-core';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Banco } from '../banco/conexao';
-import { deLinha } from '../banco/conversao';
+import { deLinha, paraGravar } from '../banco/conversao';
 import * as e from '../banco/esquema';
 import { linhaAtendimento, linhaConsulta, semear } from '../banco/semear';
 import { paraBanco } from '../servicos/comum';
@@ -45,9 +45,8 @@ function paraLinha(tabela: PgTable, item: Record<string, unknown>) {
         ? linhaAtendimento(item as never)
         : item;
   const colunas = Object.keys(getTableColumns(tabela));
-  return paraBanco(
-    Object.fromEntries(colunas.map((c) => [c, (linha as Record<string, unknown>)[c]])),
-  );
+  const cifrada = paraGravar(tabela, linha as Record<string, unknown>);
+  return paraBanco(Object.fromEntries(colunas.map((c) => [c, cifrada[c]])));
 }
 
 /** Sessões abertas passam a valer a partir do novo "agora" do servidor (só nos testes). */

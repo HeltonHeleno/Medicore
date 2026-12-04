@@ -1,3 +1,5 @@
+// Fase 30: antes de tudo (o CSP não libera `eval`; ver o arquivo).
+import './zod-sem-eval';
 import '@fontsource-variable/inter';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

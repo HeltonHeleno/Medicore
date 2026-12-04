@@ -6,6 +6,7 @@
  * `import.meta.url` é o da API.
  */
 import { count } from 'drizzle-orm';
+import { carregarChaves } from '../seguranca/chaves';
 import { conectar, desconectar } from './conexao';
 import * as e from './esquema';
 import { semear } from './semear';
@@ -22,6 +23,12 @@ import { semear } from './semear';
     console.error('Defina DATABASE_URL_MIGRACAO (ou DATABASE_URL).');
     process.exit(2);
   }
+  // Fase 30: os dados de exemplo vão cifrados com a chave do ambiente.
+  await carregarChaves({
+    KMS_CHAVE: process.env.KMS_CHAVE || undefined,
+    CHAVE_DADOS_CIFRADA: process.env.CHAVE_DADOS_CIFRADA || undefined,
+    CHAVE_DADOS: process.env.CHAVE_DADOS || undefined,
+  });
   const banco = conectar(url, 1);
   try {
     // Fase 27: `--se-vazio` (contêiner de homologação e demonstração) semeia só um banco novo.

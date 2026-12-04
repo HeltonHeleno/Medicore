@@ -59,6 +59,38 @@ const esquema = z.object({
     ),
   ROTAS_TESTE: esquemaRotasTeste,
   /**
+   * Fase 30 (BL-04.2, D33) — Chave dos campos cifrados (CPF, telefone, e-mail…). Na produção, a
+   * chave de dados fica guardada **cifrada pelo Cloud KMS** (`CHAVE_DADOS_CIFRADA`, base64) e a API
+   * pede ao KMS (`KMS_CHAVE`, o nome completo da chave) para abri-la na subida. Fora da produção,
+   * pode vir direto em `CHAVE_DADOS` (base64 de 32 bytes, do Secret Manager). Em desenvolvimento e
+   * nos testes, sem nada, vale a chave de desenvolvimento.
+   */
+  KMS_CHAVE: z
+    .string()
+    .regex(
+      /^projects\/[^/]+\/locations\/[^/]+\/keyRings\/[^/]+\/cryptoKeys\/[^/]+$/,
+      'nome completo da chave do KMS',
+    )
+    .optional(),
+  CHAVE_DADOS_CIFRADA: z.string().min(20).optional(),
+  /**
+   * Fase 30 (BL-04.3) — Cópia diária do banco para o bucket de outro projeto (`gs://…`), feita pela
+   * rotina `copia` com o Cloud SQL `CLOUDSQL_INSTANCIA` (`projeto:regiao:instancia`). Sem as duas,
+   * a rotina não roda (só o PITR do Cloud SQL).
+   */
+  COPIA_BUCKET: z
+    .string()
+    .regex(/^gs:\/\/[a-z0-9._-]+$/, 'gs://nome-do-bucket')
+    .optional(),
+  CLOUDSQL_INSTANCIA: z
+    .string()
+    .regex(/^[^:]+:[^:]+:[^:]+$/, 'projeto:regiao:instancia')
+    .optional(),
+  CHAVE_DADOS: z
+    .string()
+    .refine((v) => Buffer.from(v, 'base64').length === 32, 'base64 de 32 bytes')
+    .optional(),
+  /**
    * Fase 27 (27.2.4) — Chave da rota `POST /api/v1/rotinas/executar` (Cloud Scheduler). Sem ela, a
    * rota não existe. No mínimo 32 caracteres; guardada no Secret Manager.
    */
@@ -86,6 +118,21 @@ const esquema = z.object({
 });
 
 export type Config = z.infer<typeof esquema>;
+
+/** Ambientes com dados publicados (exigem chave de verdade e conexão protegida com o banco). */
+export const COM_DADOS_PUBLICADOS: readonly Ambiente[] = [
+  'homologacao',
+  'demonstracao',
+  'producao',
+];
+
+/** A conexão com o banco é criptografada? (`sslmode` exigente ou soquete do Cloud SQL.) */
+export function bancoProtegido(url: string): boolean {
+  const u = new URL(url);
+  const host = u.searchParams.get('host') ?? '';
+  const modo = u.searchParams.get('sslmode') ?? '';
+  return host.startsWith('/cloudsql/') || ['require', 'verify-ca', 'verify-full'].includes(modo);
+}
 
 /** Contas de demonstração ligadas? (Nunca na produção.) */
 export const demonstracaoLigada = (c: Pick<Config, 'AMBIENTE' | 'LOGIN_DEMONSTRACAO'>) =>
@@ -117,6 +164,40 @@ export function lerConfig(ambiente: Record<string, string | undefined> = process
     .refine((c) => !(c.AMBIENTE === 'producao' && c.LOGIN_DEMONSTRACAO === 'sim'), {
       message: 'LOGIN_DEMONSTRACAO=sim não vale com AMBIENTE=producao',
       path: ['LOGIN_DEMONSTRACAO'],
+    })
+    // Fase 30 (BL-04.2): ambientes publicados não sobem com a chave de desenvolvimento.
+    .refine(
+      (c) =>
+        !COM_DADOS_PUBLICADOS.includes(c.AMBIENTE) ||
+        c.CHAVE_DADOS ||
+        (c.KMS_CHAVE && c.CHAVE_DADOS_CIFRADA),
+      {
+        message:
+          'homologação, demonstração e produção pedem KMS_CHAVE + CHAVE_DADOS_CIFRADA (ou CHAVE_DADOS fora da produção)',
+        path: ['KMS_CHAVE'],
+      },
+    )
+    .refine(
+      (c) => c.AMBIENTE !== 'producao' || (c.KMS_CHAVE && c.CHAVE_DADOS_CIFRADA && !c.CHAVE_DADOS),
+      {
+        message: 'na produção a chave vem só do Cloud KMS (sem CHAVE_DADOS)',
+        path: ['CHAVE_DADOS'],
+      },
+    )
+    .refine((c) => !c.COPIA_BUCKET || c.CLOUDSQL_INSTANCIA, {
+      message: 'COPIA_BUCKET pede CLOUDSQL_INSTANCIA',
+      path: ['COPIA_BUCKET'],
+    })
+    .refine((c) => !c.KMS_CHAVE === !c.CHAVE_DADOS_CIFRADA, {
+      message: 'KMS_CHAVE e CHAVE_DADOS_CIFRADA andam juntas',
+      path: ['CHAVE_DADOS_CIFRADA'],
+    })
+    // Fase 30 (BL-04.1): conexão com o banco criptografada (TLS, ou o soquete do Cloud SQL, que já
+    // passa pelo túnel criptografado do conector).
+    .refine((c) => !COM_DADOS_PUBLICADOS.includes(c.AMBIENTE) || bancoProtegido(c.DATABASE_URL), {
+      message:
+        'nos ambientes publicados, a conexão pede sslmode=require (ou verify-full) ou o soquete /cloudsql',
+      path: ['DATABASE_URL'],
     })
     .safeParse(vazioComoAusente);
   if (!resultado.success) {

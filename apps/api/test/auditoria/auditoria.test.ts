@@ -7,6 +7,7 @@
  * - cadeia de hash por dia: alterar ou apagar um registro direto no banco é detectado;
  * - consulta por paciente em menos de 1 s com 1 milhão de registros.
  */
+import { decifrarCampo } from '../../src/seguranca/campos';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { sql } from 'drizzle-orm';
 import type { FastifyInstance, InjectOptions } from 'fastify';
@@ -126,10 +127,12 @@ describe('gravações (BL-03.1)', () => {
       dia: '2026-11-16',
     });
     expect(new Date(inclusao!.em as string).toISOString()).toBe(INICIO);
-    expect(inclusao!.campos!.cpf).toEqual({ antes: null, depois: '***.982.247-**' });
+    // Fase 30: o CPF está cifrado no banco; a trilha mostra só que ele foi gravado.
+    expect(inclusao!.campos!.cpf).toEqual({ antes: null, depois: '(cifrado)' });
     expect(JSON.stringify(inclusao!.campos)).not.toContain('52998224725');
     expect(JSON.stringify(inclusao!.campos)).not.toContain('11144477735');
-    expect(inclusao!.campos!.responsavel!.depois).toMatchObject({ cpf: '***.444.777-**' });
+    expect(inclusao!.campos!.responsavel!.depois).toMatchObject({ cpf: '(cifrado)' });
+    expect(JSON.stringify(inclusao!.campos)).not.toMatch(/enc:v1:|cpf_hash/);
 
     const atual = criado.json();
     const editado = await pedir(c, 'PUT', `/pacientes/${id}`, {
@@ -142,7 +145,9 @@ describe('gravações (BL-03.1)', () => {
     );
     // Só o que mudou (a versão e a data de atualização ficam de fora).
     expect(alteracao!.campos).toEqual({
-      telefone: { antes: '11987654321', depois: '11999998888' },
+      // O valor fica fora (cifrado); a trilha diz que o telefone mudou, e o mesmo valor não gera
+      // registro (a cifra é determinística).
+      telefone: { antes: '(cifrado)', depois: '(cifrado)' },
     });
   });
 
@@ -269,11 +274,13 @@ describe('leituras sensíveis (BL-03.2)', () => {
   it('busca por CPF: entra quando acha alguém', async () => {
     const c = await entrar('recepcao');
     const achou = await pedir(c, 'GET', '/pacientes/cpf/52998224725');
-    const cpfAna = (
+    const cpfDoBanco = (
       await b.dono.execute<{ cpf: string }>(
         sql`select cpf from pacientes where id = 'pac-ana-silva'`,
       )
     ).rows[0]!.cpf;
+    expect(cpfDoBanco).toMatch(/^enc:v1:/);
+    const cpfAna = decifrarCampo('pacientes', 'cpf', cpfDoBanco);
     await pedir(c, 'GET', `/pacientes/cpf/${cpfAna}`);
     // Ninguém com esse CPF: a resposta vem vazia e nada entra na trilha.
     expect(achou.statusCode).toBe(200);

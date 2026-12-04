@@ -40,8 +40,14 @@ import {
 import { executarRetencao, type ResultadoRetencao } from '../servicos/operacoes/retencao';
 import { gravar, ler } from '../servicos/operacoes/unidade';
 import { conferirIntegridade, selarDias } from '../auditoria/servico';
+import {
+  ErroCopia,
+  executarCopia,
+  type ConfigCopia,
+  type ResultadoCopia,
+} from '../seguranca/copia';
 
-export type NomeRotina = 'demonstracao' | 'retencao' | 'invariantes' | 'auditoria';
+export type NomeRotina = 'demonstracao' | 'retencao' | 'invariantes' | 'auditoria' | 'copia';
 export const ROTINAS: readonly NomeRotina[] = ['retencao', 'invariantes', 'auditoria'];
 export const INTERVALO_MS = 15 * 60_000;
 
@@ -155,6 +161,7 @@ export interface ResultadoRotinas {
   retencao?: ResultadoRetencao | 'ja_executada';
   invariantes?: { violacoes: number } | 'ja_executada';
   auditoria?: Awaited<ReturnType<typeof executarAuditoria>> | 'ja_executada';
+  copia?: ResultadoCopia | 'ja_executada';
 }
 
 export interface OpcoesRotinas {
@@ -163,6 +170,16 @@ export interface OpcoesRotinas {
    * das outras rotinas, os dados de exemplo voltam (o "Restaurar dados de exemplo" do navegador).
    */
   restaurarDemonstracao?: Banco;
+  /**
+   * Fase 30 (BL-04.5) — A retenção A15 apaga internações, atendimentos e dispensações antigos (os
+   * prazos do D15 vieram do limite do navegador). Com dados reais, o prontuário é guardado por 20
+   * anos: na produção ela não roda (`false`), até a política de guarda aprovada dizer o contrário.
+   */
+  retencao?: boolean;
+  /** Fase 30 (BL-04.3) — Cópia diária para o bucket do outro projeto (com `COPIA_BUCKET`). */
+  copia?: ConfigCopia;
+  /** Só nos testes: o `fetch` das chamadas ao Google Cloud. */
+  buscar?: typeof fetch;
 }
 
 /** Roda as rotinas que ainda não rodaram hoje. Uma rotina que falha não impede a outra. */
@@ -187,6 +204,7 @@ export async function executarRotinasDoDia(
     }
   }
   for (const nome of ROTINAS) {
+    if (nome === 'retencao' && opcoes.retencao === false) continue;
     const anterior = await pegarDia(banco, nome, hoje);
     if (anterior === false) {
       resultado[nome] = 'ja_executada';
@@ -209,6 +227,28 @@ export async function executarRotinasDoDia(
     } catch (erro) {
       await devolverDia(banco, nome, anterior);
       registrarErro(erro, { tags: { rotina: nome } });
+    }
+  }
+  if (opcoes.copia) {
+    const anterior = await pegarDia(banco, 'copia', hoje);
+    if (anterior === false) resultado.copia = 'ja_executada';
+    else {
+      try {
+        const r = await executarCopia(
+          opcoes.copia,
+          { hoje, ...(anterior ? { ontem: anterior } : {}) },
+          opcoes.buscar,
+        );
+        // A cópia de ontem falhou ou não existe: o alerta do D33.
+        if (r.anterior === 'falhou' || r.anterior === 'ausente') {
+          registrarErro(new ErroCopia(r.mensagem!), { tags: { rotina: 'copia' } });
+        }
+        resultado.copia = r;
+        await guardarResultado(banco, 'copia', r);
+      } catch (erro) {
+        await devolverDia(banco, 'copia', anterior);
+        registrarErro(erro, { tags: { rotina: 'copia' } });
+      }
     }
   }
   return resultado;

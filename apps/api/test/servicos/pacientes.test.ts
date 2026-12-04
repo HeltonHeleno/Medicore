@@ -173,7 +173,8 @@ describe('listarPacientes', () => {
       duracaoMin: 30,
       tipo: 'primeira_vez',
     });
-    const { itens } = await listarPacientes({ busca: '529.982' });
+    // Fase 30: a busca por dígitos é exata (CPF inteiro), pelo índice cego.
+    const { itens } = await listarPacientes({ busca: '529.982.247-25' });
     expect(itens[0].proximaConsulta).toBe(c.inicio);
   });
 });

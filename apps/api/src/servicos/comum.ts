@@ -10,7 +10,7 @@ import { agora } from '@medicore/dominio/utils/relogio';
 import { eq, sql } from 'drizzle-orm';
 import type { PgTable, PgColumn } from 'drizzle-orm/pg-core';
 import type { Banco } from '../banco/conexao';
-import { deLinha } from '../banco/conversao';
+import { deLinha, paraGravar } from '../banco/conversao';
 
 /** O banco ou uma transação aberta. */
 export type Executor = Pick<
@@ -89,11 +89,14 @@ export async function atualizarRegistro<D extends { id: string; versao: number }
   const linhas = (await tx
     .update(tabela)
     .set(
-      paraBanco({
-        ...mudancas,
-        versao: atual.versao + 1,
-        atualizadoEm: momento(),
-      }) as never,
+      paraGravar(
+        tabela,
+        paraBanco({
+          ...mudancas,
+          versao: atual.versao + 1,
+          atualizadoEm: momento(),
+        }),
+      ) as never,
     )
     .where(eq(tabela.id, atual.id))
     .returning()) as Record<string, unknown>[];
@@ -108,7 +111,7 @@ export async function inserirRegistro<D>(
 ): Promise<D> {
   const linhas = (await tx
     .insert(tabela)
-    .values(paraBanco(registro) as never)
+    .values(paraGravar(tabela, paraBanco(registro)) as never)
     .returning()) as Record<string, unknown>[];
   return deLinha<D>(tabela, linhas[0]!);
 }

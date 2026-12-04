@@ -16,7 +16,8 @@
     "db:gerar": "drizzle-kit generate",
     "db:migrar": "tsx --env-file-if-exists=.env src/banco/migrar.ts",
     "db:semear": "tsx --env-file-if-exists=.env src/banco/semear-cli.ts",
-    "acesso:primeiro-admin": "tsx --env-file-if-exists=.env src/acesso/primeiro-administrador-cli.ts"
+    "acesso:primeiro-admin": "tsx --env-file-if-exists=.env src/acesso/primeiro-administrador-cli.ts",
+    "backup:conferir": "tsx --env-file-if-exists=.env src/seguranca/conferir-restauracao-cli.ts"
   },
   "dependencies": {
     "@fastify/cors": "11.3.1",
