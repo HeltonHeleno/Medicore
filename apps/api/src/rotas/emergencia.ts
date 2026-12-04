@@ -24,7 +24,8 @@ import {
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Banco } from '../banco/conexao';
-import { versaoExigida } from '../http/versao';
+import { paciente } from '@medicore/dominio/contrato/cadastros';
+import { responderComVersao, versaoExigida } from '../http/versao';
 import * as s from '../servicos/operacoes/emergencia';
 import { gravar, ler } from '../servicos/operacoes/unidade';
 import { comEtag, comId, gravado } from './apoio';
@@ -260,6 +261,24 @@ export function rotasEmergencia(banco: Banco): FastifyPluginAsyncZod {
           res,
           await g(() => s.vincularPaciente(req.params.id, req.body.pacienteId, versaoExigida(req))),
         ),
+    );
+
+    app.post(
+      '/atendimentos/:id/nao-identificado',
+      {
+        schema: {
+          tags,
+          summary: `Fase 32 (BL-13.3): cadastra como não identificado e vincula (${exigeVersao})`,
+          params: comId,
+          body: z.object({}).optional(),
+          response: { 200: z.object({ atendimento, paciente }) },
+        },
+      },
+      async (req, res) => {
+        const r = await g(() => s.cadastrarNaoIdentificado(req.params.id, versaoExigida(req)));
+        responderComVersao(req, res, r.atendimento.versao);
+        return r;
+      },
     );
   };
 }

@@ -7,13 +7,28 @@ import { janela, paginado } from '@medicore/dominio/contrato/lista';
 import type { filtrosPacientes } from '@medicore/dominio/contrato/cadastros';
 import { ErroConflito, type PendenciaModulo } from '@medicore/dominio/erros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
-import type { DadosPaciente } from '@medicore/dominio/schemas/paciente';
-import type { Consulta, Paciente, PacienteResumo, Paginado } from '@medicore/dominio/types';
+import type { DadosPaciente, DadosRecemNascido } from '@medicore/dominio/schemas/paciente';
+import type {
+  Consulta,
+  DocumentoPaciente,
+  DuplicadoSugerido,
+  Paciente,
+  PacienteResumo,
+  Paginado,
+} from '@medicore/dominio/types';
+import { montarRecemNascido } from '@medicore/dominio/utils/cadastros-sem-documento';
+import {
+  chaveDocumento,
+  identificacaoDe,
+  normalizarNumeroDocumento,
+  semDocumentoAinda,
+  sugerirDuplicados,
+} from '@medicore/dominio/utils/documentos';
+import { rotuloDocumentoOculto } from '@medicore/dominio/utils/documentos-texto';
 import { normalizar } from '@medicore/dominio/utils/busca';
 import { hojeNoFuso } from '@medicore/dominio/utils/datas';
 import { nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
 import { gerarId } from '@medicore/dominio/utils/id';
-import { ocultarCpf } from '@medicore/dominio/utils/mascaras';
 import { somenteDigitos } from '@medicore/dominio/utils/validacao';
 import { and, asc, count, desc, eq, gte, ne, or, sql, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -68,14 +83,29 @@ export function buscaPaciente(termo: string | undefined): SQL | undefined {
     return or(
       eq(pacientes.cpfHash, indicePara('pacientes', 'cpf', digitos)),
       eq(pacientes.telefoneHash, indicePara('pacientes', 'telefone', digitos)),
+      // Fase 32: o CNS inteiro.
+      eq(pacientes.documentoHash, indicePara('pacientes', 'documento', `cns:${digitos}`)),
     );
   }
+  // Fase 32: passaporte ou RNE inteiro (uma palavra com letras e números).
+  const alfanumerico = normalizarNumeroDocumento('passaporte', bruto);
+  const documentoInteiro =
+    !/\s/.test(bruto) && /\d/.test(bruto) && alfanumerico.length >= 5
+      ? or(
+          eq(
+            pacientes.documentoHash,
+            indicePara('pacientes', 'documento', `passaporte:${alfanumerico}`),
+          ),
+          eq(pacientes.documentoHash, indicePara('pacientes', 'documento', `rne:${alfanumerico}`)),
+        )
+      : undefined;
   const alvo = sql`regexp_replace(lower(unaccent(${pacientes.nome} || ' ' || coalesce(${pacientes.nomeSocial}, ''))), '\\s+', ' ', 'g')`;
-  return and(
+  const porNome = and(
     ...normalizar(bruto)
       .split(' ')
       .map((p) => sql`${alvo} like ${`%${paraLike(p)}%`}`),
   );
+  return documentoInteiro ? or(porNome, documentoInteiro) : porNome;
 }
 
 const filtroStatus = (status: 'ativos' | 'inativos' | 'todos'): SQL | undefined =>
@@ -123,6 +153,8 @@ export async function listarPacientes(
       id: pacientes.id,
       nomeExibicao: nomeExibicaoSql,
       cpf: pacientes.cpf,
+      documento: pacientes.documento,
+      semDocumento: pacientes.semDocumento,
       idade,
       telefone: pacientes.telefone,
       convenio: pacientes.convenio,
@@ -137,17 +169,26 @@ export async function listarPacientes(
     .limit(limite)
     .offset(deslocamento);
 
-  const itens: PacienteResumo[] = linhas.map((l) => ({
-    id: l.id,
-    nomeExibicao: l.nomeExibicao,
-    cpfMascarado: ocultarCpf(decifrarCampo('pacientes', 'cpf', l.cpf)),
-    idade: Number(l.idade),
-    telefone: decifrarCampo('pacientes', 'telefone', l.telefone),
-    convenioNome: l.convenio.tipo === 'convenio' ? l.convenio.nome : t.convenio.particular,
-    temAlergias: Boolean(l.alergias),
-    ...(l.proxima ? { proximaConsulta: new Date(l.proxima).toISOString() } : {}),
-    ativo: l.ativo,
-  }));
+  const itens: PacienteResumo[] = linhas.map((l) => {
+    // Fase 32: o rótulo depende da identificação (CPF, outro documento ou sem documento).
+    const ident = deLinha<Pick<Paciente, 'cpf' | 'documento' | 'semDocumento'>>(pacientes, {
+      cpf: l.cpf,
+      documento: l.documento,
+      semDocumento: l.semDocumento,
+    });
+    return {
+      id: l.id,
+      nomeExibicao: l.nomeExibicao,
+      cpfMascarado: rotuloDocumentoOculto(ident),
+      identificacao: identificacaoDe(ident),
+      idade: Number(l.idade),
+      telefone: decifrarCampo('pacientes', 'telefone', l.telefone),
+      convenioNome: l.convenio.tipo === 'convenio' ? l.convenio.nome : t.convenio.particular,
+      temAlergias: Boolean(l.alergias),
+      ...(l.proxima ? { proximaConsulta: new Date(l.proxima).toISOString() } : {}),
+      ativo: l.ativo,
+    };
+  });
   return paginado(itens, total, filtros);
 }
 
@@ -173,6 +214,65 @@ export async function pacienteComCpf(
   return p ?? null;
 }
 
+/** Fase 32 (R-ID1): cadastro que já usa este documento (tipo + número), ou `null`. */
+export async function pacienteComDocumento(
+  banco: Executor,
+  doc: Pick<DocumentoPaciente, 'tipo' | 'numero'>,
+  ignorarId?: string,
+): Promise<{ id: string; nomeExibicao: string } | null> {
+  const [p] = await banco
+    .select({ id: pacientes.id, nomeExibicao: nomeExibicaoSql })
+    .from(pacientes)
+    .where(
+      and(
+        eq(pacientes.documentoHash, indicePara('pacientes', 'documento', chaveDocumento(doc))),
+        ignorarId ? ne(pacientes.id, ignorarId) : undefined,
+      ),
+    )
+    .limit(1);
+  return p ?? null;
+}
+
+/**
+ * A20: cadastros que podem ser o mesmo paciente. Lê só os candidatos — o mesmo CPF ou documento
+ * (pelo índice cego) e quem nasceu no mesmo dia — e aplica a regra do domínio.
+ */
+export async function duplicadosDoPaciente(
+  banco: Executor,
+  id: string,
+): Promise<DuplicadoSugerido[]> {
+  const alvo = await lerOuFalhar<Paciente>(banco, pacientes, id, NAO_ENCONTRADO());
+  const linhas = await banco
+    .select()
+    .from(pacientes)
+    .where(
+      and(
+        ne(pacientes.id, id),
+        or(
+          eq(pacientes.dataNascimento, alvo.dataNascimento),
+          alvo.cpf ? eq(pacientes.cpfHash, indicePara('pacientes', 'cpf', alvo.cpf)) : undefined,
+          alvo.documento
+            ? eq(
+                pacientes.documentoHash,
+                indicePara('pacientes', 'documento', chaveDocumento(alvo.documento)),
+              )
+            : undefined,
+        ),
+      ),
+    );
+  const candidatos = linhas.map((l) => deLinha<Paciente>(pacientes, l));
+  return sugerirDuplicados(alvo, candidatos).map((s) => {
+    const p = candidatos.find((x) => x.id === s.pacienteId)!;
+    return {
+      ...s,
+      nomeExibicao: nomeExibicaoPaciente(p),
+      dataNascimento: p.dataNascimento,
+      documento: rotuloDocumentoOculto(p),
+      ativo: p.ativo,
+    };
+  });
+}
+
 /** O paciente já teve alguma consulta? (R-P3). */
 export async function pacienteTemConsultas(banco: Executor, id: string): Promise<boolean> {
   return (await banco.$count(consultas, eq(consultas.pacienteId, id))) > 0;
@@ -186,18 +286,36 @@ export const pendenciasDoPaciente = (banco: Executor, id: string): Promise<Pende
 
 // ───────────────────────── escrita ─────────────────────────
 
-async function garantirCpfUnico(tx: Executor, cpf: string, ignorarId?: string) {
-  const existente = await pacienteComCpf(tx, cpf, ignorarId);
-  if (existente) {
+/** R-P1 e R-ID1: o CPF e o documento (tipo + número) são únicos. */
+async function garantirDocumentoUnico(
+  tx: Executor,
+  dados: Pick<DadosPaciente, 'cpf' | 'documento'>,
+  ignorarId?: string,
+) {
+  const comCpf = dados.cpf ? await pacienteComCpf(tx, dados.cpf, ignorarId) : null;
+  if (comCpf) {
     throw new ErroConflito('cpf_duplicado', t.erros.cpfDuplicado, {
       campo: 'cpf',
-      detalhes: { id: existente.id },
+      detalhes: { id: comCpf.id },
+    });
+  }
+  const comDoc = dados.documento
+    ? await pacienteComDocumento(tx, dados.documento, ignorarId)
+    : null;
+  if (comDoc) {
+    throw new ErroConflito('documento_duplicado', t.erros.documentoDuplicado, {
+      campo: 'documento.numero',
+      detalhes: { id: comDoc.id },
     });
   }
 }
 
 /** Campos opcionais: na edição, o que veio vazio apaga o valor anterior. */
 const OPCIONAIS = {
+  // Fase 32: trocar o tipo de identificação apaga a anterior.
+  cpf: undefined,
+  documento: undefined,
+  semDocumento: undefined,
   nomeSocial: undefined,
   email: undefined,
   endereco: undefined,
@@ -218,7 +336,7 @@ function semConsentimento(dados: DadosPaciente): Omit<DadosPaciente, 'consentime
 /** P1 */
 export function criarPaciente(banco: Banco, dados: DadosPaciente): Promise<Paciente> {
   return emTransacao(banco, async (tx) => {
-    await garantirCpfUnico(tx, dados.cpf);
+    await garantirDocumentoUnico(tx, dados);
     const agoraIso = momento();
     const paciente = await inserirRegistro<Paciente>(tx, pacientes, {
       ...semConsentimento(dados),
@@ -251,8 +369,67 @@ export function atualizarPaciente(
       bloquear: true,
     });
     conferirVersao(atual, versao);
-    await garantirCpfUnico(tx, dados.cpf, id);
-    return atualizarRegistro(tx, pacientes, atual, { ...OPCIONAIS, ...semConsentimento(dados) });
+    await garantirDocumentoUnico(tx, dados, id);
+    const identificado = semDocumentoAinda(atual) && Boolean(dados.cpf || dados.documento);
+    const paciente = await atualizarRegistro<Paciente>(tx, pacientes, atual, {
+      ...OPCIONAIS,
+      ...semConsentimento(dados),
+      // Fase 32: o vínculo com o atendimento de origem fica enquanto ele seguir sem documento.
+      ...(dados.semDocumento && atual.semDocumento?.atendimentoId
+        ? {
+            semDocumento: {
+              ...dados.semDocumento,
+              atendimentoId: atual.semDocumento.atendimentoId,
+            },
+          }
+        : {}),
+      // Fase 32: o não identificado ganha o consentimento quando os dados são completados.
+      consentimentoLgpd: atual.consentimentoLgpd ?? { aceito: true, em: momento() },
+    });
+    if (identificado) {
+      await registrarAtividade(
+        tx,
+        'paciente_identificado',
+        t.textosAtividade.pacienteIdentificado(nomeExibicaoPaciente(paciente)),
+        id,
+      );
+    }
+    return paciente;
+  });
+}
+
+/** Fase 32 (BL-13.2): recém-nascido a partir da mãe (ativa). */
+export function cadastrarRecemNascido(
+  banco: Banco,
+  maeId: string,
+  dados: DadosRecemNascido,
+): Promise<Paciente> {
+  return emTransacao(banco, async (tx) => {
+    const mae = await lerOuFalhar<Paciente>(tx, pacientes, maeId, NAO_ENCONTRADO(), {
+      bloquear: 'compartilhado',
+    });
+    if (!mae.ativo || mae.unidoA) {
+      throw new ErroConflito('paciente_inativo', t.erros.pacienteInativo);
+    }
+    const irmaos = await tx
+      .select({ nome: pacientes.nome })
+      .from(pacientes)
+      .where(eq(pacientes.maeId, maeId));
+    const agoraIso = momento();
+    const paciente = await inserirRegistro<Paciente>(tx, pacientes, {
+      ...montarRecemNascido(mae, dados, irmaos, agoraIso),
+      id: gerarId(),
+      criadoEm: agoraIso,
+      atualizadoEm: agoraIso,
+      versao: 1,
+    });
+    await registrarAtividade(
+      tx,
+      'recem_nascido_cadastrado',
+      t.textosAtividade.recemNascidoCadastrado(paciente.nome, nomeExibicaoPaciente(mae)),
+      paciente.id,
+    );
+    return paciente;
   });
 }
 
@@ -309,6 +486,8 @@ export function reativarPaciente(banco: Banco, id: string, versao?: number): Pro
       bloquear: true,
     });
     conferirVersao(atual, versao);
+    // Fase 32: o cadastro unido a outro não volta (o paciente continua no que ficou).
+    if (atual.unidoA) throw new ErroConflito('paciente_inativo', t.erros.pacienteInativo);
     return atualizarRegistro(tx, pacientes, atual, {
       ativo: true,
       inativadoEm: undefined,

@@ -177,3 +177,80 @@ describe('CPF (pacientes.verCpf)', () => {
     expect(depois.json().telefone).toBe('11987654321');
   });
 });
+
+describe('Documento (Fase 32): oculto como o CPF, e a edição sem ver mantém o gravado', () => {
+  it('Enfermagem vê o fim do CNS, na ficha e na prévia da união; ao editar, o número volta', async () => {
+    const r = credenciais.get('recepcao')!;
+    const criar = await app.inject({
+      method: 'POST',
+      url: '/api/v1/pacientes',
+      payload: {
+        nome: 'John Smith',
+        identificacao: 'cns',
+        documento: { numero: '123456789012348' },
+        dataNascimento: '1980-02-01',
+        sexo: 'masculino',
+        telefone: '11987654321',
+        convenio: { tipo: 'particular' },
+        consentimentoLgpd: true,
+      },
+      headers: { cookie: r.cookie, 'x-csrf-token': r.csrf },
+    });
+    expect(criar.statusCode, criar.body).toBe(201);
+    const id = criar.json().id as string;
+    expect(criar.json().documento.numero).toBe('123456789012348');
+
+    const enf = credenciais.get('enfermagem')!;
+    const ficha = await app.inject({
+      url: `/api/v1/pacientes/${id}`,
+      headers: { cookie: enf.cookie },
+    });
+    expect(ficha.json().documento).toEqual({ tipo: 'cns', numero: '*** **** **** 2348' });
+    const lista = await app.inject({
+      url: '/api/v1/pacientes?busca=123456789012348',
+      headers: { cookie: enf.cookie },
+    });
+    expect(lista.json().itens[0]).toMatchObject({ id, cpfMascarado: 'CNS *** **** **** 2348' });
+
+    // A prévia da união é só de Administrador e Recepção; para a Recepção, sai completa.
+    const previaEnf = await app.inject({
+      url: `/api/v1/pacientes/${id}/uniao/pac-joao-pereira`,
+      headers: { cookie: enf.cookie },
+    });
+    expect(previaEnf.statusCode).toBe(403);
+    const previa = await app.inject({
+      url: `/api/v1/pacientes/${id}/uniao/pac-joao-pereira`,
+      headers: { cookie: r.cookie },
+    });
+    expect(previa.statusCode, previa.body).toBe(200);
+    expect(previa.json().manter.documento.numero).toBe('123456789012348');
+
+    // Enfermagem edita sem ver: o número oculto volta como o gravado.
+    const atual = ficha.json() as Record<string, unknown>;
+    const salvo = await app.inject({
+      method: 'PUT',
+      url: `/api/v1/pacientes/${id}`,
+      payload: {
+        nome: atual.nome,
+        identificacao: 'cns',
+        documento: atual.documento,
+        dataNascimento: atual.dataNascimento,
+        sexo: atual.sexo,
+        telefone: '11987654321',
+        convenio: atual.convenio,
+        consentimentoLgpd: true,
+        alergias: 'Iodo',
+      },
+      headers: { cookie: enf.cookie, 'x-csrf-token': enf.csrf, 'if-match': `"v${atual.versao}"` },
+    });
+    expect(salvo.statusCode, salvo.body).toBe(200);
+    const depois = await app.inject({
+      url: `/api/v1/pacientes/${id}`,
+      headers: { cookie: r.cookie },
+    });
+    expect(depois.json()).toMatchObject({
+      alergias: 'Iodo',
+      documento: { tipo: 'cns', numero: '123456789012348' },
+    });
+  });
+});
