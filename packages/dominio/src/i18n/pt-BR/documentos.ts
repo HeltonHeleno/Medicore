@@ -99,7 +99,7 @@ export const tdoc = {
     fica: 'Fica',
     sai: 'Será unido',
     trocar: 'Trocar qual fica',
-    campo: 'Campo',
+    campo: 'Escolha campo a campo',
     usar: 'Usar',
     iguais: (n: number) => (n === 1 ? '1 campo igual nos dois' : `${n} campos iguais nos dois`),
     vazio: '—',

@@ -69,7 +69,7 @@
 | Encerramento 1 | Versão 2.0.0 com dados reais | — | 6 | 1 | 🟨 | 04/12 | |
 | **Onda 2** | **Próximo — versões 2.1 a 2.3** | | | **47** | | | |
 | Fase 31 | BL-10 Agenda por dia e bloqueios | 4 | 14 | 6 | 🟨 | 04/12 | |
-| Fase 32 | BL-13 Pacientes sem CPF | 4 | 13 | 5 | ⬜ | | |
+| Fase 32 | BL-13 Pacientes sem CPF | 4 | 13 | 5 | 🟨 | 04/12 | |
 | Fase 33 | BL-18 Alergias estruturadas | 5 | 14 | 6 | ⬜ | | |
 | Fase 34 | BL-30 Estrutura hospitalar | 4 | 10 | 5 | ⬜ | | |
 | Fase 35 | BL-23 CID-10 | 3 | 7 | 4 | ⬜ | | |
@@ -527,7 +527,7 @@ flowchart LR
 - [x] **E1.3** Versão `2.0.0`; README (ambiente real × demonstração, login, LGPD); notas da versão — *04/12: `release/2.0.0`; README com "Ambientes, login e LGPD"; `docs/RELEASE_2.0.0.md`*
 - [ ] **E1.4** 👤 Tag `v2.0.0`; teste da URL de produção e da demonstração — *comandos em `docs/RELEASE_2.0.0.md`; a tag vai no merge do `release/2.0.0`*
 - [x] **E1.5** Diário: números finais da onda contra a linha de base; lições — *04/12: coluna 2.0.0 da linha de base e "Lições da Onda 1"*
-- [ ] **E1.6** 👤 Aprovar as decisões da Onda 2 (D36–D44) — *04/12: D36 seguida como recomendada na abertura da Fase 31; D37–D44 pendentes*
+- [ ] **E1.6** 👤 Aprovar as decisões da Onda 2 (D36–D44) — *04/12: D36 e D37 seguidas como recomendadas na abertura das Fases 31 e 32; D38–D44 pendentes*
 
 ---
 ## Onda 2 — Próximo (Fases 31–40, versões 2.1–2.3)
@@ -572,31 +572,31 @@ flowchart LR
 **Objetivo:** atender quem não tem CPF (estrangeiro, recém-nascido, não identificado) sem duplicar cadastros. **Duração:** 5 dias. **Branch:** `feat/fase-32-documentos`. **Especificação:** BL-13, D37, A20, R-ID1, R-ID2.
 
 ### 32.0 Abertura
-- [ ] **32.0.1** 👤 Criar a branch; conferir a D37
-- [ ] **32.0.2** Migração: `documentos_paciente` (tipo: CPF, CNS, passaporte, RNE, certidão; número cifrado + hash); CPF deixa de ser obrigatório; restrição única por (tipo, hash)
+- [x] **32.0.1** 👤 Criar a branch; conferir a D37 — *04/12: branch criada; D37 seguida como recomendada (o pedido de executar a fase); o 1º commit corrige a CI da `main` de novo (runner 26.04 sem o `postgresql-client-16`: job da API em `ubuntu-24.04`) e o cenário 11 no modo API*
+- [x] **32.0.2** Migração: `documentos_paciente` (tipo: CPF, CNS, passaporte, RNE, certidão; número cifrado + hash); CPF deixa de ser obrigatório; restrição única por (tipo, hash) — *desvio: um documento principal (D37), sem a tabela `documentos_paciente`: `cpf` fica opcional na própria coluna e os outros tipos vão em `documento` (número cifrado, índice cego "tipo:número" único), com `sem_documento`, `mae_id`, `unido_a` e a restrição de uma identificação só (migração `0008`); sem a certidão como tipo (o RN entra "sem documento")*
 
 ### 32.1 Cadastrar com outro documento · BL-13.1
-- [ ] **32.1.1** Esquema: pelo menos um documento, ou o motivo "sem documento"; validação do CNS (dígito) e formato do passaporte (E-01)
-- [ ] **32.1.2** Formulário P2: seção "Documentos" com tipo e número, vários por paciente; busca da lista acha por qualquer documento
+- [x] **32.1.1** Esquema: pelo menos um documento, ou o motivo "sem documento"; validação do CNS (dígito) e formato do passaporte (E-01)
+- [x] **32.1.2** Formulário P2: seção "Documentos" com tipo e número, vários por paciente; busca da lista acha por qualquer documento — *desvio: um documento principal, como a especificação (BL-13.1), e não vários; a busca acha pelo CNS, passaporte ou RNE inteiros; o esquema dá o mesmo resultado ao validar de novo (achado)*
 
 ### 32.2 Cadastrar recém-nascido · BL-13.2
-- [ ] **32.2.1** "Recém-nascido de {mãe}" com vínculo à mãe e data de nascimento; nome definitivo editável depois
+- [x] **32.2.1** "Recém-nascido de {mãe}" com vínculo à mãe e data de nascimento; nome definitivo editável depois — *no menu do detalhe de qualquer paciente ativa (não só internada); responsável, telefone, convênio e endereço vêm da mãe; gêmeos ganham número*
 
 ### 32.3 Identificar depois · BL-13.3
-- [ ] **32.3.1** Cadastro "Não identificado" (sexo aparente, idade estimada, sinais); selo na lista; ação "Identificar" que completa os dados (R-ID1)
+- [x] **32.3.1** Cadastro "Não identificado" (sexo aparente, idade estimada, sinais); selo na lista; ação "Identificar" que completa os dados (R-ID1) — *"Cadastrar como não identificado" no diálogo de identificação da emergência (cria e liga numa transação); sem consentimento até ser identificado; documento já usado oferece "Unir com o cadastro existente"*
 
 ### 32.4 Unir cadastros duplicados · BL-13.4
-- [ ] **32.4.1** ⭐ **A20** sugere duplicados (documento igual, ou nome + nascimento parecidos) · 🔗 A20
-- [ ] **32.4.2** ⭐ União numa transação: move consultas, internações, atendimentos e dispensações para o cadastro que fica; o outro vira "unido a" (R-ID2); conflito com internação ativa nos dois (E-14)
-- [ ] **32.4.3** Tela de comparação lado a lado, escolha campo a campo, confirmação com o resumo do que será movido
+- [x] **32.4.1** ⭐ **A20** sugere duplicados (documento igual, ou nome + nascimento parecidos) · 🔗 A20
+- [x] **32.4.2** ⭐ União numa transação: move consultas, internações, atendimentos e dispensações para o cadastro que fica; o outro vira "unido a" (R-ID2); conflito com internação ativa nos dois (E-14) — *regra única no domínio (`executarUniao`); também move pedidos de leito e recém-nascidos; conflitos: internação, atendimento e pedido de leito abertos nos dois e consultas no mesmo horário; permissão `pacientes.unir` (Administrador, Recepção)*
+- [x] **32.4.3** Tela de comparação lado a lado, escolha campo a campo, confirmação com o resumo do que será movido
 
 ### 32.T Testes
-- [ ] **32.T.1** A20 com casos de nomes com e sem acento, gêmeos, mesma mãe
-- [ ] **32.T.2** União: invariantes verdes depois de unir; contagens somadas
-- [ ] **32.T.3** e2e: não identificado na emergência → identificar → unir com o cadastro antigo; permissões e auditoria
+- [x] **32.T.1** A20 com casos de nomes com e sem acento, gêmeos, mesma mãe
+- [x] **32.T.2** União: invariantes verdes depois de unir; contagens somadas
+- [x] **32.T.3** e2e: não identificado na emergência → identificar → unir com o cadastro antigo; permissões e auditoria — *`e2e/cenario12-nao-identificado.spec.ts`, nos dois modos; matriz de permissões e ocultação do documento para a Enfermagem*
 
 ### 32.F Fechamento
-- [ ] **32.F.1** Telas, teclado, axe; sessão de uso; `docs/PR_FASE_32.md`; painel; backlog (BL-13 ✅); 👤 PR mesclado
+- [ ] **32.F.1** Telas, teclado, axe; sessão de uso; `docs/PR_FASE_32.md`; painel; backlog (BL-13 ✅); 👤 PR mesclado — *capturas em 375 e 1280, claro e escuro, conferidas; axe em `/pacientes/:id/unir`; `docs/PR_FASE_32.md`; 👤 sessão de uso e merge*
 
 ## Fase 33 — BL-18 Alergias estruturadas
 
@@ -1384,4 +1384,5 @@ flowchart LR
 | 03/12/2026 | Fase 30 | Criptografia de campo (AES-256-GCM determinístico, índice cego para busca e unicidade, chave aberta pelo Cloud KMS; CPF, telefone e e-mail de pacientes e médicos), migração que cifra o que existe, cabeçalhos de segurança na API e no app (CSP estrito no `vercel.json`, conferido no e2e), TLS obrigatório com o banco, rotina `copia` (exportação diária com alerta), conferência de restauração (ensaio local ~1 s), minutas da política de guarda e do plano de incidente. Achados: a retenção A15 apagaria o prontuário (desligada na produção, BL-04.5); o zod 4 usava `new Function` (modo `jitless`); o gatilho da auditoria comparava valores mascarados (corrigido na `0006`); a busca por parte do CPF/telefone deixa de existir no modo API. API 410 testes (97,7%), domínio 244 (96,5%), app 594 (91,6%); e2e modo API 24 + 1 pulado, navegador 140; pacote 156,4 kB / 147,7 kB (sem mudança). Pendente: 👤 KMS, bucket das cópias, restauração no Cloud SQL, jurídico, `testssl.sh` |
 | 04/12/2026 | Encerramento 1 | Versão 2.0.0 (`release/2.0.0`, sobre a Fase 30): versão nos 4 pacotes, README ("Ambientes, login e LGPD"), `docs/RELEASE_2.0.0.md`, linha de base e lições. Achado: o workflow de publicação não tinha a produção, e com `SEMEAR=se-vazio` o contêiner de produção não subiria (a semeadura recusa `producao` e o `&&` para tudo). Corrigido: `producao` manual, só de tag `v*`, com aprovação do ambiente e `SEMEAR=nao`; seção 9 do `PUBLICACAO.md` com a **lista de liberação dos dados reais**. `actionlint` instalado e verde (inclusive a mudança da Fase 30). O painel da especificação estava todo ⬜ desde a Fase 22: atualizado. Checklist da Onda 1: 4 de 9 ✅, o resto depende de você |
 | 04/12/2026 | Fase 31 | Agenda por dia da semana e bloqueios (BL-10): horários em 7 dias × até 3 janelas no cadastro do médico (migração `0007` e v3 do navegador, conferidas contra o domínio nos 8 médicos de exemplo), A19 (janelas − bloqueios − consultas), bloqueios de um médico ou do hospital todo nos dois modos (7 rotas, `medicos.editar`, auditoria), consultas a reagendar com o selo "Em bloqueio" e o aviso na agenda, encurtar e desfazer (as consultas voltam sozinhas: "atingida" é calculado). D36 seguida como recomendada. 1º commit: a CI da `main` estava vermelha desde a 2.0.0 (o ensaio de restauração chamava o `pg_dump` 16 por um caminho que o runner não tem). Achados: (1) a tag `v2.0.0` aponta para o merge da Fase 30 (👤 mover para `4882936`); (2) a trilha da auditoria não era limpa entre os e2e do modo API: um cenário novo mudou a ordem e empurrou a leitura esperada para fora da 1ª página (o `reiniciar` de teste passa a limpar a trilha); (3) o pacote inicial subiu 4,0 kB na 1ª medição: o Painel puxava o serviço e os textos dos bloqueios por `useDados` e por um utilitário com texto — hooks e textos separados, ficou em +1,2 kB (157,6 kB; 149,2 kB no modo API). Domínio 263 testes (96,3%), app 607 (91,6%), API 422 (97,8%), contrato 61; e2e navegador 143, API 25 + 1 pulado. Desvios: horários no cadastro do médico (não numa tabela); feriado como bloqueio do hospital todo (Configurações → Feriados na 38.4.1); aviso no Painel fica para a BL-44.1 |
+| 04/12/2026 | Fase 32 | Pacientes sem CPF (BL-13): um documento principal por paciente (D37 seguida como recomendada) — CPF, CNS (dígito), passaporte (país), RNE/CRNM ou sem documento (recém-nascido, não identificado, outro); R-ID1 por tipo + número, com o número cifrado e o índice cego "tipo:número" (migração `0008`, restrição de uma identificação só); recém-nascido a partir da mãe; "Cadastrar como não identificado" na emergência; A20 (documento igual ou nome ≥ 85% com o mesmo nascimento, sem gêmeos); união nos dois modos com a regra no domínio (`executarUniao`), página de comparação e permissão `pacientes.unir`. 1º commit: a CI da `main` vermelha de novo (runner 26.04 sem o cliente do PostgreSQL 16: job da API em `ubuntu-24.04`) e o cenário 11 no modo API (menu pelo teclado). Achados: (1) o esquema validado duas vezes (tela → serviço → API) voltava ao CPF sem o campo `identificacao`: o tipo passou a ser deduzido dos dados; (2) o pacote inicial subiu 2,2 kB na 1ª medição (as listas puxavam as regras dos documentos): o mínimo foi para `utils/identificacao.ts`, ficou em +1,4 kB (159,4 kB; 150,1 kB no modo API; a Onda 2 já usou +3,0 dos +5 kB). Domínio 307 testes (96,9%), app 630 (91,6%), API 439 (98,0%), contrato 61; e2e navegador 148, API 26 + 1 pulado. Desvios: um documento, não vários; sem a tabela `documentos_paciente`; sem a certidão como tipo; RN para qualquer paciente ativa |
 | | | |

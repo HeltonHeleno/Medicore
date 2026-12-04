@@ -230,6 +230,36 @@ describe('BL-13.2 — recém-nascido', () => {
     expect(await duplicadosDoPaciente(rn.id)).toEqual([]);
   });
 
+  it('critério da BL-13: o recém-nascido e o estrangeiro podem ser internados', async () => {
+    const mae = pacienteLivre();
+    const rn = await cadastrarRecemNascido(mae.id, {
+      dataNascimento: '2026-11-10',
+      sexo: 'feminino',
+      consentimentoLgpd: true,
+    });
+    const estrangeiro = await criarPaciente(
+      entrada({
+        identificacao: 'passaporte',
+        documento: { numero: 'X1234567', paisEmissor: 'Chile' },
+      }),
+    );
+    for (const p of [estrangeiro, rn]) {
+      const int = await internar({
+        pacienteId: p.id,
+        origem: 'eletiva',
+        precaucao: 'padrao',
+        leitoId: leitoLivre('enfermaria', {
+          perfil: p === rn ? 'pediatrico' : 'adulto',
+        }).id,
+        medicoResponsavelId: medicoClinico().id,
+        motivo: 'Observação',
+        inicio: agoraIso(),
+      });
+      expect(int).toMatchObject({ pacienteId: p.id, status: 'ativa' });
+    }
+    esperarConsistente();
+  });
+
   it('a mãe precisa existir e estar ativa; os dados são validados', async () => {
     expect(
       await erroDe(
