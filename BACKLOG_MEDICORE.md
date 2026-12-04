@@ -1,7 +1,7 @@
 # 🗂️ MediCore — Backlog Futuro
 
 > **Projeto:** MediCore · Operações Hospitalares
-> **Versão publicada:** 1.1.0 (Painel + cadastros). **Versão 1.2.0 pronta** (Gestão de leitos, Emergência e Farmácia); entra em produção quando os PRs das Fases 19 a 21 e o `release/1.2.0` forem mesclados na `main`
+> **Versão publicada:** 1.2.0 (Painel, cadastros, leitos, emergência e farmácia; 13/11/2026). **Versão 2.0.0 pronta** (Onda 1: backend, login, auditoria, criptografia e backup; branch `release/2.0.0`); dados reais só depois da lista de liberação (`docs/backend/PUBLICACAO.md`, 9.7)
 > **Concluído:** `docs/planos/PLANO_OPERACOES_MEDICORE.md` (Fases 15–21 e Encerramento, 12/11/2026)
 > **Em plano:** todos os 40 itens estão em `PLANO_MELHORIAS_MEDICORE.md` (especificação, processos `BL-xx.n`) e `PLANO_EXECUCAO_MELHORIAS.md` (tarefas, Fases 22–64). Status 🟨 = em plano; vira ✅ quando a fase fechar
 > **Fontes consolidadas:**
@@ -10,7 +10,7 @@
 > - `docs/planos/PLANO_OPERACOES_MEDICORE.md` (módulos operacionais, com a revisão do Encerramento)
 > - lições aprendidas registradas no Diário
 >
-> **Versão do documento:** 12/11/2026 (revisão do Encerramento da 1.2.0)
+> **Versão do documento:** 04/12/2026 (Encerramento 1, versão 2.0.0)
 
 ---
 
@@ -494,4 +494,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 28/10/2026 | Ordem: concluir o plano de operações (versão 1.2.0) e depois o bloco "Agora", começando pelo backend real (BL-01) | |
 | 12/11/2026 | **Encerramento da 1.2.0:** plano de operações concluído. Leitos, Emergência, Farmácia e os alertas e indicadores do Painel marcados como resolvidos. Novos itens: BL-35 (gráfico dos sinais vitais) e BL-36 (ícones na linha do tempo), que ficaram fora das Fases 18 e 20. BL-61 em andamento (PR por fase adotado). Ordem revista: BL-60 antes do BL-01, porque é pequeno e protege a `main`; o BL-01 ganhou urgência com o limite de armazenamento medido na Fase 21 | |
 | 12/11/2026 | **Plano das melhorias:** o backlog inteiro foi detalhado em `PLANO_MELHORIAS_MEDICORE.md` (decisões D21–D66, processos por item, regras, riscos RS-19 a RS-27) e `PLANO_EXECUCAO_MELHORIAS.md` (Etapa 0, Fases 22–64 em 4 ondas, ~231 dias). Itens marcados 🟨. Os da Onda 4 começam por "seguir ou não" | Usuário |
+| 04/12/2026 | **Encerramento 1 (2.0.0):** a Onda 1 (BL-60, BL-05, BL-01 a BL-04) fecha com o código pronto. Os itens continuam 🟨 até o que depende de configuração e do jurídico: Deployment Checks e Sentry (BL-60, BL-05), publicar a API (BL-01), ZAP (BL-02), prazo da auditoria (BL-03), KMS, bucket, restauração no Cloud SQL e aprovação das minutas (BL-04). Lição: antecipar o BL-61 antes da Onda 2 | |
 | | | |

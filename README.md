@@ -15,14 +15,16 @@ Sistema administrativo hospitalar com interface 100% em português do Brasil:
   prazo, atendimento, observação, desfecho e pedido de leito.
 - **Farmácia:** catálogo, lotes com validade, entrada, dispensação por FEFO com alertas,
   devolução, estorno, ajustes, vencimentos e livro de controlados.
+- **Acesso e LGPD (versão 2.0.0):** dados num servidor (API e PostgreSQL), login com segundo fator,
+  7 perfis, trilha de auditoria de quem viu ou mudou cada registro, relatório ao titular, CPF,
+  telefone e e-mail cifrados no banco, backup com teste de restauração.
 
 Funciona em desktop, tablet e celular, nos temas claro e escuro.
 
-> ⚠️ **Ambiente de demonstração — use apenas dados fictícios.**
-> Os dados ficam gravados **somente no navegador** (`localStorage`), sem servidor, sem login, sem
-> criptografia e sem backup. Não cadastre dados reais de pacientes (LGPD). Para uso real é
-> preciso um backend com autenticação e controle de acesso (veja
-> [Como trocar pela API real](#como-trocar-o-armazenamento-local-pela-api-real)).
+> ⚠️ **Dados reais só na produção, depois da lista de liberação.** A demonstração e a homologação
+> usam **apenas dados fictícios**. O modo navegador (sem `VITE_API_URL`) grava tudo só no navegador,
+> sem login nem backup: nunca use dados reais nele. Veja
+> [Ambientes, login e LGPD](#ambientes-login-e-lgpd).
 >
 > ⚠️ **Escopo administrativo, não clínico.** A classificação de risco, os sinais vitais e o alerta
 > de alergia servem para organizar o trabalho e chamar atenção. O sistema não sugere
@@ -58,6 +60,8 @@ Funciona em desktop, tablet e celular, nos temas claro e escuro.
 - React 19 · TypeScript · Vite 8 · Tailwind CSS 4
 - Recharts 3 · lucide-react · React Router 7 (data router)
 - react-hook-form + zod
+- API: Node.js 22 · Fastify 5 · PostgreSQL 16 · Drizzle (Google Cloud em São Paulo: Cloud Run,
+  Cloud SQL e Cloud KMS)
 - Testes: Vitest 5 + Testing Library e Playwright
 
 ## Pré-requisitos
@@ -96,25 +100,8 @@ continua com os dados no navegador. A publicação da API (Cloud Run e Cloud SQL
 demonstração) está em `docs/backend/PUBLICACAO.md`. Os cenários de ponta a ponta também rodam
 contra a API: veja `apps/web/playwright.config.ts` (`E2E_API`).
 
-Desde a Fase 28, o modo API tem **login** (e-mail e senha, segundo fator para Administrador e
-Gestão) e **7 perfis** (Administrador, Recepção, Enfermagem, Médico, NIR, Farmácia, Gestão): cada
-rota da API confere a permissão da ação, e as telas escondem o que o perfil não pode fazer. Fora da
-produção, a tela de login tem as **contas de demonstração** (um botão por perfil). A primeira conta
-de verdade: `npm run acesso:primeiro-admin -w @medicore/api -- "Nome" email` (mostra o link do
-primeiro acesso); as outras, em Configurações → Usuários. O app chama `/api` no próprio endereço
-(proxy do Vite; na Vercel, o `middleware.ts`), para o cookie da sessão ser do próprio app.
-
-Desde a Fase 29, a **auditoria** registra quem viu ou mudou cada registro, quando e de onde: as
-gravações por gatilhos no banco (na mesma transação, com o antes → depois e o CPF mascarado) e as
-leituras sensíveis pela API. A consulta fica em Configurações → Auditoria (Administrador e Gestão);
-o relatório ao titular dos dados (LGPD), no menu do paciente.
-
-Desde a Fase 30, **CPF, telefone e e-mail** de pacientes e médicos ficam **cifrados no banco**
-(AES-256-GCM, chave aberta pelo Cloud KMS na publicação; fora dela, uma chave fixa de
-desenvolvimento). A busca por CPF ou telefone acha pelo número **inteiro**. Backup, teste mensal de
-restauração (`npm run backup:conferir -w @medicore/api`), chaves e verificação de TLS:
-`docs/OPERACAO.md`. Guarda e descarte: `docs/POLITICA_DADOS.md`; incidentes:
-`docs/PLANO_INCIDENTE.md` (minutas para aprovação).
+Login, perfis, auditoria e criptografia (Fases 28 a 30): veja
+[Ambientes, login e LGPD](#ambientes-login-e-lgpd).
 
 Na primeira execução, os dados de exemplo são criados automaticamente:
 
@@ -232,6 +219,9 @@ a lista como estava.
   por página, limite de armazenamento).
 
 ### Armazenamento e limites
+
+Esta seção vale para o **modo navegador** (sem `VITE_API_URL`). No modo API, os dados ficam no
+PostgreSQL, sem esses tetos, e o navegador só guarda tema e preferências.
 
 - Cada coleção fica em `localStorage`, na chave `medicore:<colecao>:v1`.
 - Há uma versão de esquema com migrações (`services/migracoes.ts`).
@@ -383,75 +373,80 @@ packages/dominio/src/               # @medicore/dominio — usado pelo app e pel
 apps/web/                           # @medicore/web — o app (React + Vite)
 ├── src/
 │   ├── main.tsx, App.tsx, router.tsx
-│   ├── services/                   # regras de negócio no navegador (vão para a API nas Fases 25–27)
-│   │   └── repositorio.ts          # memória + localStorage: transação, versão, abas, migrações
+│   ├── services/                   # regras de negócio no modo navegador
+│   │   ├── repositorio.ts          # memória + localStorage: transação, versão, abas, migrações
+│   │   └── api/                    # modo API: as mesmas assinaturas, chamando /api/v1 (Fase 27)
 │   ├── hooks/ components/ pages/   # telas
 │   ├── monitoramento/              # Sentry no navegador (Fase 23)
 │   └── __tests__/                  # Vitest + Testing Library
 ├── e2e/                            # Playwright (cenários, teclado, axe)
 └── scripts/                        # varredura de textos, medição e comparação do pacote
 apps/api/                           # @medicore/api — Fastify + PostgreSQL + Drizzle (Fase 24)
-├── src/banco/                      # esquema (13 tabelas), conexão, migração, semeadura
+├── src/banco/                      # esquema, conexão, migração, semeadura, conversão (cifra)
 ├── src/http/                       # tradutor de erros, ETag/If-Match, listas
 ├── src/rotas/                      # rotas em /api/v1
+├── src/servicos/                   # cadastros, agenda e módulos (unidade de trabalho, Fase 26)
+├── src/acesso/                     # login, sessão, MFA, perfis e a guarda das rotas (Fase 28)
+├── src/auditoria/                  # consulta, leituras sensíveis e cadeia de hash (Fase 29)
+├── src/seguranca/                  # cifra de campos, chaves (KMS), cópia e restauração (Fase 30)
+├── src/rotinas/                    # rotinas do dia (invariantes, auditoria, cópia, retenção)
 ├── drizzle/                        # migrações (0001: EXCLUDE, papel da aplicação, colação pt-BR)
 └── test/                           # testes contra o PostgreSQL (restrições, semeadura, contrato)
 docs/backend/                       # inventário dos serviços e o OpenAPI gerado
+docs/OPERACAO.md                    # backup, restauração, chaves e TLS (Fase 30)
+docs/POLITICA_DADOS.md, docs/PLANO_INCIDENTE.md # guarda e incidente (minutas, Fase 30)
 docker-compose.yml, infra/postgres/ # banco local
 ```
 
-## Como trocar o armazenamento local pela API real
+## Ambientes, login e LGPD
 
-As camadas são separadas para que a troca mexa **só em `src/services/`**:
+Desde a versão 2.0.0, o MediCore pode guardar dados reais, **só no ambiente de produção** e só
+depois da lista de liberação (`docs/backend/PUBLICACAO.md`, seção 9.7).
 
-```
-páginas → hooks → serviços (regras de negócio) → repositório (localStorage)
-```
+| Ambiente                 | Onde                                              | Dados                                            | Login                                         |
+| ------------------------ | ------------------------------------------------- | ------------------------------------------------ | --------------------------------------------- |
+| **Produção**             | projeto próprio no Google Cloud e na Vercel       | **reais**; o banco nasce vazio e nunca é semeado | contas convidadas; segundo fator obrigatório¹ |
+| **Demonstração**         | endereço público da Vercel                        | fictícios, restaurados todo dia de madrugada     | contas de demonstração (um botão por perfil)  |
+| **Homologação**          | prévia de cada PR                                 | fictícios                                        | contas de demonstração                        |
+| Modo navegador (sem API) | `npm run dev:web`, ou a Vercel sem `VITE_API_URL` | fictícios, **só no navegador** (`localStorage`)  | sem login (tudo liberado)                     |
 
-1. **Mantenha as assinaturas dos serviços** (`listarPacientes`, `criarPaciente`,
-   `agendarConsulta`, `horariosLivres`…) e troque o corpo por chamadas HTTP:
+¹ Para Administrador e Gestão.
 
-   ```ts
-   export async function criarPaciente(entrada: EntradaPaciente): Promise<Paciente> {
-     const r = await fetch(`${import.meta.env.VITE_API_URL}/pacientes`, {
-       method: 'POST',
-       headers: { 'Content-Type': 'application/json' },
-       body: JSON.stringify(entrada),
-     });
-     if (!r.ok) throw await erroDaResposta(r);
-     return r.json();
-   }
-   ```
+**Login e perfis (Fase 28).**
 
-2. **Converta as respostas de erro nas classes de erro.** Desde a Fase 24, a conversão está
-   pronta em `@medicore/dominio/contrato/erros` (`erroDeResposta`), a mesma que a API usa no
-   sentido contrário. As telas já sabem mostrar cada uma:
+- **Como entra:** e-mail e senha (Argon2id), com bloqueio progressivo depois de erros. A sessão fica
+  num cookie do próprio app, expira com 30 min sem uso e com 12 h no total.
+- **Perfis:** são 7 (Administrador, Recepção, Enfermagem, Médico, NIR, Farmácia e Gestão). Cada rota
+  da API confere a permissão da ação, negada por padrão, e as telas escondem o que o perfil não pode
+  fazer.
+- **Contas:** a primeira é criada com
+  `npm run acesso:primeiro-admin -w @medicore/api -- "Nome" email`, que mostra o link do primeiro
+  acesso. As outras são convidadas em **Configurações → Usuários**.
 
-   | Classe              | Resposta HTTP sugerida                   | Como a tela mostra                           |
-   | ------------------- | ---------------------------------------- | -------------------------------------------- |
-   | `ErroValidacao`     | 422, com `{ campos: { cpf: '...' } }`    | Erro no campo + resumo                       |
-   | `ErroConflito`      | 409, com `{ codigo, campo }`             | CPF ou CRM duplicado, horário ocupado (E-04) |
-   | `ErroConcorrencia`  | 412, com cabeçalho `If-Match` e a versão | Diálogo "alterado por outra pessoa"          |
-   | `ErroNaoEncontrado` | 404                                      | Página "não encontrado"                      |
+**Auditoria (Fase 29).**
 
-3. **Mova as regras para o servidor.**
-   - Unicidade, conflitos de agenda (A1/A2) e transições de status precisam ser validados no
-     backend, de preferência com restrições no banco (por exemplo, `EXCLUDE` no PostgreSQL para
-     intervalos sobrepostos).
-   - Os esquemas de `src/schemas/` podem ser reaproveitados no servidor, se ele também for
-     TypeScript.
+- **O que registra:** quem viu ou mudou cada registro, quando e de onde. As gravações são
+  registradas por gatilhos no banco, na mesma transação, com o antes → depois. As leituras
+  sensíveis (cadastro, CPF completo, alergias, atendimento, internação, dispensação, exportação) são
+  registradas pela API.
+- **Proteção:** a trilha é só de inclusão e tem uma cadeia de hash por dia, conferida todo mês.
+- **Onde consultar:** em **Configurações → Auditoria** (Administrador e Gestão), com filtros e CSV.
+  O **relatório ao titular dos dados** (LGPD, art. 18) fica no menu "⋯" do paciente.
 
-4. **Recarregamento automático.**
-   - Os hooks (`useColecao`) recarregam quando `repositorio.assinar()` avisa que algo mudou.
-   - Com a API real, chame essa notificação depois de cada gravação feita pelo próprio usuário.
-   - Para ver as mudanças de outras pessoas, use WebSocket ou SSE, ou recarregue a cada X
-     segundos.
+**Criptografia, backup e guarda (Fase 30).**
 
-5. **Painel:** os cards que ainda são simulados (alertas, desempenho, leitos e a variação de
-   pacientes) leem `src/services/api.ts`, que segue o mesmo padrão.
+- **Em trânsito:** HTTPS com HSTS e CSP estrito, no app e na API, e TLS obrigatório com o banco.
+- **Campos cifrados:** CPF, telefone e e-mail de pacientes e médicos ficam **cifrados no banco**
+  (AES-256-GCM), com a chave aberta pelo Cloud KMS. A busca por CPF ou telefone acha pelo número
+  **inteiro**.
+- **Backup:** PITR de 7 dias, mais uma cópia diária guardada 35 dias num bucket de outro projeto,
+  com bloqueio de retenção. A restauração é testada todo mês
+  (`npm run backup:conferir -w @medicore/api`). Roteiros em `docs/OPERACAO.md`.
+- **Guarda e descarte:** `docs/POLITICA_DADOS.md`. O prontuário é guardado por no mínimo 20 anos, e
+  por isso a retenção automática dos módulos não roda na produção.
+- **Incidentes:** `docs/PLANO_INCIDENTE.md`, com a comunicação à ANPD e aos titulares.
 
-> Antes de usar com dados reais: autenticação, perfis de acesso, auditoria de quem viu e quem
-> alterou cada registro (LGPD), HTTPS, backup e criptografia.
+> As duas últimas são **minutas**: dependem da aprovação do jurídico antes do primeiro dado real.
 
 Para testar o estado de erro das telas, crie um `.env.local` com `VITE_SIMULAR_ERRO=true` (veja
 `.env.example`) e reinicie o `npm run dev`.
@@ -498,12 +493,16 @@ A página também tem o botão de restaurar os dados de exemplo.
 
 ## Qualidade
 
-- **Testes:** 672 testes unitários e de componentes (Vitest), com 92% de cobertura de linhas.
-  - Metas mínimas por pasta em `vite.config.ts`: `utils/` ≥ 90%, `services/` ≥ 85%,
-    `components/ui/` ≥ 70%.
-  - As regras dos módulos são testadas nos serviços, com as invariantes INV-1 a INV-10
-    conferidas depois de cada operação e num teste de 500 operações aleatórias.
-  - Além deles, 139 testes de ponta a ponta (Playwright), com os 10 cenários.
+- **Testes (2.0.0):** 1.248 testes Vitest.
+  - **Por pacote:** app 594 (91,6% de linhas), domínio 244 (96,5%) e API 410 (97,7%). A API roda
+    contra um PostgreSQL 16 de verdade.
+  - **Metas mínimas:** domínio ≥ 90%, serviços da API ≥ 85%, `components/ui/` ≥ 70%.
+  - **Regras dos módulos:** testadas nos serviços, no navegador e na API, com as invariantes INV-1
+    a INV-10 conferidas depois de cada operação e num teste de 500 operações aleatórias, também
+    contra o banco.
+  - **Permissões:** a matriz ação × perfil é 100% testada.
+  - **Ponta a ponta (Playwright):** 140 testes no modo navegador; 24 no modo API, com os 10 cenários,
+    o login, a auditoria e o CSP.
 - **Acessibilidade:**
   - **axe:** 0 violações WCAG 2.2 AA e boas práticas em todas as rotas, nos temas claro e
     escuro. Também foi verificado com diálogos, busca e resumo de erros abertos, e em 375 px.
@@ -518,11 +517,13 @@ A página também tem o botão de restaurar os dados de exemplo.
     assim como a revisão das mensagens de erro e dos termos dos módulos.
   - **Campos de data:** usam o calendário nativo do navegador, que mostra `dd/mm/aaaa` quando o
     navegador está em português.
-- **Lighthouse (desktop):** Painel e listas 99 · 100 · 100 · 100. Nas telas dos módulos (mapa,
+- **Lighthouse (desktop):** Painel e listas 99 · 100 · 100 · 100 (no modo API, Painel 99 e
+  módulos 96–97, Fase 27). Nas telas dos módulos (mapa,
   fila, atendimento, estoque, dispensar), Desempenho de 94 a 97 e 100 nas outras categorias.
 - **Desempenho:**
   - cada módulo e os gráficos são carregados sob demanda, em pacotes próprios; os indicadores do
-    Painel também (153,6 kB gzip no carregamento inicial);
+    Painel também (156,4 kB gzip no carregamento inicial; 147,7 kB no modo API);
+  - **API:** p95 de 35 ms no uso real simulado com 50 usuários (k6, Fase 27);
   - com 1.000 pacientes e 3.000 consultas, toda busca responde em menos de 100 ms;
   - com 600 pacientes, 2.000 consultas e os módulos no teto, fila, mapa e estoque respondem em
     menos de 15 ms;
@@ -530,8 +531,13 @@ A página também tem o botão de restaurar os dados de exemplo.
 
 ## Deploy
 
-**Versão publicada:** https://medicore-heltonhelenos-projects.vercel.app (1.2.0, com os módulos
-operacionais).
+**Versão publicada:** https://medicore-heltonhelenos-projects.vercel.app (demonstração; 1.2.0 até a
+2.0.0 ser mesclada).
+
+- **App:** Vercel. O projeto `medicore` é a demonstração; a produção tem um projeto próprio.
+- **API e banco:** Google Cloud em São Paulo (Cloud Run, Cloud SQL, Cloud KMS). O passo a passo dos
+  três ambientes, inclusive a produção (só a partir de uma tag `v*`, com aprovação), está em
+  `docs/backend/PUBLICACAO.md`.
 
 - O projeto `medicore` na Vercel está ligado a este repositório no GitHub.
 - Cada push na `main` gera uma nova versão de produção. Pushes em outras branches geram prévias,
@@ -583,7 +589,7 @@ O workflow `.github/workflows/verificacoes.yml` roda em todo PR e em todo push n
 - **Aviso de falha:** o GitHub manda e-mail a quem fez o push quando uma execução falha
   (_Settings → Notifications → Actions_ da conta, ligado por padrão).
 - **Proteger a `main`** (exigir PR e o check `verificacoes`) é a Fase 41 (BL-61).
-- É um ambiente de demonstração: cada visitante tem os próprios dados, gravados só no
+- No modo navegador (sem `VITE_API_URL`), cada visitante tem os próprios dados, gravados só no
   navegador dele.
 
 O projeto já vem configurado para dois serviços. Nos dois, as rotas do React Router funcionam ao
@@ -627,17 +633,20 @@ Planos ativos, na raiz:
 - [x] Fase 19 — Farmácia
 - [x] Fase 20 — Integração com o Painel e os cadastros
 - [x] Fase 21 — Qualidade, testes e entrega
-- [x] Encerramento — versão 1.2.0 (falta publicar: mesclar os PRs na `main`)
+- [x] Encerramento — versão 1.2.0 (publicada em 13/11/2026)
 
 **Pendências manuais:** o teste com o leitor de tela NVDA, a revisão das mensagens de erro e dos
 termos dos módulos por quem não é desenvolvedor, e os testes com duas abas (roteiros em
 `docs/VERIFICACAO_MANUAL.md`).
 
-- [ ] Etapa 0 — Publicar a 1.2.0, acessos e decisões da Onda 1
-- [ ] Fases 22–30 — Onda 1: CI, monitoramento, backend, login, auditoria, backup (versão 2.0.0)
+- [ ] Etapa 0 — Publicar a 1.2.0, acessos e decisões da Onda 1 (falta o que depende de você)
+- [x] Fases 22–30 — Onda 1: CI, monitoramento, backend, login, auditoria, backup (código pronto)
+- [x] Encerramento 1 — versão 2.0.0 (`docs/RELEASE_2.0.0.md`). Dados reais: depois da lista de
+      liberação (`docs/backend/PUBLICACAO.md`, seção 9.7)
 - [ ] Fases 31–40 — Onda 2 (versões 2.1–2.3)
 - [ ] Fases 41–56 — Onda 3 (versões 2.4–2.9)
 - [ ] Fases 57–64 — Onda 4, só os itens aprovados (versão 3.x)
 
-**Próximo passo:** a Etapa 0 do `PLANO_EXECUCAO_MELHORIAS.md` (publicar a versão 1.2.0) e, em
-seguida, a Fase 22 (integração contínua, BL-60).
+**Próximo passo:** publicar a 2.0.0 (API nos três ambientes, tag `v2.0.0`), cumprir a lista de
+liberação e aprovar as decisões da Onda 2 (D36–D44). Depois, a Fase 31 (agenda por dia da semana e
+bloqueios, BL-10).

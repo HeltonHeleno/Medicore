@@ -4,7 +4,7 @@
 > **Base:** [`PLANO_MELHORIAS_MEDICORE.md`](PLANO_MELHORIAS_MEDICORE.md) (Revisão 1), que é a **especificação**: decisões, processos, regras e critérios. Em caso de dúvida, vale a especificação.
 > **Fases:** 22 a 64, em 4 ondas, precedidas da Etapa 0 (preparação) e com um encerramento por onda (versões 2.0.0, 2.3.0, 2.9.0 e 3.x).
 > **Estimativa:** ~231 dias úteis (1 desenvolvedor) se todos os itens da Onda 4 forem aprovados · ver [cronograma](#-cronograma-por-onda)
-> **Criado em:** 12/11/2026 · **Situação:** 🟨 Etapa 0 (6 de 12 tarefas; o resto depende de você) Fase 22 (falta ligar os Deployment Checks na Vercel) e Fase 23 (código pronto; falta o Sentry e o DSN) Fase 24 ✅, Fase 25 (código pronto; a CI da `main` volta a ficar verde com o 1º commit da Fase 26) e Fase 26 (PR #11 mesclado; a cobertura do domínio volta com o 1º commit da Fase 27) e Fase 27 (código pronto; falta publicar a API no Google Cloud). Versão 1.2.0 publicada em 13/11/2026
+> **Criado em:** 12/11/2026 · **Situação (04/12/2026):** 🟨 **Onda 1 com o código pronto e a versão 2.0.0 encerrada** (Fases 22–30 e Encerramento 1, branch `release/2.0.0`). Falta o que depende de você: publicar a API no Google Cloud, a lista de liberação dos dados reais (`docs/backend/PUBLICACAO.md`, 9.7), o jurídico e as decisões da Onda 2. Versão 1.2.0 publicada em 13/11/2026
 
 ---
 
@@ -66,7 +66,7 @@
 | Fase 28 | BL-02 Autenticação e perfis | 7 | 21 | 8 | 🟨 | 17/11 | |
 | Fase 29 | BL-03 Auditoria (LGPD) | 5 | 11 | 4 | 🟨 | 17/11 | |
 | Fase 30 | BL-04 Criptografia, backup e guarda | 6 | 9 | 4 | 🟨 | 03/12 | |
-| Encerramento 1 | Versão 2.0.0 com dados reais | — | 6 | 1 | ⬜ | | |
+| Encerramento 1 | Versão 2.0.0 com dados reais | — | 6 | 1 | 🟨 | 04/12 | |
 | **Onda 2** | **Próximo — versões 2.1 a 2.3** | | | **47** | | | |
 | Fase 31 | BL-10 Agenda por dia e bloqueios | 4 | 14 | 6 | ⬜ | | |
 | Fase 32 | BL-13 Pacientes sem CPF | 4 | 13 | 5 | ⬜ | | |
@@ -522,11 +522,11 @@ flowchart LR
 
 ## Encerramento 1 — Versão 2.0.0
 
-- [ ] **E1.1** Checklist de aceite da Onda 1 marcado · 🔗 [Checklist](PLANO_MELHORIAS_MEDICORE.md#-checklist-final-de-aceite-por-onda)
-- [ ] **E1.2** 👤 Criar o banco de produção (vazio) e o primeiro Administrador; **produção com dados reais liberada**
-- [ ] **E1.3** Versão `2.0.0`; README (ambiente real × demonstração, login, LGPD); notas da versão
-- [ ] **E1.4** 👤 Tag `v2.0.0`; teste da URL de produção e da demonstração
-- [ ] **E1.5** Diário: números finais da onda contra a linha de base; lições
+- [ ] **E1.1** Checklist de aceite da Onda 1 marcado · 🔗 [Checklist](PLANO_MELHORIAS_MEDICORE.md#-checklist-final-de-aceite-por-onda) — *04/12: marcado com a situação real: 4 de 9 itens ✅; os outros 5 dependem de você (Deployment Checks, Sentry, restauração no Cloud SQL, jurídico, liberação)*
+- [ ] **E1.2** 👤 Criar o banco de produção (vazio) e o primeiro Administrador; **produção com dados reais liberada** — *04/12: caminho pronto: o workflow publica a produção só de uma tag `v*`, com aprovação e sem semear; passo a passo e **lista de liberação** em `docs/backend/PUBLICACAO.md`, seção 9*
+- [x] **E1.3** Versão `2.0.0`; README (ambiente real × demonstração, login, LGPD); notas da versão — *04/12: `release/2.0.0`; README com "Ambientes, login e LGPD"; `docs/RELEASE_2.0.0.md`*
+- [ ] **E1.4** 👤 Tag `v2.0.0`; teste da URL de produção e da demonstração — *comandos em `docs/RELEASE_2.0.0.md`; a tag vai no merge do `release/2.0.0`*
+- [x] **E1.5** Diário: números finais da onda contra a linha de base; lições — *04/12: coluna 2.0.0 da linha de base e "Lições da Onda 1"*
 - [ ] **E1.6** 👤 Aprovar as decisões da Onda 2 (D36–D44)
 
 ---
@@ -1340,12 +1340,23 @@ flowchart LR
 
 | Medida | 1.2.0 | 2.0.0 | 2.3.0 | 2.9.0 | 3.x |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Testes unitários e de integração | 672 | | | | |
-| Testes ponta a ponta | 139 | | | | |
-| Cobertura (linhas) | 92,31% | | | | |
-| Pacote inicial (kB, gzip) | 153,6 | | | | |
-| Lighthouse do Painel | 99 (medido na Fase 21) | | | | |
-| p95 da API (ms) | — | | | | |
+| Testes unitários e de integração | 672 | 1.248 (app 594, domínio 244, API 410) | | | |
+| Testes ponta a ponta | 139 | 140 (navegador) + 24 (API) | | | |
+| Cobertura (linhas) | 92,31% | app 91,6% · domínio 96,5% · API 97,7% | | | |
+| Pacote inicial (kB, gzip) | 153,6 | 156,4 (+2,8; teto +5) · 147,7 no modo API | | | |
+| Lighthouse do Painel | 99 (medido na Fase 21) | 99 (modo API, Fase 27) | | | |
+| p95 da API (ms) | — | 35 (uso real, 50 usuários, Fase 27) | | | |
+
+**Lições da Onda 1**
+
+| Lição | O que fazer nas próximas ondas |
+|---|---|
+| PRs mesclados antes de o `verificacoes` terminar (#8, #9) e a `main` vermelha duas vezes (#10: corrida nos testes; #11: cobertura do domínio) | Antecipar a Fase 41 (proteger a `main`, 1 h de configuração) antes da Fase 31; rodar a cobertura dos **três** pacotes antes de abrir o PR (já é rotina desde a Fase 27) |
+| O envio ao GitHub deu 403 em todas as fases: cada entrega passou por um bundle e por você | Instalar o app do Claude no repositório (0.2.1): elimina um passo manual por fase e deixa a CI rodar logo |
+| Testes de concorrência contra o banco real acharam o que os de unidade não achariam (trava consultiva no `SERIALIZABLE`, consultas juntas na mesma conexão) | Manter as transações concorrentes contra o PostgreSQL em toda fase que grava (Fases 31, 32, 48) |
+| Regras da era do navegador entram em conflito com a lei quando os dados ficam reais: a retenção A15 (limite de 5 MB) apagaria o prontuário | Na abertura de cada fase da Onda 2, revisar os limites da D15 e de `config/limites.ts` que a fase toca, à luz da `POLITICA_DADOS.md` |
+| Uma camada nova muda o comportamento de outra: cifra × auditoria (diferenças falsas), CSP × zod (`eval`) | Testar as fases de segurança com os cabeçalhos e a chave de produção ligados (o e2e de cabeçalhos e o modo API já fazem isso) |
+| O código andou mais rápido que a infraestrutura e o jurídico (RS-21): a 2.0.0 fecha sem a API publicada e sem as minutas aprovadas | Antes da Fase 31, uma sessão para publicar a API (homologação e demonstração) e uma reunião com o jurídico; a Onda 2 só com dados reais depois da lista de liberação |
 
 **Registro**
 
@@ -1371,4 +1382,5 @@ flowchart LR
 | 17/11/2026 | Fase 28 | Login no modo API: Argon2id, bloqueio por e-mail, sessão em cookie com código de segurança, MFA por TOTP (Administrador e Gestão), convite, senha nova, administração de usuários, 7 perfis conferidos em todas as rotas (negado por padrão), CPF oculto sem `pacientes.verCpf`, autor com `autorId`. O app chama `/api` no próprio endereço (`middleware.ts` na Vercel, proxy do Vite). API 372 testes (97,6%), domínio 241 (96,4%), app 582 (91,4%); e2e modo API 20 + 1 pulado, modo navegador 139; pacote 156,0 kB (navegador) e 147,5 kB (API). Achado: o cliente HTTP tratava falha de rede (status 0) como sucesso; corrigido. Pendente: 👤 ZAP na homologação, conta de e-mail (opcional), `VITE_API_URL=/` e `API_ORIGEM` na Vercel |
 | 17/11/2026 | Fase 29 | Auditoria: gatilho por tabela no banco (antes → depois na mesma transação, contexto por `SET LOCAL` no começo de toda transação, CPF mascarado, sem senha), leituras sensíveis gravadas antes da resposta, Configurações → Auditoria com filtros e CSV, histórico de acesso no paciente, relatório ao titular (imprimir/PDF), selo diário com cadeia de hash e conferência mensal. API 390 testes (97,8%), domínio 244 (96,5%), app 591 (91,6%); e2e modo API 23 + 1 pulado, navegador 139; 1 milhão de registros: consulta por paciente < 1 s; pacote 156,4 kB / 147,7 kB. Pendente: 👤 prazo de guarda com o jurídico |
 | 03/12/2026 | Fase 30 | Criptografia de campo (AES-256-GCM determinístico, índice cego para busca e unicidade, chave aberta pelo Cloud KMS; CPF, telefone e e-mail de pacientes e médicos), migração que cifra o que existe, cabeçalhos de segurança na API e no app (CSP estrito no `vercel.json`, conferido no e2e), TLS obrigatório com o banco, rotina `copia` (exportação diária com alerta), conferência de restauração (ensaio local ~1 s), minutas da política de guarda e do plano de incidente. Achados: a retenção A15 apagaria o prontuário (desligada na produção, BL-04.5); o zod 4 usava `new Function` (modo `jitless`); o gatilho da auditoria comparava valores mascarados (corrigido na `0006`); a busca por parte do CPF/telefone deixa de existir no modo API. API 410 testes (97,7%), domínio 244 (96,5%), app 594 (91,6%); e2e modo API 24 + 1 pulado, navegador 140; pacote 156,4 kB / 147,7 kB (sem mudança). Pendente: 👤 KMS, bucket das cópias, restauração no Cloud SQL, jurídico, `testssl.sh` |
+| 04/12/2026 | Encerramento 1 | Versão 2.0.0 (`release/2.0.0`, sobre a Fase 30): versão nos 4 pacotes, README ("Ambientes, login e LGPD"), `docs/RELEASE_2.0.0.md`, linha de base e lições. Achado: o workflow de publicação não tinha a produção, e com `SEMEAR=se-vazio` o contêiner de produção não subiria (a semeadura recusa `producao` e o `&&` para tudo). Corrigido: `producao` manual, só de tag `v*`, com aprovação do ambiente e `SEMEAR=nao`; seção 9 do `PUBLICACAO.md` com a **lista de liberação dos dados reais**. `actionlint` instalado e verde (inclusive a mudança da Fase 30). O painel da especificação estava todo ⬜ desde a Fase 22: atualizado. Checklist da Onda 1: 4 de 9 ✅, o resto depende de você |
 | | | |
