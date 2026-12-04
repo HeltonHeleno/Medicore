@@ -179,6 +179,31 @@ export const atividades = pgTable(
   (t) => [index('atividades_em').on(t.em)],
 );
 
+// ---------------------------------------------------------------- Bloqueios de agenda (Fase 31)
+
+/**
+ * BL-10.2 (D36): período sem atendimento de um médico ou, com `medico_id` nulo, do hospital todo.
+ * As consultas que caem nele não mudam (R-AG2): "atingida" é calculado na leitura.
+ */
+export const bloqueiosAgenda = pgTable(
+  'bloqueios_agenda',
+  {
+    ...base,
+    medicoId: text().references(() => medicos.id),
+    inicio: instante().notNull(),
+    fim: instante().notNull(),
+    motivo: text().notNull(),
+    observacao: text(),
+    autor: text().notNull(),
+    autorId: text(),
+  },
+  (t) => [
+    check('bloqueios_fim_depois_do_inicio', sql`${t.fim} > ${t.inicio}`),
+    index('bloqueios_agenda_fim').on(t.fim),
+    index('bloqueios_agenda_medico').on(t.medicoId),
+  ],
+);
+
 // ---------------------------------------------------------------- Leitos
 
 export const leitos = pgTable(
@@ -591,12 +616,13 @@ export const auditoriaSelos = pgTable('auditoria_selos', {
   seladoEm: instante().notNull(),
 });
 
-/** As 13 tabelas, na ordem em que podem ser preenchidas sem violar as chaves estrangeiras. */
+/** As 14 tabelas do domínio (Fase 31: + bloqueios), na ordem em que podem ser preenchidas sem violar as chaves estrangeiras. */
 export const TABELAS = {
   pacientes,
   medicos,
   consultas,
   atividades,
+  bloqueios: bloqueiosAgenda,
   leitos,
   atendimentos,
   solicitacoes,

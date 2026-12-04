@@ -8,7 +8,9 @@ Sistema administrativo hospitalar com interface 100% em português do Brasil:
   - consultas de hoje e linha do tempo de atividades.
 - **Cadastros:**
   - pacientes e médicos, com a situação hospitalar de cada um;
-  - agenda de consultas, com controle de conflitos de horário.
+  - agenda de consultas, com controle de conflitos de horário;
+  - horários de cada médico por dia da semana e bloqueios de agenda (férias, congressos,
+    feriados), sem cancelar nada sozinho: as consultas atingidas aparecem para reagendar.
 - **Gestão de leitos:** mapa dos 130 leitos, internação, transferência, alta, higienização,
   bloqueio e pedidos de leito.
 - **Emergência:** chegada (com ou sem identificação), classificação de risco, fila por cor e

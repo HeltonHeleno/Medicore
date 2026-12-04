@@ -1,3 +1,4 @@
+import { MODELOS_MEDICOS } from '@medicore/dominio/seeds/medicos';
 import { esquemaMedicamento } from '@medicore/dominio/schemas/farmacia';
 import { esquemaSinais } from '@medicore/dominio/schemas/emergencia';
 import { MODELOS_PACIENTES } from '@medicore/dominio/seeds/pacientes';
@@ -108,9 +109,13 @@ describe('dados de exemplo dos módulos (D13, A16)', () => {
     const alterados = base
       .filter((p) => p.id !== 'pac-camila-souza')
       .map((p) => (p.id === 'pac-lucas-ferreira' ? { ...p, nome: 'Lucas Ferreira Alterado' } : p));
-    const medicos = repoMedicos
-      .todos()
-      .map((m) => (m.id === 'med-helena-duarte' ? { ...m, ativo: false } : m));
+    const novos = repoMedicos.todos();
+    // Os médicos da 1.1.0 ainda têm o horário único com pausa (Fase 31: migração v3).
+    const medicos = novos.map((m) => ({
+      ...m,
+      disponibilidade: MODELOS_MEDICOS.find((x) => x.id === m.id)!.disponibilidade,
+      ...(m.id === 'med-helena-duarte' ? { ativo: false } : {}),
+    }));
     localStorage.clear();
     localStorage.setItem(
       'medicore:meta',
@@ -130,7 +135,11 @@ describe('dados de exemplo dos módulos (D13, A16)', () => {
       'Lucas Ferreira Alterado',
     );
     expect(new Set(pacientes.map((p) => p.cpf)).size).toBe(pacientes.length);
-    expect(JSON.parse(localStorage.getItem('medicore:meta')!).esquema).toBe(2);
+    expect(JSON.parse(localStorage.getItem('medicore:meta')!).esquema).toBe(3);
+    // v3: as janelas por dia ficaram iguais às dos dados de exemplo atuais.
+    for (const m of repoMedicos.todos()) {
+      expect(m.disponibilidade, m.id).toEqual(novos.find((x) => x.id === m.id)!.disponibilidade);
+    }
 
     const r = retratoAtual();
     expect(verificarConsistencia(r, Date.now())).toEqual([]);

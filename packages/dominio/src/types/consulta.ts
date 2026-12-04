@@ -46,6 +46,8 @@ export interface ConsultaDetalhada extends Consulta {
   fim: string;
   /** Agendada e já terminou sem registro (R-C7). */
   atrasada: boolean;
+  /** Fase 31 (BL-10.3): agendada e dentro de um bloqueio da agenda; precisa ser reagendada. */
+  emBloqueio?: boolean;
 }
 
 /** Dados que a tela envia para agendar ou reagendar. */
@@ -77,7 +79,13 @@ export interface FiltrosAgenda {
 
 /** Motivo pelo qual um horário não está livre (A1). */
 export type MotivoHorarioIndisponivel =
-  'passado' | 'pausa' | 'medico_ocupado' | 'paciente_ocupado' | 'fora_expediente';
+  | 'passado'
+  | 'pausa'
+  | 'medico_ocupado'
+  | 'paciente_ocupado'
+  | 'fora_expediente'
+  /** Fase 31: o horário cai num bloqueio da agenda (A19). */
+  | 'bloqueio';
 
 export interface HorarioAgenda {
   /** HH:mm */

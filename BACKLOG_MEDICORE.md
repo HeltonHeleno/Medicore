@@ -73,7 +73,7 @@
 | 4 | BL-03 | Auditoria de acesso (LGPD) — Fase 29 com o código pronto (gatilhos no banco, leituras sensíveis, consulta, titular, cadeia de hash); falta o prazo de guarda (jurídico) | Agora | M | BL-01, BL-02 | 🟨 |
 | 5 | BL-04 | Criptografia, backup e guarda dos dados | Agora | M | BL-01 | 🟨 código pronto (Fase 30); falta 👤 KMS, bucket, aprovação jurídica |
 | 6 | BL-05 | Monitoramento de erros (ex.: Sentry) — Fase 23: código pronto, falta o DSN; invariantes no servidor (BL-05.4) na Fase 26 | Agora | P | — | 🟨 |
-| 7 | BL-10 | Horários por dia da semana e bloqueios de agenda | Próximo | M | — | 🟨 |
+| 7 | BL-10 | Horários por dia da semana e bloqueios de agenda — Fase 31 com o código pronto (janelas por dia, bloqueios, consultas a reagendar) | Próximo | M | — | 🟨 |
 | 8 | BL-13 | Pacientes sem CPF (recém-nascido, estrangeiro, CNS) | Próximo | M | — | 🟨 |
 | 9 | BL-18 | Cadastro estruturado de alergias | Próximo | M | — | 🟨 |
 | 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) | Próximo | M | Plano de operações | 🟨 |

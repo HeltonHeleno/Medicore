@@ -1,7 +1,7 @@
 /**
  * Hooks de dados por entidade. Todos recarregam sozinhos quando os dados mudam.
  */
-import { repoConsultas, repoMedicos, repoPacientes } from '../services/colecoes';
+import { repoBloqueios, repoConsultas, repoMedicos, repoPacientes } from '../services/colecoes';
 import { horariosLivres, listarConsultas, obterConsulta } from '../services/consultas';
 import { listarMedicos, obterMedico } from '../services/medicos';
 import { listarPacientes, obterPaciente } from '../services/pacientes';
@@ -10,7 +10,8 @@ import { useColecao } from './useColecao';
 
 const PACIENTES = [repoPacientes.nome, repoConsultas.nome];
 const MEDICOS = [repoMedicos.nome, repoConsultas.nome];
-const TODAS = [repoPacientes.nome, repoMedicos.nome, repoConsultas.nome];
+// Fase 31: o selo "Em bloqueio" das consultas depende dos bloqueios.
+export const TODAS = [repoPacientes.nome, repoMedicos.nome, repoConsultas.nome, repoBloqueios.nome];
 
 export const usePaciente = (id: string) => useColecao(() => obterPaciente(id), [id], PACIENTES);
 

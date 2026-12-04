@@ -4,6 +4,7 @@
  */
 import {
   atividade,
+  bloqueioDetalhado,
   consulta,
   consultaDetalhada,
   departamento,
@@ -15,6 +16,7 @@ import {
   pacienteResumo,
   pendenciaModulo,
   referenciaCadastro,
+  resultadoBloqueio,
 } from '@medicore/dominio/contrato/cadastros';
 import { respostaLista } from '@medicore/dominio/contrato/lista';
 import { z } from 'zod';
@@ -262,6 +264,11 @@ describe('OpenAPI', () => {
       '/api/v1/consultas',
       '/api/v1/consultas/lote',
       '/api/v1/agenda/horarios',
+      '/api/v1/agenda/atingidas',
+      '/api/v1/bloqueios',
+      '/api/v1/bloqueios/{id}',
+      '/api/v1/bloqueios/previa',
+      '/api/v1/bloqueios/{id}/desfazer',
       '/api/v1/indicadores/cadastros',
     ]) {
       expect(caminhos).toContain(esperado);
@@ -280,5 +287,91 @@ describe('OpenAPI', () => {
       'usuários',
       'auditoria',
     ]);
+  });
+});
+
+describe('bloqueios de agenda (Fase 31)', () => {
+  const ferias = { medicoId: MEDICO, de: '2026-11-23', ate: '2026-11-27', motivo: 'ferias' };
+
+  it('prévia, criação (201 + ETag), leitura, lista e consultas atingidas no formato do contrato', async () => {
+    const previa = await chamar('POST', '/bloqueios/previa', { corpo: ferias });
+    expect(previa).toMatchObject({ status: 200, corpo: { consultasAtingidas: 0 } });
+
+    const criado = await chamar('POST', '/bloqueios', { corpo: ferias });
+    expect(criado.status).toBe(201);
+    expect(resultadoBloqueio.parse(criado.corpo)).toBeTruthy();
+    expect(criado.etag).toBe('"v1"');
+    const id = criado.corpo.bloqueio.id as string;
+
+    const um = await chamar('GET', `/bloqueios/${id}`);
+    expect(bloqueioDetalhado.parse(um.corpo)).toMatchObject({ medicoNome: 'Dr. Paulo Mendes' });
+    expect(um.etag).toBe('"v1"');
+    expect(
+      z.array(bloqueioDetalhado).parse((await chamar('GET', '/bloqueios')).corpo),
+    ).toHaveLength(1);
+    expect(
+      z.array(bloqueioDetalhado).parse((await chamar('GET', '/bloqueios?vigentes=false')).corpo),
+    ).toHaveLength(1);
+    expect(
+      z
+        .array(consultaDetalhada)
+        .parse((await chamar('GET', `/agenda/atingidas?bloqueioId=${id}`)).corpo),
+    ).toEqual([]);
+
+    // Hospital todo: `medicoId` nulo no corpo e na resposta.
+    const feriado = await chamar('POST', '/bloqueios', {
+      corpo: { medicoId: null, de: '2026-11-25', ate: '2026-11-25', motivo: 'feriado' },
+    });
+    expect(resultadoBloqueio.parse(feriado.corpo).bloqueio.medicoId).toBeNull();
+  });
+
+  it('versão: sem If-Match 428; desatualizada 412; desfazer 204; depois 404', async () => {
+    const { corpo } = await chamar('POST', '/bloqueios', { corpo: ferias });
+    const id = corpo.bloqueio.id as string;
+    expect((await chamar('PUT', `/bloqueios/${id}`, { corpo: ferias })).status).toBe(428);
+    expect(
+      (await chamar('PUT', `/bloqueios/${id}`, { corpo: ferias, versao: '"v9"' })).corpo,
+    ).toMatchObject({ codigo: 'versao', versaoAtual: 1 });
+    const editado = await chamar('PUT', `/bloqueios/${id}`, {
+      corpo: { ...ferias, ate: '2026-11-24' },
+      versao: '"v1"',
+    });
+    expect(editado.status).toBe(200);
+    expect(editado.etag).toBe('"v2"');
+    expect((await chamar('POST', `/bloqueios/${id}/desfazer`, { corpo: {} })).status).toBe(428);
+    const desfeito = await chamar('POST', `/bloqueios/${id}/desfazer`, {
+      corpo: { motivo: 'Férias adiadas' },
+      versao: '"v2"',
+    });
+    expect(desfeito).toMatchObject({ status: 204, corpo: null });
+    expect(await chamar('GET', `/bloqueios/${id}`)).toMatchObject({
+      status: 404,
+      corpo: { codigo: 'nao_encontrado', mensagem: 'Bloqueio não encontrado' },
+    });
+  });
+
+  it('erros: período invertido ou já terminado e motivo inválido → 422; médico inativo → 409', async () => {
+    expect(
+      (await chamar('POST', '/bloqueios', { corpo: { ...ferias, ate: '2026-11-20' } })).corpo,
+    ).toMatchObject({
+      codigo: 'validacao',
+      campos: { ate: 'O fim do bloqueio deve ser depois do início' },
+    });
+    expect(
+      (
+        await chamar('POST', '/bloqueios', {
+          corpo: { ...ferias, de: '2026-11-02', ate: '2026-11-03' },
+        })
+      ).corpo,
+    ).toMatchObject({
+      codigo: 'validacao',
+      campos: { ate: 'O bloqueio precisa terminar depois de agora' },
+    });
+    expect((await chamar('POST', '/bloqueios', { corpo: { ...ferias, motivo: 'x' } })).status).toBe(
+      422,
+    );
+    expect(
+      await chamar('POST', '/bloqueios', { corpo: { ...ferias, medicoId: 'med-sergio-tavares' } }),
+    ).toMatchObject({ status: 409, corpo: { codigo: 'medico_inativo', campo: 'medicoId' } });
   });
 });

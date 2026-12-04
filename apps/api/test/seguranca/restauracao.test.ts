@@ -5,7 +5,7 @@
  * teste; no Cloud SQL, a cópia vem do backup (PITR ou exportação diária).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
@@ -18,7 +18,27 @@ import { definirChaveMestra, usarChaveDeDesenvolvimento } from '../../src/segura
 import { conferirRestauracao, contarTabelas } from '../../src/seguranca/conferir-restauracao';
 import { criarBancoDeTeste, type BancoDeTeste } from '../apoio/banco';
 
-const BIN = '/usr/lib/postgresql/16/bin';
+/**
+ * O `pg_dump` precisa ser da versão do servidor (16) ou mais nova. Ordem: `PG_BIN`, as pastas do
+ * Debian/Ubuntu (da mais nova para a 16) e, por fim, o `PATH`. Na CI, o passo "Cliente do
+ * PostgreSQL 16" instala o pacote (o runner não traz).
+ */
+function pastaDosBinarios(): string {
+  const candidatas = [
+    process.env.PG_BIN,
+    ...[18, 17, 16].map((v) => `/usr/lib/postgresql/${v}/bin`),
+  ].filter((p): p is string => Boolean(p));
+  const achada = candidatas.find((p) => existsSync(join(p, 'pg_dump')));
+  if (achada) return achada;
+  const versao = execFileSync('pg_dump', ['--version'], { encoding: 'utf8' });
+  const maior = Number(/(\d+)(?:\.\d+)?/.exec(versao)?.[1] ?? 0);
+  if (maior < 16) {
+    throw new Error(`pg_dump ${maior} no PATH: o ensaio precisa do cliente 16+ (defina PG_BIN)`);
+  }
+  return '';
+}
+const BIN = pastaDosBinarios();
+const programa = (nome: string) => (BIN ? join(BIN, nome) : nome);
 const pasta = mkdtempSync(join(tmpdir(), 'medicore-restauracao-'));
 const NOME_RESTAURADO = `medicore_restaurado_${process.pid}`;
 
@@ -71,9 +91,14 @@ describe('ensaio de restauração (BL-04.4)', () => {
 
     const inicio = performance.now();
     const arquivo = join(pasta, 'medicore.dump');
-    execFileSync(`${BIN}/pg_dump`, ['-Fc', '-f', arquivo, b.urlDono]);
+    execFileSync(programa('pg_dump'), ['-Fc', '-f', arquivo, b.urlDono]);
     await administrar(`CREATE DATABASE ${NOME_RESTAURADO}`);
-    execFileSync(`${BIN}/pg_restore`, ['--exit-on-error', '-d', urlDe(NOME_RESTAURADO), arquivo]);
+    execFileSync(programa('pg_restore'), [
+      '--exit-on-error',
+      '-d',
+      urlDe(NOME_RESTAURADO),
+      arquivo,
+    ]);
     restaurado = conectar(urlDe(NOME_RESTAURADO), 2);
     const r = await conferirRestauracao(restaurado, esperado);
     const total = (performance.now() - inicio) / 1000;

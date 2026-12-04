@@ -39,6 +39,7 @@ describe('Restaurar dados de exemplo (13.5)', () => {
         'medicos',
         'consultas',
         'atividades',
+        'bloqueios', // Fase 31: volta vazia
         ...REPOS_OPERACOES.map((r) => r.nome),
       ]),
     );

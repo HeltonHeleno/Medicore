@@ -24,8 +24,7 @@ import type { Disponibilidade, Medico } from '@medicore/dominio/types';
 const m = t.medicos;
 
 const mesmaDisponibilidade = (a: Disponibilidade, b: Disponibilidade) =>
-  JSON.stringify({ ...a, pausa: a.pausa ?? null }) ===
-  JSON.stringify({ ...b, pausa: b.pausa ?? null });
+  JSON.stringify(a) === JSON.stringify(b);
 
 /** /medicos/:id/editar — P7: avisa as consultas que ficarão fora do novo horário (A3). */
 export default function EditarMedico() {

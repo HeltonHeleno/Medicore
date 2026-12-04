@@ -14,6 +14,7 @@ import { ErroConflito, ErroNaoEncontrado, type CodigoConflito } from '@medicore/
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { DadosAgendamento } from '@medicore/dominio/schemas/consulta';
 import type {
+  BloqueioAgenda,
   Consulta,
   ConsultaDetalhada,
   EventoConsulta,
@@ -31,15 +32,16 @@ import {
   proximoDiaLivre,
   sobrepoe,
 } from '@medicore/dominio/utils/agenda';
+import { estaEmBloqueio, intervalosBloqueados } from '@medicore/dominio/utils/bloqueios';
 import { nomeExibicaoMedico, nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
 import { hojeNoFuso, instanteNoFuso, somarDias } from '@medicore/dominio/utils/datas';
 import { gerarId } from '@medicore/dominio/utils/id';
 import { agora } from '@medicore/dominio/utils/relogio';
-import { and, asc, eq, gte, inArray, lt, ne, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gt, gte, inArray, isNull, lt, ne, or, type SQL } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Banco } from '../banco/conexao';
 import { deLinha } from '../banco/conversao';
-import { consultas, medicos, pacientes } from '../banco/esquema';
+import { bloqueiosAgenda, consultas, medicos, pacientes } from '../banco/esquema';
 import { registrarAtividade } from './atividades';
 import {
   atualizarRegistro,
@@ -63,11 +65,37 @@ const fimDe = (consulta: Pick<Consulta, 'inicio' | 'duracaoMin'>) =>
 const conflito = (codigo: CodigoConflito, mensagem: string, campo: string) =>
   new ErroConflito(codigo, mensagem, { campo });
 
-/** Nomes resolvidos, fim e "aguardando registro" (R-C7). */
+/** Fase 31: o banco guarda `null` para o hospital todo; o `deLinha` tiraria o campo. */
+export function deBloqueio(linha: Record<string, unknown>): BloqueioAgenda {
+  const b = deLinha<BloqueioAgenda>(bloqueiosAgenda, linha);
+  return { ...b, medicoId: b.medicoId ?? null };
+}
+
+/** Fase 31: os bloqueios que ainda não terminaram (do médico e do hospital todo), para A19. */
+export async function bloqueiosVigentes(
+  tx: Executor,
+  medicoId?: string,
+): Promise<BloqueioAgenda[]> {
+  const linhas = await tx
+    .select()
+    .from(bloqueiosAgenda)
+    .where(
+      and(
+        gt(bloqueiosAgenda.fim, momento()),
+        medicoId
+          ? or(isNull(bloqueiosAgenda.medicoId), eq(bloqueiosAgenda.medicoId, medicoId))
+          : undefined,
+      ),
+    );
+  return linhas.map(deBloqueio);
+}
+
+/** Nomes resolvidos, fim, "aguardando registro" (R-C7) e o selo "Em bloqueio" (31.3.2). */
 function detalhar(
   consulta: Consulta,
   paciente: Pick<Paciente, 'nome' | 'nomeSocial' | 'alergias'> | undefined,
   medico: Pick<Medico, 'nome' | 'tratamento'> | undefined,
+  bloqueios: readonly BloqueioAgenda[],
 ): ConsultaDetalhada {
   const fim = fimDe(consulta);
   return {
@@ -78,11 +106,12 @@ function detalhar(
     departamentoNome: nomeDepartamento(consulta.departamentoId),
     fim,
     atrasada: estaAtrasada(consulta.status, fim, agora()),
+    emBloqueio: estaEmBloqueio(consulta, bloqueios, agora()),
   };
 }
 
 /** Consultas com os nomes do paciente e do médico, numa consulta só. */
-async function buscarDetalhadas(tx: Executor, onde: SQL | undefined, limite?: number) {
+export async function buscarDetalhadas(tx: Executor, onde: SQL | undefined, limite?: number) {
   const consulta = tx
     .select({
       c: consultas,
@@ -98,6 +127,7 @@ async function buscarDetalhadas(tx: Executor, onde: SQL | undefined, limite?: nu
     .where(onde)
     .orderBy(asc(consultas.inicio), asc(consultas.id));
   const linhas = await (limite ? consulta.limit(limite) : consulta);
+  const bloqueios = linhas.length > 0 ? await bloqueiosVigentes(tx) : [];
   return linhas.map((l) =>
     detalhar(
       deLinha<Consulta>(consultas, l.c),
@@ -109,6 +139,7 @@ async function buscarDetalhadas(tx: Executor, onde: SQL | undefined, limite?: nu
           }
         : undefined,
       l.mNome ? { nome: l.mNome, tratamento: l.mTratamento as Medico['tratamento'] } : undefined,
+      bloqueios,
     ),
   );
 }
@@ -167,7 +198,13 @@ async function validarAgenda(
   if (dados.data > somarDias(hojeNoFuso(), ANTECEDENCIA_MAX_DIAS)) {
     throw conflito('antecedencia_maxima', c.antecedenciaMaxima(ANTECEDENCIA_MAX_DIAS), 'data');
   }
-  const fora = motivoForaDaDisponibilidade(medico.disponibilidade, inicio, dados.duracaoMin);
+  const fora = motivoForaDaDisponibilidade(
+    medico.disponibilidade,
+    inicio,
+    dados.duracaoMin,
+    intervalosBloqueados(await bloqueiosVigentes(tx, medico.id), medico.id),
+  );
+  if (fora === 'bloqueio') throw conflito('agenda_bloqueada', c.bloqueio, 'hora');
   if (fora) {
     throw conflito('fora_expediente', fora === 'pausa' ? c.pausa : c.foraExpediente, 'hora');
   }
@@ -270,11 +307,12 @@ async function calcularHorarios(
     ocupacoesPaciente: pacienteId
       ? await ocupacoes(tx, eq(consultas.pacienteId, pacienteId), ignorarConsultaId)
       : undefined,
+    bloqueios: intervalosBloqueados(await bloqueiosVigentes(tx, medicoId), medicoId),
     agora: agora(),
   });
 }
 
-/** R-C5 / A1: grade do dia com o motivo de cada horário indisponível. */
+/** R-C5 / A19: grade do dia (janelas − bloqueios − consultas) com o motivo de cada indisponível. */
 export const horariosLivres = (
   banco: Executor,
   medicoId: string,
@@ -344,7 +382,7 @@ export function agendarConsulta(banco: Banco, dados: DadosAgendamento): Promise<
       motivo: dados.motivo || undefined,
       eventos: [{ tipo: 'agendada', em: agoraIso }],
     });
-    const detalhada = detalhar(consulta, paciente, medico);
+    const detalhada = detalhar(consulta, paciente, medico, await bloqueiosVigentes(tx, medico.id));
     await registrarAtividade(
       tx,
       'consulta_agendada',
@@ -393,7 +431,12 @@ export function reagendarConsulta(
       motivo: dados.motivo,
       eventos,
     });
-    const detalhada = detalhar(atualizada, paciente, medico);
+    const detalhada = detalhar(
+      atualizada,
+      paciente,
+      medico,
+      await bloqueiosVigentes(tx, medico.id),
+    );
     await registrarAtividade(
       tx,
       'consulta_reagendada',

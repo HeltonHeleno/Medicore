@@ -91,6 +91,8 @@ const CONFIG = {
   medicos: { tabela: e.medicos, leitura: 'inteira', ordem: porCriacao },
   consultas: { tabela: e.consultas, leitura: 'parcial', ordem: porCriacao },
   atividades: { tabela: e.atividades, leitura: 'parcial', ordem: porMomento },
+  // Fase 31: os módulos não gravam bloqueios; a entrada existe porque a ordem segue `TABELAS`.
+  bloqueios: { tabela: e.bloqueiosAgenda, leitura: 'inteira', ordem: porCriacao },
   leitos: { tabela: e.leitos, leitura: 'inteira', ordem: porCriacao },
   atendimentos: { tabela: e.atendimentos, leitura: 'inteira', ordem: porCriacao },
   solicitacoes: { tabela: e.solicitacoes, leitura: 'inteira', ordem: porCriacao },

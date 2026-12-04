@@ -82,24 +82,56 @@ describe('Cadastro (P6)', () => {
     return user;
   }
 
-  it('prévia em tempo real, com e sem pausa', async () => {
+  it('prévia em tempo real; ligar e desligar dias; um horário a mais (Fase 31)', async () => {
     const user = userEvent.setup();
     renderizarComRotas('/medicos/novo');
+    // Padrão: seg a sex, 08–12 e 13–17 (16 por dia).
     expect(
-      await screen.findByText(
-        'Seg a Sex · 08:00–17:00 · pausa 12:00–13:00 · 16 horários de 30 min por dia',
-      ),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole('checkbox', { name: 'Tem pausa (ex.: almoço)' }));
-    expect(
-      screen.getByText('Seg a Sex · 08:00–17:00 · 18 horários de 30 min por dia'),
+      await screen.findByText('Seg a Sex · 08:00–17:00 · 80 horários de 30 min por semana'),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Sex, sexta-feira' }));
     await user.selectOptions(screen.getByRole('combobox', { name: /^Duração padrão/ }), '60');
     expect(
-      screen.getByText('Seg a Qui · 08:00–17:00 · 9 horários de 60 min por dia'),
+      screen.getByText('Seg a Qui · 08:00–17:00 · 32 horários de 60 min por semana'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sex, sexta-feira' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    // Sábado começa com os horários do último dia que atende (quinta).
+    await user.click(screen.getByRole('button', { name: 'Sáb, sábado' }));
+    expect(screen.getByLabelText('sábado, horário 2: Fim')).toHaveValue('17:00');
+    // Tirar a pausa da segunda: um horário só, 08–17.
+    await user.click(screen.getByRole('button', { name: 'Remover o horário 2, segunda-feira' }));
+    fireEvent.change(screen.getByLabelText('segunda-feira, horário 1: Fim'), {
+      target: { value: '17:00' },
+    });
+    // Segunda: 9 horários de 60 min; terça a quinta e sábado: 8 cada.
+    expect(
+      screen.getByText('Seg, Ter, Qua, Qui, Sáb · 08:00–17:00 · 41 horários de 60 min por semana'),
+    ).toBeInTheDocument();
+    // Um 3º horário na segunda; o 4º não é oferecido (no máximo 3).
+    await user.click(screen.getByRole('button', { name: 'Adicionar horário, segunda-feira' }));
+    await user.click(screen.getByRole('button', { name: 'Adicionar horário, segunda-feira' }));
+    expect(
+      screen.queryByRole('button', { name: 'Adicionar horário, segunda-feira' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('copiar a segunda para terça a sexta', async () => {
+    const user = userEvent.setup();
+    renderizarComRotas('/medicos/novo');
+    const fimSegunda = await screen.findByLabelText('segunda-feira, horário 2: Fim');
+    fireEvent.change(fimSegunda, { target: { value: '18:00' } });
+    await user.click(screen.getByRole('button', { name: 'Sex, sexta-feira' }));
+    await user.click(screen.getByRole('button', { name: 'Copiar para terça a sexta' }));
+    for (const dia of ['terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira']) {
+      expect(screen.getByLabelText(`${dia}, horário 2: Fim`)).toHaveValue('18:00');
+    }
+    expect(
+      screen.getByText('Horários da segunda copiados para terça a sexta.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sáb, sábado' })).toHaveAttribute(
       'aria-pressed',
       'false',
     );
@@ -125,7 +157,7 @@ describe('Cadastro (P6)', () => {
     ).toBeInTheDocument();
   });
 
-  it('sem dias, fim antes do início e pausa fora do expediente', async () => {
+  it('sem dias, fim antes do início e horários sobrepostos (R-AG1)', async () => {
     renderizarComRotas('/medicos/novo');
     const user = await preencher();
     for (const dia of ['Seg', 'Ter', 'Qua', 'Qui', 'Sex']) {
@@ -137,17 +169,30 @@ describe('Cadastro (P6)', () => {
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Seg, segunda-feira' }));
-    fireEvent.change(screen.getByLabelText(/^Fim do expediente/), { target: { value: '07:00' } });
+    fireEvent.change(screen.getByLabelText('segunda-feira, horário 1: Fim'), {
+      target: { value: '07:00' },
+    });
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(
-      await screen.findByText('O fim do expediente deve ser depois do início', { selector: 'p' }),
+      await screen.findByText('O fim deve ser depois do início', { selector: 'p' }),
     ).toBeInTheDocument();
+    expect(screen.getByLabelText('segunda-feira, horário 1: Fim')).toHaveAccessibleDescription(
+      /O fim deve ser depois do início/,
+    );
 
-    fireEvent.change(screen.getByLabelText(/^Fim do expediente/), { target: { value: '12:00' } });
-    fireEvent.change(screen.getByLabelText(/^Fim da pausa/), { target: { value: '12:30' } });
+    fireEvent.change(screen.getByLabelText('segunda-feira, horário 1: Fim'), {
+      target: { value: '12:00' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Adicionar horário, segunda-feira' }));
+    fireEvent.change(screen.getByLabelText('segunda-feira, horário 2: Início'), {
+      target: { value: '11:00' },
+    });
+    fireEvent.change(screen.getByLabelText('segunda-feira, horário 2: Fim'), {
+      target: { value: '14:00' },
+    });
     await user.click(screen.getByRole('button', { name: 'Salvar' }));
     expect(
-      await screen.findByText('A pausa deve estar dentro do expediente', { selector: 'p' }),
+      await screen.findByText('Esta janela se sobrepõe à anterior', { selector: 'p' }),
     ).toBeInTheDocument();
   });
 
@@ -163,7 +208,7 @@ describe('Cadastro (P6)', () => {
     const clara = repoMedicos.todos().find((m) => m.nome === 'Clara Antunes')!;
     const grade = await horariosLivres(clara.id, '2026-11-10', 30);
     expect(grade.filter((h) => h.livre)).toHaveLength(16);
-    expect(grade.find((h) => h.hora === '12:00')?.motivo).toBe('pausa');
+    expect(grade.find((h) => h.hora === '12:00')).toBeUndefined(); // entre as duas janelas
     expect(await horariosLivres(clara.id, '2026-11-14', 30)).toEqual([]); // sábado
   });
 });
@@ -194,7 +239,7 @@ describe('Edição (P7)', () => {
     await user.click(await screen.findByRole('button', { name: 'Salvar mesmo assim' }));
     expect(await toast(/^Alterações salvas\. \d+ consultas? fic/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ver consultas afetadas' })).toBeInTheDocument();
-    expect(repoMedicos.obter('med-paulo-mendes')?.disponibilidade.diasSemana).toEqual([1, 2, 3, 4]);
+    expect(repoMedicos.obter('med-paulo-mendes')?.disponibilidade.semana[5]).toEqual([]);
   });
 });
 

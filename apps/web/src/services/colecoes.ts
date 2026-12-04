@@ -6,10 +6,18 @@ import { semearAtividades } from '@medicore/dominio/seeds/atividades';
 import { semearConsultas } from '@medicore/dominio/seeds/consultas';
 import { semearMedicos } from '@medicore/dominio/seeds/medicos';
 import { semearPacientes } from '@medicore/dominio/seeds/pacientes';
-import type { Atividade, Consulta, Medico, Paciente } from '@medicore/dominio/types';
+import type {
+  Atividade,
+  BloqueioAgenda,
+  Consulta,
+  Medico,
+  Paciente,
+} from '@medicore/dominio/types';
 import { criarRepositorio } from './repositorio';
 
 export const repoPacientes = criarRepositorio<Paciente>('pacientes', semearPacientes);
 export const repoMedicos = criarRepositorio<Medico>('medicos', semearMedicos);
 export const repoConsultas = criarRepositorio<Consulta>('consultas', semearConsultas);
 export const repoAtividades = criarRepositorio<Atividade>('atividades', semearAtividades);
+/** Fase 31 (BL-10.2): começa vazia (os dados de exemplo não têm bloqueios). */
+export const repoBloqueios = criarRepositorio<BloqueioAgenda>('bloqueios', () => []);

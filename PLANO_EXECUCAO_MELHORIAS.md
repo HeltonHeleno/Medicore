@@ -68,7 +68,7 @@
 | Fase 30 | BL-04 Criptografia, backup e guarda | 6 | 9 | 4 | 🟨 | 03/12 | |
 | Encerramento 1 | Versão 2.0.0 com dados reais | — | 6 | 1 | 🟨 | 04/12 | |
 | **Onda 2** | **Próximo — versões 2.1 a 2.3** | | | **47** | | | |
-| Fase 31 | BL-10 Agenda por dia e bloqueios | 4 | 14 | 6 | ⬜ | | |
+| Fase 31 | BL-10 Agenda por dia e bloqueios | 4 | 14 | 6 | 🟨 | 04/12 | |
 | Fase 32 | BL-13 Pacientes sem CPF | 4 | 13 | 5 | ⬜ | | |
 | Fase 33 | BL-18 Alergias estruturadas | 5 | 14 | 6 | ⬜ | | |
 | Fase 34 | BL-30 Estrutura hospitalar | 4 | 10 | 5 | ⬜ | | |
@@ -527,7 +527,7 @@ flowchart LR
 - [x] **E1.3** Versão `2.0.0`; README (ambiente real × demonstração, login, LGPD); notas da versão — *04/12: `release/2.0.0`; README com "Ambientes, login e LGPD"; `docs/RELEASE_2.0.0.md`*
 - [ ] **E1.4** 👤 Tag `v2.0.0`; teste da URL de produção e da demonstração — *comandos em `docs/RELEASE_2.0.0.md`; a tag vai no merge do `release/2.0.0`*
 - [x] **E1.5** Diário: números finais da onda contra a linha de base; lições — *04/12: coluna 2.0.0 da linha de base e "Lições da Onda 1"*
-- [ ] **E1.6** 👤 Aprovar as decisões da Onda 2 (D36–D44)
+- [ ] **E1.6** 👤 Aprovar as decisões da Onda 2 (D36–D44) — *04/12: D36 seguida como recomendada na abertura da Fase 31; D37–D44 pendentes*
 
 ---
 ## Onda 2 — Próximo (Fases 31–40, versões 2.1–2.3)
@@ -540,32 +540,32 @@ flowchart LR
 **Objetivo:** horários diferentes por dia e bloqueios (férias, congresso, feriado) sem cancelar nada sozinho. **Duração:** 6 dias. **Branch:** `feat/fase-31-agenda-bloqueios`. **Especificação:** BL-10, D36, A19, R-AG1, R-AG2.
 
 ### 31.0 Abertura
-- [ ] **31.0.1** 👤 Criar a branch; conferir a D36 aprovada
-- [ ] **31.0.2** Migração: `horarios_medico` (dia da semana, início, fim, intervalo) e `bloqueios_agenda` (médico ou todos, início, fim, motivo, autor); converter a agenda única de hoje em 7 dias iguais · ✔ horários livres iguais antes e depois da migração
+- [x] **31.0.1** 👤 Criar a branch; conferir a D36 aprovada — *04/12: branch criada; D36 seguida como recomendada (o pedido de executar a fase); o 1º commit corrige a CI da `main` (ensaio de restauração sem o `pg_dump` 16 no runner)*
+- [x] **31.0.2** Migração: `horarios_medico` (dia da semana, início, fim, intervalo) e `bloqueios_agenda` (médico ou todos, início, fim, motivo, autor); converter a agenda única de hoje em 7 dias iguais · ✔ horários livres iguais antes e depois da migração — *desvio: os horários ficam no próprio cadastro do médico (`disponibilidade.semana`, 7 dias × até 3 janelas), não numa tabela; migração `0007` (banco) e v3 (navegador), conferidas contra a função do domínio nos 8 médicos de exemplo; tabela `bloqueios_agenda` com auditoria*
 
 ### 31.1 Definir os horários por dia · BL-10.1
-- [ ] **31.1.1** Domínio: horários livres (A1/A2) passam a ler o dia da semana; **A19** une horário do dia − bloqueios − consultas · 🔗 A19
-- [ ] **31.1.2** Rota e esquema dos horários; alterar um horário não mexe em consultas existentes (R-AG1); avisa quantas ficaram fora do novo horário
-- [ ] **31.1.3** Tela: grade de 7 dias no formulário do médico, com "copiar para os dias úteis"
+- [x] **31.1.1** Domínio: horários livres (A1/A2) passam a ler o dia da semana; **A19** une horário do dia − bloqueios − consultas · 🔗 A19
+- [x] **31.1.2** Rota e esquema dos horários; alterar um horário não mexe em consultas existentes (R-AG1); avisa quantas ficaram fora do novo horário — *a mesma rota do médico (P7) e o mesmo aviso (A3)*
+- [x] **31.1.3** Tela: grade de 7 dias no formulário do médico, com "copiar para os dias úteis"
 
 ### 31.2 Registrar um bloqueio · BL-10.2
-- [ ] **31.2.1** ⭐ Rota de bloqueio com validação (fim depois do início, E-01); lista as consultas atingidas **sem cancelar** (R-AG2)
-- [ ] **31.2.2** Diálogo "Bloquear agenda" com médico (ou todos), período e motivo; resumo "12 consultas atingidas"
+- [x] **31.2.1** ⭐ Rota de bloqueio com validação (fim depois do início, E-01); lista as consultas atingidas **sem cancelar** (R-AG2)
+- [x] **31.2.2** Diálogo "Bloquear agenda" com médico (ou todos), período e motivo; resumo "12 consultas atingidas" — *no detalhe do médico e em Consultas → Bloqueios (o "hospital todo" é o feriado; Configurações → Feriados fica para a 38.4.1)*
 
 ### 31.3 Reagendar as consultas atingidas · BL-10.3
-- [ ] **31.3.1** Lista "Consultas a reagendar" com filtro por bloqueio; ação de reagendar (P10) ou cancelar com motivo (P11) uma a uma
-- [ ] **31.3.2** Selo "Em bloqueio" nas consultas atingidas até serem resolvidas
+- [x] **31.3.1** Lista "Consultas a reagendar" com filtro por bloqueio; ação de reagendar (P10) ou cancelar com motivo (P11) uma a uma — *aviso "N consultas em período bloqueado" na agenda; o aviso no Painel fica para as notificações (BL-44.1)*
+- [x] **31.3.2** Selo "Em bloqueio" nas consultas atingidas até serem resolvidas
 
 ### 31.4 Desfazer um bloqueio · BL-10.4
-- [ ] **31.4.1** Excluir ou encurtar o bloqueio; as consultas atingidas que ainda não foram mexidas voltam ao normal
+- [x] **31.4.1** Excluir ou encurtar o bloqueio; as consultas atingidas que ainda não foram mexidas voltam ao normal — *"atingida" é calculado, não gravado: voltam sem nenhum passo a mais*
 
 ### 31.T Testes
-- [ ] **31.T.1** A19 com 100% de ramos (dia sem expediente, bloqueio parcial, bloqueio de todos, virada de dia)
-- [ ] **31.T.2** e2e: bloquear férias → ver as atingidas → reagendar uma → desfazer o bloqueio
-- [ ] **31.T.3** Permissões (Recepção, Gestão) e auditoria das rotas novas
+- [x] **31.T.1** A19 com 100% de ramos (dia sem expediente, bloqueio parcial, bloqueio de todos, virada de dia)
+- [x] **31.T.2** e2e: bloquear férias → ver as atingidas → reagendar uma → desfazer o bloqueio — *`e2e/cenario11-bloqueios.spec.ts`, nos dois modos*
+- [x] **31.T.3** Permissões (Recepção, Gestão) e auditoria das rotas novas — *`medicos.editar` (Administrador, Recepção, Gestão); a matriz e o gatilho da auditoria cobrem as rotas e a tabela novas sozinhos; teste da trilha do bloqueio*
 
 ### 31.F Fechamento
-- [ ] **31.F.1** Telas em 375/768/1280, teclado e axe; sessão de uso; `docs/PR_FASE_31.md`; painel; backlog (BL-10 ✅); 👤 PR mesclado
+- [ ] **31.F.1** Telas em 375/768/1280, teclado e axe; sessão de uso; `docs/PR_FASE_31.md`; painel; backlog (BL-10 ✅); 👤 PR mesclado — *capturas nas 3 larguras e 2 temas conferidas; axe em `/consultas/bloqueios`; `docs/PR_FASE_31.md`; 👤 sessão de uso e merge*
 
 ## Fase 32 — BL-13 Pacientes sem CPF
 
@@ -1383,4 +1383,5 @@ flowchart LR
 | 17/11/2026 | Fase 29 | Auditoria: gatilho por tabela no banco (antes → depois na mesma transação, contexto por `SET LOCAL` no começo de toda transação, CPF mascarado, sem senha), leituras sensíveis gravadas antes da resposta, Configurações → Auditoria com filtros e CSV, histórico de acesso no paciente, relatório ao titular (imprimir/PDF), selo diário com cadeia de hash e conferência mensal. API 390 testes (97,8%), domínio 244 (96,5%), app 591 (91,6%); e2e modo API 23 + 1 pulado, navegador 139; 1 milhão de registros: consulta por paciente < 1 s; pacote 156,4 kB / 147,7 kB. Pendente: 👤 prazo de guarda com o jurídico |
 | 03/12/2026 | Fase 30 | Criptografia de campo (AES-256-GCM determinístico, índice cego para busca e unicidade, chave aberta pelo Cloud KMS; CPF, telefone e e-mail de pacientes e médicos), migração que cifra o que existe, cabeçalhos de segurança na API e no app (CSP estrito no `vercel.json`, conferido no e2e), TLS obrigatório com o banco, rotina `copia` (exportação diária com alerta), conferência de restauração (ensaio local ~1 s), minutas da política de guarda e do plano de incidente. Achados: a retenção A15 apagaria o prontuário (desligada na produção, BL-04.5); o zod 4 usava `new Function` (modo `jitless`); o gatilho da auditoria comparava valores mascarados (corrigido na `0006`); a busca por parte do CPF/telefone deixa de existir no modo API. API 410 testes (97,7%), domínio 244 (96,5%), app 594 (91,6%); e2e modo API 24 + 1 pulado, navegador 140; pacote 156,4 kB / 147,7 kB (sem mudança). Pendente: 👤 KMS, bucket das cópias, restauração no Cloud SQL, jurídico, `testssl.sh` |
 | 04/12/2026 | Encerramento 1 | Versão 2.0.0 (`release/2.0.0`, sobre a Fase 30): versão nos 4 pacotes, README ("Ambientes, login e LGPD"), `docs/RELEASE_2.0.0.md`, linha de base e lições. Achado: o workflow de publicação não tinha a produção, e com `SEMEAR=se-vazio` o contêiner de produção não subiria (a semeadura recusa `producao` e o `&&` para tudo). Corrigido: `producao` manual, só de tag `v*`, com aprovação do ambiente e `SEMEAR=nao`; seção 9 do `PUBLICACAO.md` com a **lista de liberação dos dados reais**. `actionlint` instalado e verde (inclusive a mudança da Fase 30). O painel da especificação estava todo ⬜ desde a Fase 22: atualizado. Checklist da Onda 1: 4 de 9 ✅, o resto depende de você |
+| 04/12/2026 | Fase 31 | Agenda por dia da semana e bloqueios (BL-10): horários em 7 dias × até 3 janelas no cadastro do médico (migração `0007` e v3 do navegador, conferidas contra o domínio nos 8 médicos de exemplo), A19 (janelas − bloqueios − consultas), bloqueios de um médico ou do hospital todo nos dois modos (7 rotas, `medicos.editar`, auditoria), consultas a reagendar com o selo "Em bloqueio" e o aviso na agenda, encurtar e desfazer (as consultas voltam sozinhas: "atingida" é calculado). D36 seguida como recomendada. 1º commit: a CI da `main` estava vermelha desde a 2.0.0 (o ensaio de restauração chamava o `pg_dump` 16 por um caminho que o runner não tem). Achados: (1) a tag `v2.0.0` aponta para o merge da Fase 30 (👤 mover para `4882936`); (2) a trilha da auditoria não era limpa entre os e2e do modo API: um cenário novo mudou a ordem e empurrou a leitura esperada para fora da 1ª página (o `reiniciar` de teste passa a limpar a trilha); (3) o pacote inicial subiu 4,0 kB na 1ª medição: o Painel puxava o serviço e os textos dos bloqueios por `useDados` e por um utilitário com texto — hooks e textos separados, ficou em +1,2 kB (157,6 kB; 149,2 kB no modo API). Domínio 263 testes (96,3%), app 607 (91,6%), API 422 (97,8%), contrato 61; e2e navegador 143, API 25 + 1 pulado. Desvios: horários no cadastro do médico (não numa tabela); feriado como bloqueio do hospital todo (Configurações → Feriados na 38.4.1); aviso no Painel fica para a BL-44.1 |
 | | | |

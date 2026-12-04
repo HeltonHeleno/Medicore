@@ -20,6 +20,7 @@ const ROTAS = [
   '/consultas/nova?pacienteId=pac-ana-silva&medicoId=med-paulo-mendes',
   '/consultas/con-hoje-1030',
   '/consultas/con-hoje-1200/editar',
+  '/consultas/bloqueios',
   '/perfil',
   '/leitos',
   '/leitos?setor=uti&situacao=livre',

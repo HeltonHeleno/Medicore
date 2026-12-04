@@ -16,6 +16,7 @@ const CORES: Partial<Record<TipoAtividade, string>> = {
   atendimento_reaberto: 'bg-warning',
   dispensacao_estornada: 'bg-warning',
   consulta_faltou: 'bg-warning',
+  agenda_bloqueada: 'bg-warning',
   paciente_internado: 'bg-primary',
   paciente_transferido: 'bg-primary',
   alta_registrada: 'bg-primary',

@@ -23,14 +23,36 @@ describe('textos dos cadastros', () => {
   });
 
   it('resumo da disponibilidade: dias seguidos com "a", soltos com vírgula', () => {
-    const base = { inicio: '08:00', fim: '12:00', duracaoPadraoMin: 30 as const };
-    expect(resumirDisponibilidade({ ...base, diasSemana: [5, 1, 2, 3, 4] })).toBe(
-      'Seg a Sex · 08:00–12:00',
+    const j = [{ inicio: '08:00', fim: '12:00' }];
+    const com = (dias: number[], janelas = j) => ({
+      semana: Array.from({ length: 7 }, (_, d) => (dias.includes(d) ? janelas : [])),
+      duracaoPadraoMin: 30 as const,
+    });
+    expect(resumirDisponibilidade(com([5, 1, 2, 3, 4]))).toBe('Seg a Sex · 08:00–12:00');
+    expect(resumirDisponibilidade(com([1, 3, 5]))).toBe('Seg, Qua, Sex · 08:00–12:00');
+    expect(resumirDisponibilidade(com([2, 3]))).toBe('Ter, Qua · 08:00–12:00');
+    // Duas janelas: do começo da primeira ao fim da última.
+    expect(resumirDisponibilidade(com([1], [...j, { inicio: '13:00', fim: '17:00' }]))).toBe(
+      'Seg · 08:00–17:00',
     );
-    expect(resumirDisponibilidade({ ...base, diasSemana: [1, 3, 5] })).toBe(
-      'Seg, Qua, Sex · 08:00–12:00',
+  });
+
+  it('resumo da disponibilidade: horários diferentes por dia (Fase 31) e sem atendimento', () => {
+    const semana = [
+      [],
+      [{ inicio: '08:00', fim: '12:00' }],
+      [{ inicio: '13:00', fim: '18:00' }],
+      [],
+      [],
+      [],
+      [],
+    ];
+    expect(resumirDisponibilidade({ semana, duracaoPadraoMin: 30 })).toBe(
+      'Seg, Ter · horário varia por dia',
     );
-    expect(resumirDisponibilidade({ ...base, diasSemana: [2, 3] })).toBe('Ter, Qua · 08:00–12:00');
+    expect(
+      resumirDisponibilidade({ semana: [[], [], [], [], [], [], []], duracaoPadraoMin: 30 }),
+    ).toBe('Não atende');
   });
 
   it('departamento: nome pelo id; id desconhecido volta como veio', () => {

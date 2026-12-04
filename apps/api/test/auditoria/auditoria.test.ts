@@ -174,6 +174,37 @@ describe('gravações (BL-03.1)', () => {
     expect(await trilha(sql`entidade = 'atividades'`)).toEqual([]);
   });
 
+  it('bloqueio de agenda (Fase 31): inclusão e exclusão com quem fez; a consulta não muda', async () => {
+    const c = await entrar('recepcao');
+    const criado = await pedir(c, 'POST', '/bloqueios', {
+      payload: {
+        medicoId: 'med-paulo-mendes',
+        de: '2026-11-30',
+        ate: '2026-12-04',
+        motivo: 'ferias',
+      },
+    });
+    expect(criado.statusCode).toBe(201);
+    const { bloqueio } = criado.json() as { bloqueio: { id: string; versao: number } };
+    const [inclusao] = await trilha(
+      sql`entidade = 'bloqueios_agenda' and acao = 'inclusao' and registro_id = ${bloqueio.id}`,
+    );
+    expect(inclusao).toMatchObject({ usuario_id: 'usu-demo-recepcao', paciente_id: null });
+    expect(inclusao!.campos!.motivo).toEqual({ antes: null, depois: 'ferias' });
+    // R-AG2: nenhuma consulta foi alterada por causa do bloqueio.
+    expect(await trilha(sql`entidade = 'consultas'`)).toEqual([]);
+
+    const desfeito = await pedir(c, 'POST', `/bloqueios/${bloqueio.id}/desfazer`, {
+      payload: { motivo: 'Férias adiadas' },
+      headers: { 'if-match': `"v${bloqueio.versao}"` },
+    });
+    expect(desfeito.statusCode).toBe(204);
+    const [exclusao] = await trilha(
+      sql`entidade = 'bloqueios_agenda' and acao = 'exclusao' and registro_id = ${bloqueio.id}`,
+    );
+    expect(exclusao).toMatchObject({ usuario_id: 'usu-demo-recepcao' });
+  });
+
   it('listas que só crescem gravam só o que entrou', async () => {
     const [i] = (
       await b.dono.execute<{ id: string; n: number }>(

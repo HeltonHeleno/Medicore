@@ -29,9 +29,19 @@ const entrada = (extra: Partial<EntradaMedico> = {}): EntradaMedico => ({
   telefone: '(11) 3333-4444',
   email: 'Clara.Antunes@Exemplo.com',
   disponibilidade: {
-    diasSemana: [5, 1, 3, 1],
-    inicio: '08:00',
-    fim: '12:00',
+    // Fase 31: seg, qua e sex de manhã; as janelas da segunda chegam fora de ordem.
+    semana: [
+      [],
+      [
+        { inicio: '10:00', fim: '12:00' },
+        { inicio: '08:00', fim: '09:30' },
+      ],
+      [],
+      [{ inicio: '08:00', fim: '12:00' }],
+      [],
+      [{ inicio: '08:00', fim: '12:00' }],
+      [],
+    ],
     duracaoPadraoMin: 30,
   },
   ...extra,
@@ -44,7 +54,7 @@ const entrada = (extra: Partial<EntradaMedico> = {}): EntradaMedico => ({
 const paulo = () => semearMedicos().find((m) => m.id === 'med-paulo-mendes')!;
 const pauloSemSexta = (): Disponibilidade => ({
   ...paulo().disponibilidade,
-  diasSemana: [1, 2, 3, 4],
+  semana: paulo().disponibilidade.semana.map((janelas, dia) => (dia === 5 ? [] : janelas)),
 });
 const entradaPaulo = (disp = pauloSemSexta()): EntradaMedico => {
   const { nome, tratamento, crm, departamentoId, telefone, email } = paulo();
@@ -55,7 +65,7 @@ const entradaPaulo = (disp = pauloSemSexta()): EntradaMedico => {
     departamentoId,
     telefone,
     email,
-    disponibilidade: { ...disp, diasSemana: [...disp.diasSemana] },
+    disponibilidade: { ...disp, semana: disp.semana.map((janelas) => [...janelas]) },
   };
 };
 
@@ -70,14 +80,17 @@ const agendarSexta = () =>
   });
 
 describe('P6 — cadastrar médico', () => {
-  it('normaliza, ordena os dias e registra a atividade', async () => {
+  it('normaliza, ordena as janelas de cada dia e registra a atividade', async () => {
     const m = await criarMedico(entrada());
     expect(m).toMatchObject({
       email: 'clara.antunes@exemplo.com',
       telefone: '1133334444',
       versao: 1,
     });
-    expect(m.disponibilidade.diasSemana).toEqual([1, 3, 5]);
+    expect(m.disponibilidade.semana[1]).toEqual([
+      { inicio: '08:00', fim: '09:30' },
+      { inicio: '10:00', fim: '12:00' },
+    ]);
     expect(await obterMedico(m.id)).toEqual(m);
     expect((await listarAtividades({ limite: 1 }))[0].descricao).toBe(
       'Dra. Clara Antunes entrou na equipe de Pediatria',
@@ -98,16 +111,27 @@ describe('P6 — cadastrar médico', () => {
     expect(erro).toMatchObject({ codigo: 'email_duplicado', campo: 'email' });
   });
 
-  it('R-M4: pausa fora do expediente é recusada', async () => {
+  it('R-AG1: janelas sobrepostas no mesmo dia são recusadas', async () => {
     const disp = {
-      diasSemana: [1],
-      inicio: '08:00',
-      fim: '12:00',
-      pausa: { inicio: '11:30', fim: '12:30' },
+      semana: [
+        [],
+        [
+          { inicio: '08:00', fim: '12:00' },
+          { inicio: '11:30', fim: '14:00' },
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+      ],
       duracaoPadraoMin: 30,
     };
     const erro = await erroDe(criarMedico(entrada({ disponibilidade: disp })));
     expect(erro.name).toBe('ErroValidacao');
+    expect(erro).toMatchObject({
+      campos: { 'disponibilidade.semana.1.1.inicio': 'Esta janela se sobrepõe à anterior' },
+    });
   });
 });
 
@@ -128,10 +152,21 @@ describe('P7 — editar médico', () => {
     expect((await ler.consulta(consulta.id))?.status).toBe('agendada');
   });
 
-  it('pode remover a pausa', async () => {
-    const { pausa: _, ...semPausa } = pauloSemSexta();
+  it('pode juntar as duas janelas (tirar a pausa) e mudar um dia só', async () => {
+    const disp = pauloSemSexta();
+    const semPausa: Disponibilidade = {
+      ...disp,
+      semana: disp.semana.map((janelas, dia) =>
+        dia === 3
+          ? [{ inicio: '13:00', fim: '19:00' }]
+          : janelas.length
+            ? [{ inicio: '08:00', fim: '17:00' }]
+            : [],
+      ),
+    };
     const { medico } = await atualizarMedico('med-paulo-mendes', entradaPaulo(semPausa), 1);
-    expect(medico.disponibilidade.pausa).toBeUndefined();
+    expect(medico.disponibilidade.semana[1]).toEqual([{ inicio: '08:00', fim: '17:00' }]);
+    expect(medico.disponibilidade.semana[3]).toEqual([{ inicio: '13:00', fim: '19:00' }]);
   });
 
   it('R-G1: versão desatualizada', async () => {

@@ -203,6 +203,14 @@ export const t = {
     pausaInvalida: 'O fim da pausa deve ser depois do início',
     pausaForaExpediente: 'A pausa deve estar dentro do expediente',
     expedienteCurto: 'O expediente é menor que a duração de uma consulta',
+    // Fase 31 (R-AG1): janelas por dia da semana e bloqueios.
+    janelaFimAntesInicio: 'O fim deve ser depois do início',
+    janelaCurta: 'A janela é menor que a duração de uma consulta',
+    janelasSobrepostas: 'Esta janela se sobrepõe à anterior',
+    maxJanelas: (n: number) => `No máximo ${n} janelas por dia`,
+    bloqueioFimAntesInicio: 'O fim do bloqueio deve ser depois do início',
+    bloqueioNoPassado: 'O bloqueio precisa terminar depois de agora',
+    bloqueioLongo: (dias: number) => `Um bloqueio pode ter no máximo ${dias} dias`,
     duracaoInvalida: 'A duração deve ser de 5 a 120 minutos, em múltiplos de 5',
     // Módulos operacionais (Fase 15)
     instanteInvalido: 'Informe data e hora válidas',
@@ -240,6 +248,7 @@ export const t = {
     pacienteNaoEncontrado: 'Paciente não encontrado',
     medicoNaoEncontrado: 'Médico não encontrado',
     consultaNaoEncontrada: 'Consulta não encontrada',
+    bloqueioNaoEncontrado: 'Bloqueio não encontrado',
     internacaoNaoEncontrada: 'Internação não encontrada',
     leitoNaoEncontrado: 'Leito não encontrado',
     atendimentoNaoEncontrado: 'Atendimento não encontrado',
@@ -271,6 +280,7 @@ export const t = {
     horarioPassado: 'Escolha um horário que ainda não passou',
     foraExpediente: 'Fora do horário de atendimento do médico',
     pausa: 'Este horário cruza a pausa do médico',
+    bloqueio: 'A agenda do médico está bloqueada neste horário',
     antecedenciaMaxima: (dias: number) => `Agendamentos só até ${dias} dias à frente`,
     medicoOcupado: 'O médico já tem consulta neste horário',
     pacienteOcupado: 'O paciente já tem consulta neste horário',
@@ -374,6 +384,8 @@ export const t = {
   /** Nome acessível que começa pelo texto visível (WCAG 2.5.3): "Seg, segunda-feira". */
   diaBotao: (curto: string, longo: string) => `${curto}, ${longo}`,
   diasAte: (de: string, ate: string) => `${de} a ${ate}`,
+  horarioVariaPorDia: 'horário varia por dia',
+  naoAtende: 'Não atende',
 
   erro: {
     carregar: 'Não foi possível carregar os dados.',
@@ -697,7 +709,7 @@ export const t = {
       lotacao: 'Lotação',
       disponibilidade: 'Disponibilidade',
       disponibilidadeDescricao:
-        'Dias e horários em que o médico atende. Define os horários oferecidos no agendamento.',
+        'Horários de atendimento em cada dia da semana (até 3 por dia). Definem os horários oferecidos no agendamento.',
     },
     campos: {
       tratamento: 'Tratamento',
@@ -714,6 +726,17 @@ export const t = {
       temPausa: 'Tem pausa (ex.: almoço)',
       pausaInicio: 'Início da pausa',
       pausaFim: 'Fim da pausa',
+      // Fase 31 (D36): janelas por dia da semana.
+      horariosPorDia: 'Horários por dia',
+      atende: 'Atende',
+      inicioJanela: 'Início',
+      fimJanela: 'Fim',
+      janela: (dia: string, n: number, campo: string) => `${dia}, horário ${n}: ${campo}`,
+      adicionarJanela: 'Adicionar horário',
+      adicionarJanelaEm: (dia: string) => `Adicionar horário, ${dia}`,
+      removerJanela: (dia: string, n: number) => `Remover o horário ${n}, ${dia}`,
+      copiarDiasUteis: 'Copiar para terça a sexta',
+      copiados: 'Horários da segunda copiados para terça a sexta.',
       duracao: 'Duração padrão da consulta',
       minutos: (n: number) => `${n} minutos`,
     },
@@ -722,7 +745,9 @@ export const t = {
       semDias: 'Selecione os dias e os horários para ver a prévia.',
       pausa: (inicio: string, fim: string) => `pausa ${inicio}–${fim}`,
       horarios: (n: number, duracao: number) =>
-        n === 1 ? `1 horário de ${duracao} min por dia` : `${n} horários de ${duracao} min por dia`,
+        n === 1
+          ? `1 horário de ${duracao} min por semana`
+          : `${n} horários de ${duracao} min por semana`,
     },
     salvar: 'Salvar',
     salvando: 'Salvando…',
@@ -834,6 +859,15 @@ export const t = {
     vazioFiltros: 'Nenhuma consulta com estes filtros.',
     legendaLista: 'Consultas',
     aguardandoRegistro: 'Aguardando registro',
+    // Fase 31 (BL-10.3)
+    emBloqueio: 'Em bloqueio: reagendar',
+    emBloqueioDetalhe:
+      'A agenda do médico está bloqueada neste horário. Reagende ou cancele esta consulta.',
+    atingidasAviso: (n: number) =>
+      n === 1 ? '1 consulta em período bloqueado' : `${n} consultas em período bloqueado`,
+    verAtingidas: 'Ver e reagendar',
+    bloqueiosLink: 'Bloqueios',
+    bloqueiosTitulo: 'Bloqueios da agenda',
     possuiAlergias: 'Possui alergias',
     tipos: {
       primeira_vez: 'Primeira vez',
@@ -876,6 +910,7 @@ export const t = {
       'Paciente desmarcou',
       'Médico indisponível',
       'Remarcação solicitada',
+      'Agenda bloqueada',
       'Outro',
     ],
     sugestoes: 'Sugestões',
@@ -933,6 +968,7 @@ export const t = {
       medico_ocupado: 'Ocupado',
       paciente_ocupado: 'Paciente já tem consulta',
       fora_expediente: 'Fora do expediente',
+      bloqueio: 'Agenda bloqueada',
     },
     agendar: 'Agendar',
     salvarReagendamento: 'Salvar novo horário',
