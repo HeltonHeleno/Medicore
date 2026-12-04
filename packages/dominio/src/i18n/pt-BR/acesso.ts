@@ -14,6 +14,7 @@ export const ta = {
     'usuarios.administrar': 'administrar usuários',
     'pacientes.editar': 'cadastrar ou editar pacientes',
     'pacientes.verCpf': 'ver o CPF completo',
+    'pacientes.unir': 'unir cadastros do mesmo paciente',
     'medicos.editar': 'cadastrar ou editar médicos',
     'agenda.editar': 'agendar ou alterar consultas',
     'emergencia.chegada': 'registrar chegadas na emergência',

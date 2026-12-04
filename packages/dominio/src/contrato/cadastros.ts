@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import { MOTIVOS_BLOQUEIO } from '../types/bloqueio';
+import { MOTIVOS_SEM_DOCUMENTO, TIPOS_DOCUMENTO, TIPOS_IDENTIFICACAO } from '../types/paciente';
 import { comOrdenacao, filtroStatus } from './lista';
 
 // ───────────────────────── peças comuns ─────────────────────────
@@ -56,7 +57,26 @@ export const paciente = z.object({
   ...inativavel,
   nome: z.string(),
   nomeSocial: z.string().optional(),
-  cpf: z.string(),
+  cpf: z.string().optional(),
+  /** Fase 32 (D37): documento principal quando não é o CPF. */
+  documento: z
+    .object({
+      tipo: z.enum(TIPOS_DOCUMENTO),
+      numero: z.string(),
+      paisEmissor: z.string().optional(),
+    })
+    .optional(),
+  semDocumento: z
+    .object({
+      motivo: z.enum(MOTIVOS_SEM_DOCUMENTO),
+      descricao: z.string().optional(),
+      idadeEstimada: z.boolean().optional(),
+      horaNascimento: z.string().optional(),
+      atendimentoId: z.string().optional(),
+    })
+    .optional(),
+  maeId: z.string().optional(),
+  unidoA: z.object({ pacienteId: z.string(), em: instante }).optional(),
   dataNascimento: data,
   sexo: z.enum(['feminino', 'masculino', 'outro', 'nao_informado']),
   telefone: z.string(),
@@ -72,7 +92,12 @@ export const paciente = z.object({
     }),
   ]),
   responsavel: z
-    .object({ nome: z.string(), cpf: z.string(), parentesco: z.string(), telefone: z.string() })
+    .object({
+      nome: z.string(),
+      cpf: z.string().optional(),
+      parentesco: z.string(),
+      telefone: z.string(),
+    })
     .optional(),
   tipoSanguineo: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']).optional(),
   alergias: z.string().optional(),
@@ -80,7 +105,7 @@ export const paciente = z.object({
     .object({ nome: z.string(), telefone: z.string(), parentesco: z.string() })
     .optional(),
   observacoes: z.string().optional(),
-  consentimentoLgpd: z.object({ aceito: z.literal(true), em: instante }),
+  consentimentoLgpd: z.object({ aceito: z.literal(true), em: instante }).optional(),
   obito: z
     .object({
       em: instante,
@@ -93,6 +118,7 @@ export const pacienteResumo = z.object({
   id: z.string(),
   nomeExibicao: z.string(),
   cpfMascarado: z.string(),
+  identificacao: z.enum(TIPOS_IDENTIFICACAO).optional(),
   idade: z.number().int(),
   telefone: z.string(),
   convenioNome: z.string(),
@@ -268,4 +294,34 @@ export const atividade = z.object({
 export const indicadoresCadastros = z.object({
   pacientesAtivos: z.number().int(),
   medicosPlantao: z.number().int(),
+});
+
+// ───────────────────────── Fase 32 (BL-13) ─────────────────────────
+
+export const duplicadoSugerido = z.object({
+  pacienteId: z.string(),
+  motivo: z.enum(['documento', 'nome_nascimento']),
+  semelhanca: z.number(),
+  nomeExibicao: z.string(),
+  dataNascimento: data,
+  documento: z.string(),
+  ativo: z.boolean(),
+});
+
+const ladoUniao = z.enum(['manter', 'outro']);
+
+export const previaUniao = z.object({
+  manter: paciente,
+  outro: paciente,
+  divergentes: z.array(z.string()),
+  padrao: z.record(z.string(), ladoUniao),
+  resumo: z.object({
+    consultas: z.number().int(),
+    internacoes: z.number().int(),
+    atendimentos: z.number().int(),
+    dispensacoes: z.number().int(),
+    solicitacoes: z.number().int(),
+    filhos: z.number().int(),
+  }),
+  conflitos: z.array(z.object({ tipo: z.string(), manter: z.string(), outro: z.string() })),
 });

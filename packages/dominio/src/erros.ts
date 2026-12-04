@@ -27,6 +27,8 @@ export class ErroValidacao extends Error {
 /** Códigos de conflito, para a tela decidir onde e como mostrar (E-02, E-03, E-04). */
 export type CodigoConflito =
   | 'cpf_duplicado'
+  /** Fase 32 (R-ID1): o mesmo tipo + número de documento em outro cadastro. */
+  | 'documento_duplicado'
   | 'crm_duplicado'
   | 'email_duplicado'
   | 'paciente_inativo'
