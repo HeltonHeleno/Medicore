@@ -19,14 +19,15 @@ import { conferirRestauracao, contarTabelas } from '../../src/seguranca/conferir
 import { criarBancoDeTeste, type BancoDeTeste } from '../apoio/banco';
 
 /**
- * O `pg_dump` precisa ser da versão do servidor (16) ou mais nova. Ordem: `PG_BIN`, as pastas do
- * Debian/Ubuntu (da mais nova para a 16) e, por fim, o `PATH`. Na CI, o passo "Cliente do
+ * O `pg_dump` precisa ser da versão do servidor (16), de preferência. Ordem: `PG_BIN`, as pastas
+ * do Debian/Ubuntu (da 16 para as mais novas) e, por fim, o `PATH`. Na CI, o passo "Cliente do
  * PostgreSQL 16" instala o pacote (o runner não traz).
  */
 function pastaDosBinarios(): string {
   const candidatas = [
     process.env.PG_BIN,
-    ...[18, 17, 16].map((v) => `/usr/lib/postgresql/${v}/bin`),
+    // Da versão do servidor (16) para cima: um `pg_dump` mais novo grava comandos que o 16 recusa.
+    ...[16, 17, 18].map((v) => `/usr/lib/postgresql/${v}/bin`),
   ].filter((p): p is string => Boolean(p));
   const achada = candidatas.find((p) => existsSync(join(p, 'pg_dump')));
   if (achada) return achada;
