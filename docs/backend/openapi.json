@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MediCore API",
-    "version": "1.2.0",
+    "version": "2.0.0",
     "description": "API do MediCore (D24). Erros no formato do contrato: `{ codigo, … }`. Gravações exigem `If-Match` com a versão lida (R-API1). Desde a Fase 28, as rotas pedem a sessão (cookie `medicore_sessao`, de `POST /auth/entrar`) e as gravações, o cabeçalho `X-CSRF-Token`."
   },
   "components": {
@@ -4906,48 +4906,38 @@
                   "disponibilidade": {
                     "type": "object",
                     "properties": {
-                      "diasSemana": {
-                        "minItems": 1,
+                      "semana": {
+                        "minItems": 7,
+                        "maxItems": 7,
                         "type": "array",
                         "items": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 6
-                        }
-                      },
-                      "inicio": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-                      },
-                      "fim": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-                      },
-                      "pausa": {
-                        "type": "object",
-                        "properties": {
-                          "inicio": {
-                            "type": "string",
-                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-                          },
-                          "fim": {
-                            "type": "string",
-                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "inicio": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                              },
+                              "fim": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                              }
+                            },
+                            "required": [
+                              "inicio",
+                              "fim"
+                            ]
                           }
-                        },
-                        "required": [
-                          "inicio",
-                          "fim"
-                        ]
+                        }
                       },
                       "duracaoPadraoMin": {
                         "type": "number"
                       }
                     },
                     "required": [
-                      "diasSemana",
-                      "inicio",
-                      "fim",
+                      "semana",
                       "duracaoPadraoMin"
                     ]
                   }
@@ -5039,35 +5029,29 @@
                     "disponibilidade": {
                       "type": "object",
                       "properties": {
-                        "diasSemana": {
+                        "semana": {
+                          "minItems": 7,
+                          "maxItems": 7,
                           "type": "array",
                           "items": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 6
-                          }
-                        },
-                        "inicio": {
-                          "type": "string"
-                        },
-                        "fim": {
-                          "type": "string"
-                        },
-                        "pausa": {
-                          "type": "object",
-                          "properties": {
-                            "inicio": {
-                              "type": "string"
-                            },
-                            "fim": {
-                              "type": "string"
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "inicio": {
+                                  "type": "string"
+                                },
+                                "fim": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "inicio",
+                                "fim"
+                              ],
+                              "additionalProperties": false
                             }
-                          },
-                          "required": [
-                            "inicio",
-                            "fim"
-                          ],
-                          "additionalProperties": false
+                          }
                         },
                         "duracaoPadraoMin": {
                           "type": "integer",
@@ -5076,9 +5060,7 @@
                         }
                       },
                       "required": [
-                        "diasSemana",
-                        "inicio",
-                        "fim",
+                        "semana",
                         "duracaoPadraoMin"
                       ],
                       "additionalProperties": false
@@ -5195,35 +5177,29 @@
                     "disponibilidade": {
                       "type": "object",
                       "properties": {
-                        "diasSemana": {
+                        "semana": {
+                          "minItems": 7,
+                          "maxItems": 7,
                           "type": "array",
                           "items": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 6
-                          }
-                        },
-                        "inicio": {
-                          "type": "string"
-                        },
-                        "fim": {
-                          "type": "string"
-                        },
-                        "pausa": {
-                          "type": "object",
-                          "properties": {
-                            "inicio": {
-                              "type": "string"
-                            },
-                            "fim": {
-                              "type": "string"
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "inicio": {
+                                  "type": "string"
+                                },
+                                "fim": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "inicio",
+                                "fim"
+                              ],
+                              "additionalProperties": false
                             }
-                          },
-                          "required": [
-                            "inicio",
-                            "fim"
-                          ],
-                          "additionalProperties": false
+                          }
                         },
                         "duracaoPadraoMin": {
                           "type": "integer",
@@ -5232,9 +5208,7 @@
                         }
                       },
                       "required": [
-                        "diasSemana",
-                        "inicio",
-                        "fim",
+                        "semana",
                         "duracaoPadraoMin"
                       ],
                       "additionalProperties": false
@@ -5340,48 +5314,38 @@
                   "disponibilidade": {
                     "type": "object",
                     "properties": {
-                      "diasSemana": {
-                        "minItems": 1,
+                      "semana": {
+                        "minItems": 7,
+                        "maxItems": 7,
                         "type": "array",
                         "items": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 6
-                        }
-                      },
-                      "inicio": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-                      },
-                      "fim": {
-                        "type": "string",
-                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-                      },
-                      "pausa": {
-                        "type": "object",
-                        "properties": {
-                          "inicio": {
-                            "type": "string",
-                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
-                          },
-                          "fim": {
-                            "type": "string",
-                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                          "maxItems": 3,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "inicio": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                              },
+                              "fim": {
+                                "type": "string",
+                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                              }
+                            },
+                            "required": [
+                              "inicio",
+                              "fim"
+                            ]
                           }
-                        },
-                        "required": [
-                          "inicio",
-                          "fim"
-                        ]
+                        }
                       },
                       "duracaoPadraoMin": {
                         "type": "number"
                       }
                     },
                     "required": [
-                      "diasSemana",
-                      "inicio",
-                      "fim",
+                      "semana",
                       "duracaoPadraoMin"
                     ]
                   }
@@ -5486,35 +5450,29 @@
                         "disponibilidade": {
                           "type": "object",
                           "properties": {
-                            "diasSemana": {
+                            "semana": {
+                              "minItems": 7,
+                              "maxItems": 7,
                               "type": "array",
                               "items": {
-                                "type": "integer",
-                                "minimum": 0,
-                                "maximum": 6
-                              }
-                            },
-                            "inicio": {
-                              "type": "string"
-                            },
-                            "fim": {
-                              "type": "string"
-                            },
-                            "pausa": {
-                              "type": "object",
-                              "properties": {
-                                "inicio": {
-                                  "type": "string"
-                                },
-                                "fim": {
-                                  "type": "string"
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "inicio": {
+                                      "type": "string"
+                                    },
+                                    "fim": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "inicio",
+                                    "fim"
+                                  ],
+                                  "additionalProperties": false
                                 }
-                              },
-                              "required": [
-                                "inicio",
-                                "fim"
-                              ],
-                              "additionalProperties": false
+                              }
                             },
                             "duracaoPadraoMin": {
                               "type": "integer",
@@ -5523,9 +5481,7 @@
                             }
                           },
                           "required": [
-                            "diasSemana",
-                            "inicio",
-                            "fim",
+                            "semana",
                             "duracaoPadraoMin"
                           ],
                           "additionalProperties": false
@@ -5815,34 +5771,28 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "diasSemana": {
+                  "semana": {
+                    "minItems": 7,
+                    "maxItems": 7,
                     "type": "array",
                     "items": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 6
-                    }
-                  },
-                  "inicio": {
-                    "type": "string"
-                  },
-                  "fim": {
-                    "type": "string"
-                  },
-                  "pausa": {
-                    "type": "object",
-                    "properties": {
-                      "inicio": {
-                        "type": "string"
-                      },
-                      "fim": {
-                        "type": "string"
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "inicio": {
+                            "type": "string"
+                          },
+                          "fim": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "inicio",
+                          "fim"
+                        ]
                       }
-                    },
-                    "required": [
-                      "inicio",
-                      "fim"
-                    ]
+                    }
                   },
                   "duracaoPadraoMin": {
                     "type": "integer",
@@ -5851,9 +5801,7 @@
                   }
                 },
                 "required": [
-                  "diasSemana",
-                  "inicio",
-                  "fim",
+                  "semana",
                   "duracaoPadraoMin"
                 ]
               }
@@ -6154,35 +6102,29 @@
                     "disponibilidade": {
                       "type": "object",
                       "properties": {
-                        "diasSemana": {
+                        "semana": {
+                          "minItems": 7,
+                          "maxItems": 7,
                           "type": "array",
                           "items": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 6
-                          }
-                        },
-                        "inicio": {
-                          "type": "string"
-                        },
-                        "fim": {
-                          "type": "string"
-                        },
-                        "pausa": {
-                          "type": "object",
-                          "properties": {
-                            "inicio": {
-                              "type": "string"
-                            },
-                            "fim": {
-                              "type": "string"
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "inicio": {
+                                  "type": "string"
+                                },
+                                "fim": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "inicio",
+                                "fim"
+                              ],
+                              "additionalProperties": false
                             }
-                          },
-                          "required": [
-                            "inicio",
-                            "fim"
-                          ],
-                          "additionalProperties": false
+                          }
                         },
                         "duracaoPadraoMin": {
                           "type": "integer",
@@ -6191,9 +6133,7 @@
                         }
                       },
                       "required": [
-                        "diasSemana",
-                        "inicio",
-                        "fim",
+                        "semana",
                         "duracaoPadraoMin"
                       ],
                       "additionalProperties": false
@@ -6310,35 +6250,29 @@
                     "disponibilidade": {
                       "type": "object",
                       "properties": {
-                        "diasSemana": {
+                        "semana": {
+                          "minItems": 7,
+                          "maxItems": 7,
                           "type": "array",
                           "items": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 6
-                          }
-                        },
-                        "inicio": {
-                          "type": "string"
-                        },
-                        "fim": {
-                          "type": "string"
-                        },
-                        "pausa": {
-                          "type": "object",
-                          "properties": {
-                            "inicio": {
-                              "type": "string"
-                            },
-                            "fim": {
-                              "type": "string"
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "inicio": {
+                                  "type": "string"
+                                },
+                                "fim": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "inicio",
+                                "fim"
+                              ],
+                              "additionalProperties": false
                             }
-                          },
-                          "required": [
-                            "inicio",
-                            "fim"
-                          ],
-                          "additionalProperties": false
+                          }
                         },
                         "duracaoPadraoMin": {
                           "type": "integer",
@@ -6347,9 +6281,7 @@
                         }
                       },
                       "required": [
-                        "diasSemana",
-                        "inicio",
-                        "fim",
+                        "semana",
                         "duracaoPadraoMin"
                       ],
                       "additionalProperties": false
@@ -6580,6 +6512,9 @@
                       },
                       "atrasada": {
                         "type": "boolean"
+                      },
+                      "emBloqueio": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -6783,6 +6718,9 @@
                     },
                     "atrasada": {
                       "type": "boolean"
+                    },
+                    "emBloqueio": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -6942,6 +6880,9 @@
                       "description": "Data e hora em ISO 8601, UTC"
                     },
                     "atrasada": {
+                      "type": "boolean"
+                    },
+                    "emBloqueio": {
                       "type": "boolean"
                     }
                   },
@@ -7155,6 +7096,9 @@
                     },
                     "atrasada": {
                       "type": "boolean"
+                    },
+                    "emBloqueio": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -7262,7 +7206,8 @@
                           "pausa",
                           "medico_ocupado",
                           "paciente_ocupado",
-                          "fora_expediente"
+                          "fora_expediente",
+                          "bloqueio"
                         ]
                       }
                     },
@@ -7507,6 +7452,9 @@
                     },
                     "atrasada": {
                       "type": "boolean"
+                    },
+                    "emBloqueio": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -7667,6 +7615,9 @@
                       "description": "Data e hora em ISO 8601, UTC"
                     },
                     "atrasada": {
+                      "type": "boolean"
+                    },
+                    "emBloqueio": {
                       "type": "boolean"
                     }
                   },
@@ -7829,6 +7780,9 @@
                     },
                     "atrasada": {
                       "type": "boolean"
+                    },
+                    "emBloqueio": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -7913,6 +7867,827 @@
                     "total"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bloqueios": {
+      "get": {
+        "summary": "BL-10.2: bloqueios em ordem de início (padrão: os que ainda não terminaram)",
+        "tags": [
+          "agenda"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "vigentes",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "criadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "atualizadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "medicoId": {
+                        "description": "null = o hospital todo",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "inicio": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "fim": {
+                        "type": "string",
+                        "description": "Exclusivo"
+                      },
+                      "motivo": {
+                        "type": "string",
+                        "enum": [
+                          "ferias",
+                          "congresso",
+                          "feriado",
+                          "outro"
+                        ]
+                      },
+                      "observacao": {
+                        "type": "string"
+                      },
+                      "autor": {
+                        "type": "string"
+                      },
+                      "autorId": {
+                        "type": "string"
+                      },
+                      "medicoNome": {
+                        "type": "string"
+                      },
+                      "consultasAtingidas": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "criadoEm",
+                      "atualizadoEm",
+                      "versao",
+                      "medicoId",
+                      "inicio",
+                      "fim",
+                      "motivo",
+                      "autor",
+                      "consultasAtingidas"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "BL-10.2: bloquear a agenda; nenhuma consulta é cancelada (R-AG2)",
+        "tags": [
+          "agenda"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "medicoId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "de": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "horaDe": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "ate": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "horaAte": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "ferias",
+                      "congresso",
+                      "feriado",
+                      "outro"
+                    ]
+                  },
+                  "observacao": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "medicoId",
+                  "de",
+                  "ate",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bloqueio": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "criadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "atualizadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "versao": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "medicoId": {
+                          "description": "null = o hospital todo",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "inicio": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "fim": {
+                          "type": "string",
+                          "description": "Exclusivo"
+                        },
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "ferias",
+                            "congresso",
+                            "feriado",
+                            "outro"
+                          ]
+                        },
+                        "observacao": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "criadoEm",
+                        "atualizadoEm",
+                        "versao",
+                        "medicoId",
+                        "inicio",
+                        "fim",
+                        "motivo",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "consultasAtingidas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "bloqueio",
+                    "consultasAtingidas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bloqueios/{id}": {
+      "get": {
+        "tags": [
+          "agenda"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "medicoId": {
+                      "description": "null = o hospital todo",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "inicio": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "fim": {
+                      "type": "string",
+                      "description": "Exclusivo"
+                    },
+                    "motivo": {
+                      "type": "string",
+                      "enum": [
+                        "ferias",
+                        "congresso",
+                        "feriado",
+                        "outro"
+                      ]
+                    },
+                    "observacao": {
+                      "type": "string"
+                    },
+                    "autor": {
+                      "type": "string"
+                    },
+                    "autorId": {
+                      "type": "string"
+                    },
+                    "medicoNome": {
+                      "type": "string"
+                    },
+                    "consultasAtingidas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "medicoId",
+                    "inicio",
+                    "fim",
+                    "motivo",
+                    "autor",
+                    "consultasAtingidas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "BL-10.4: encurtar ou corrigir (If-Match obrigatório)",
+        "tags": [
+          "agenda"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "medicoId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "de": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "horaDe": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "ate": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "horaAte": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "ferias",
+                      "congresso",
+                      "feriado",
+                      "outro"
+                    ]
+                  },
+                  "observacao": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "medicoId",
+                  "de",
+                  "ate",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bloqueio": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "criadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "atualizadoEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "versao": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        },
+                        "medicoId": {
+                          "description": "null = o hospital todo",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "inicio": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "fim": {
+                          "type": "string",
+                          "description": "Exclusivo"
+                        },
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "ferias",
+                            "congresso",
+                            "feriado",
+                            "outro"
+                          ]
+                        },
+                        "observacao": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "criadoEm",
+                        "atualizadoEm",
+                        "versao",
+                        "medicoId",
+                        "inicio",
+                        "fim",
+                        "motivo",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "consultasAtingidas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "bloqueio",
+                    "consultasAtingidas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bloqueios/previa": {
+      "post": {
+        "summary": "BL-10.2 passo 1: quantas consultas o bloqueio atingiria (nada é gravado)",
+        "tags": [
+          "agenda"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "medicoId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "de": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "horaDe": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "ate": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "horaAte": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                  },
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "ferias",
+                      "congresso",
+                      "feriado",
+                      "outro"
+                    ]
+                  },
+                  "observacao": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "medicoId",
+                  "de",
+                  "ate",
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "consultasAtingidas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "consultasAtingidas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bloqueios/{id}/desfazer": {
+      "post": {
+        "summary": "BL-10.4: desfazer (If-Match obrigatório); as consultas voltam ao normal",
+        "tags": [
+          "agenda"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/agenda/atingidas": {
+      "get": {
+        "summary": "BL-10.3: consultas agendadas dentro de um bloqueio (a reagendar)",
+        "tags": [
+          "agenda"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "bloqueioId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "criadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "atualizadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "pacienteId": {
+                        "type": "string"
+                      },
+                      "medicoId": {
+                        "type": "string"
+                      },
+                      "departamentoId": {
+                        "type": "string"
+                      },
+                      "inicio": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "duracaoMin": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "tipo": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "agendada",
+                          "concluida",
+                          "cancelada",
+                          "faltou"
+                        ]
+                      },
+                      "motivo": {
+                        "type": "string"
+                      },
+                      "motivoCancelamento": {
+                        "type": "string"
+                      },
+                      "eventos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "tipo": {
+                              "type": "string",
+                              "enum": [
+                                "agendada",
+                                "reagendada",
+                                "concluida",
+                                "faltou",
+                                "cancelada"
+                              ]
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "detalhe": {
+                              "type": "string"
+                            },
+                            "de": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "para": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            }
+                          },
+                          "required": [
+                            "tipo",
+                            "em"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "pacienteNome": {
+                        "type": "string"
+                      },
+                      "pacienteAlergias": {
+                        "type": "string"
+                      },
+                      "medicoNome": {
+                        "type": "string"
+                      },
+                      "departamentoNome": {
+                        "type": "string"
+                      },
+                      "fim": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "atrasada": {
+                        "type": "boolean"
+                      },
+                      "emBloqueio": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "criadoEm",
+                      "atualizadoEm",
+                      "versao",
+                      "pacienteId",
+                      "medicoId",
+                      "departamentoId",
+                      "inicio",
+                      "duracaoMin",
+                      "tipo",
+                      "status",
+                      "eventos",
+                      "pacienteNome",
+                      "medicoNome",
+                      "departamentoNome",
+                      "fim",
+                      "atrasada"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               }
             }
@@ -10049,35 +10824,29 @@
                       "disponibilidade": {
                         "type": "object",
                         "properties": {
-                          "diasSemana": {
+                          "semana": {
+                            "minItems": 7,
+                            "maxItems": 7,
                             "type": "array",
                             "items": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 6
-                            }
-                          },
-                          "inicio": {
-                            "type": "string"
-                          },
-                          "fim": {
-                            "type": "string"
-                          },
-                          "pausa": {
-                            "type": "object",
-                            "properties": {
-                              "inicio": {
-                                "type": "string"
-                              },
-                              "fim": {
-                                "type": "string"
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "inicio": {
+                                    "type": "string"
+                                  },
+                                  "fim": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "inicio",
+                                  "fim"
+                                ],
+                                "additionalProperties": false
                               }
-                            },
-                            "required": [
-                              "inicio",
-                              "fim"
-                            ],
-                            "additionalProperties": false
+                            }
                           },
                           "duracaoPadraoMin": {
                             "type": "integer",
@@ -10086,9 +10855,7 @@
                           }
                         },
                         "required": [
-                          "diasSemana",
-                          "inicio",
-                          "fim",
+                          "semana",
                           "duracaoPadraoMin"
                         ],
                         "additionalProperties": false
@@ -15381,35 +16148,29 @@
                       "disponibilidade": {
                         "type": "object",
                         "properties": {
-                          "diasSemana": {
+                          "semana": {
+                            "minItems": 7,
+                            "maxItems": 7,
                             "type": "array",
                             "items": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 6
-                            }
-                          },
-                          "inicio": {
-                            "type": "string"
-                          },
-                          "fim": {
-                            "type": "string"
-                          },
-                          "pausa": {
-                            "type": "object",
-                            "properties": {
-                              "inicio": {
-                                "type": "string"
-                              },
-                              "fim": {
-                                "type": "string"
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "inicio": {
+                                    "type": "string"
+                                  },
+                                  "fim": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "inicio",
+                                  "fim"
+                                ],
+                                "additionalProperties": false
                               }
-                            },
-                            "required": [
-                              "inicio",
-                              "fim"
-                            ],
-                            "additionalProperties": false
+                            }
                           },
                           "duracaoPadraoMin": {
                             "type": "integer",
@@ -15418,9 +16179,7 @@
                           }
                         },
                         "required": [
-                          "diasSemana",
-                          "inicio",
-                          "fim",
+                          "semana",
                           "duracaoPadraoMin"
                         ],
                         "additionalProperties": false
