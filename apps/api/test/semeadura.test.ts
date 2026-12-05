@@ -1,5 +1,4 @@
 /** 24.2.7 — Semeadura: mesmos registros e mesmos números dos dados de exemplo do navegador. */
-import { SETORES_INTERNACAO } from '@medicore/dominio/config/setores';
 import type {
   Atendimento,
   Consulta,
@@ -10,6 +9,7 @@ import type {
   Medicamento,
   Movimentacao,
   Paciente,
+  Setor,
   SolicitacaoLeito,
 } from '@medicore/dominio/types';
 import { verificarConsistencia } from '@medicore/dominio/utils/consistencia';
@@ -68,9 +68,12 @@ describe('semeadura (A16 no servidor)', () => {
   });
 
   it('72% de ocupação e 3 medicamentos com estoque baixo, como no Painel', async () => {
-    const leitos = (await ler<Leito>(e.leitos)).filter((l) =>
-      (SETORES_INTERNACAO as readonly string[]).includes(l.setorId),
+    // Fase 34: os setores de internação são os cadastrados do tipo `internacao`.
+    const internacao = new Set(
+      (await ler<Setor>(e.setores)).filter((s) => s.tipo === 'internacao').map((s) => s.id),
     );
+    expect([...internacao].sort()).toEqual(['apartamento', 'enfermaria', 'uti']);
+    const leitos = (await ler<Leito>(e.leitos)).filter((l) => internacao.has(l.setorId));
     const operacionais = leitos.filter((l) => l.status !== 'bloqueado').length;
     const ocupados = leitos.filter((l) => l.status === 'ocupado').length;
     expect(Math.round((ocupados / operacionais) * 100)).toBe(72);

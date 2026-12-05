@@ -27,6 +27,7 @@ import { rotasBloqueios } from './rotas/bloqueios';
 import { rotasConsultas } from './rotas/consultas';
 import { rotasEmergencia } from './rotas/emergencia';
 import { rotasFarmacia } from './rotas/farmacia';
+import { rotasEstrutura } from './rotas/estrutura';
 import { rotasLeitos } from './rotas/leitos';
 import { rotasMedicos } from './rotas/medicos';
 import { rotasPacientes } from './rotas/pacientes';
@@ -202,6 +203,7 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasBloqueios(dep.banco));
       await v1.register(rotasPainel(dep.banco));
       await v1.register(rotasLeitos(dep.banco));
+      await v1.register(rotasEstrutura(dep.banco));
       await v1.register(rotasEmergencia(dep.banco));
       await v1.register(rotasFarmacia(dep.banco));
       await v1.register(rotasSituacao(dep.banco));

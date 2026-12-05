@@ -94,6 +94,8 @@ export async function semear(
     await inserirEmLotes(tx, e.medicos, d.medicos);
     await inserirEmLotes(tx, e.consultas, d.consultas.map(linhaConsulta));
     await inserirEmLotes(tx, e.atividades, d.atividades);
+    // Fase 34: a migração `0010` já traz os setores de partida; num banco novo, ficam os dela.
+    await tx.insert(e.setores).values(d.setores).onConflictDoNothing();
     await inserirEmLotes(tx, e.leitos, d.leitos);
     await inserirEmLotes(tx, e.atendimentos, d.atendimentos.map(linhaAtendimento));
     await inserirEmLotes(tx, e.solicitacoes, d.solicitacoes);
@@ -111,6 +113,7 @@ export async function semear(
       consultas: d.consultas.length,
       atividades: d.atividades.length,
       bloqueios: d.bloqueios.length,
+      setores: d.setores.length,
       leitos: d.leitos.length,
       atendimentos: d.atendimentos.length,
       solicitacoes: d.solicitacoes.length,

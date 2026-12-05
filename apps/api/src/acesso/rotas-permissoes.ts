@@ -100,6 +100,16 @@ export const ROTAS: Record<string, Exigencia> = {
   'POST /api/v1/leitos/:id/reverter-higienizacao': 'leitos.higienizacao',
   'POST /api/v1/leitos/:id/bloquear': 'leitos.bloqueio',
   'POST /api/v1/leitos/:id/desbloquear': 'leitos.bloqueio',
+  // Fase 34 (BL-30): a estrutura (setores, quartos e leitos) é de NIR, Gestão e Administrador.
+  // As leituras (`/setores`, `/estrutura`) ficam com `ver`.
+  'POST /api/v1/setores': 'estrutura.editar',
+  'PUT /api/v1/setores/:id': 'estrutura.editar',
+  'POST /api/v1/setores/:id/desativar': 'estrutura.editar',
+  'POST /api/v1/setores/:id/reativar': 'estrutura.editar',
+  'POST /api/v1/setores/:id/leitos': 'estrutura.editar',
+  'PUT /api/v1/leitos/:id': 'estrutura.editar',
+  'POST /api/v1/leitos/:id/desativar': 'estrutura.editar',
+  'POST /api/v1/leitos/:id/reativar': 'estrutura.editar',
   'POST /api/v1/solicitacoes': 'leitos.bloqueio',
   'POST /api/v1/solicitacoes/:id/reservar': 'leitos.bloqueio',
   'POST /api/v1/solicitacoes/:id/cancelar': 'leitos.bloqueio',

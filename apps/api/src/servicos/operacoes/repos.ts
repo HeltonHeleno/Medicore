@@ -16,6 +16,7 @@ import type {
   Movimentacao,
   Paciente,
   ResumoMensal,
+  Setor,
   SolicitacaoLeito,
   TipoAtividade,
 } from '@medicore/dominio/types';
@@ -47,6 +48,7 @@ export const repoPacientes = repo<Paciente>('pacientes');
 export const repoMedicos = repo<Medico>('medicos');
 export const repoConsultas = repo<Consulta>('consultas');
 export const repoAtividades = repo<Atividade>('atividades');
+export const repoSetores = repo<Setor>('setores');
 export const repoLeitos = repo<Leito>('leitos');
 export const repoInternacoes = repo<Internacao>('internacoes');
 export const repoSolicitacoes = repo<SolicitacaoLeito>('solicitacoes');

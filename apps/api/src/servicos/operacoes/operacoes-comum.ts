@@ -26,7 +26,15 @@ import { dentroDaJanela, limiteDaJanela } from '@medicore/dominio/utils/tempos';
 import { horaDoInstante } from '@medicore/dominio/utils/datas';
 import { registrarAtividade } from './repos';
 import { repoConsultas, repoMedicos, repoPacientes } from './repos';
-import { repoAtendimentos, repoInternacoes, repoLeitos, repoSolicitacoes } from './repos';
+import {
+  repoAtendimentos,
+  repoInternacoes,
+  repoLeitos,
+  repoSetores,
+  repoSolicitacoes,
+} from './repos';
+import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
+import { ehSetorInternacaoAtivo } from '@medicore/dominio/utils/estrutura';
 import {
   ErroConcorrencia,
   ErroConflito,
@@ -320,4 +328,10 @@ export function desfazerObito(pacienteId: string): void {
     motivoInativacao: undefined,
     obito: undefined,
   });
+}
+
+/** Fase 34 (BL-30): o pedido de leito só vale para um setor de internação em uso. */
+export function conferirSetorDesejado(setorId: string | undefined): void {
+  if (setorId && !ehSetorInternacaoAtivo(repoSetores.todos(), setorId))
+    throw erroCampo('setorDesejado', tl.regras.setorNaoInternacao);
 }
