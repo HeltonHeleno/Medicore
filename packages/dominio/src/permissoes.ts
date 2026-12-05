@@ -54,6 +54,8 @@ export const ACOES = [
   'leitos.higienizacao',
   /** Bloquear leito, pedidos de leito e reservas (L5, L6, L9). */
   'leitos.bloqueio',
+  /** Fase 34 (BL-30): setores, quartos e leitos — criar, editar, desativar e reativar. */
+  'estrutura.editar',
   /** Catálogo, lotes, entrada, ajuste, descarte, bloqueio de lote (F1, F2, F5–F7, F9). */
   'farmacia.estoque',
   /** Dispensar, devolver, estornar (F3, F4, F8). */
@@ -88,6 +90,7 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'internacao.alta': ['medico', 'nir', 'gestao'],
   'leitos.higienizacao': ['enfermagem', 'nir'],
   'leitos.bloqueio': ['nir', 'gestao'],
+  'estrutura.editar': ['administrador', 'nir', 'gestao'],
   'farmacia.estoque': ['farmacia'],
   'farmacia.dispensacao': ['farmacia'],
   'auditoria.ver': ['administrador', 'gestao'],

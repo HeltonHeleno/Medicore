@@ -1,5 +1,5 @@
 /**
- * A17 — verificação das invariantes INV-1 a INV-10 (M15).
+ * A17 — verificação das invariantes INV-1 a INV-11 (M15; a INV-11 é da Fase 34).
  * Função pura sobre um retrato das coleções: usada nos testes depois de cada operação,
  * no teste de operações aleatórias e ao abrir o sistema em desenvolvimento.
  */
@@ -13,6 +13,7 @@ import type {
   Lote,
   Movimentacao,
   Paciente,
+  Setor,
   SolicitacaoLeito,
   TipoMovimentacao,
 } from '../types';
@@ -27,6 +28,8 @@ export interface RetratoOperacoes {
   dispensacoes: readonly Dispensacao[];
   pacientes: readonly Paciente[];
   consultas: readonly Consulta[];
+  /** Fase 34: com os setores, confere também a INV-11. */
+  setores?: readonly Setor[];
 }
 
 export interface Violacao {
@@ -112,12 +115,15 @@ function inv2(r: RetratoOperacoes): Violacao[] {
   return v;
 }
 
-/** INV-3: leito livre, em higienização ou bloqueado não aponta para ninguém. */
+/** INV-3: leito livre, em higienização, bloqueado ou desativado não aponta para ninguém. */
 function inv3(r: RetratoOperacoes): Violacao[] {
   return r.leitos
     .filter(
       (l) =>
-        (l.status === 'livre' || l.status === 'higienizacao' || l.status === 'bloqueado') &&
+        (l.status === 'livre' ||
+          l.status === 'higienizacao' ||
+          l.status === 'bloqueado' ||
+          l.status === 'desativado') &&
         (l.internacaoId || l.atendimentoId || l.solicitacaoId),
     )
     .map((l) => ({
@@ -282,6 +288,15 @@ function inv10(r: RetratoOperacoes, agoraMs: number): Violacao[] {
   return v;
 }
 
+/** INV-11 (Fase 34, R-ES2): leito em uso só em setor existente e ativo. */
+function inv11(r: RetratoOperacoes): Violacao[] {
+  if (!r.setores) return [];
+  const ativos = new Set(r.setores.filter((s) => !s.desativacao).map((s) => s.id));
+  return r.leitos
+    .filter((l) => l.status !== 'desativado' && !ativos.has(l.setorId))
+    .map((l) => ({ inv: 'INV-11', ids: [l.id], descricao: to.inv.setorInativo(l.codigo) }));
+}
+
 export function verificarConsistencia(
   r: RetratoOperacoes,
   agoraMs: number = Date.now(),
@@ -296,5 +311,6 @@ export function verificarConsistencia(
     ...inv7e8(r),
     ...inv9(r),
     ...inv10(r, agoraMs),
+    ...inv11(r),
   ];
 }

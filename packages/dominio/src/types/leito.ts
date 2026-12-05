@@ -2,20 +2,46 @@ import type { EntidadeBase } from './comuns';
 import type { CorRisco } from './emergencia';
 import type { Precaucao } from './internacao';
 
-/** Setores fixos (D10, D17). Só os do tipo `internacao` entram na ocupação do Painel. */
-export type SetorId = 'uti' | 'enfermaria' | 'apartamento' | 'observacao';
-export type SetorInternacaoId = Exclude<SetorId, 'observacao'>;
-export type TipoSetor = 'internacao' | 'observacao';
+/**
+ * Fase 34 (BL-30, D39): os setores deixam de ser fixos e passam a ser cadastrados. Os 4 de antes
+ * (`config/setores.ts`) continuam com os mesmos ids. Só os do tipo `internacao` entram na ocupação.
+ */
+export type SetorId = string;
+/** Id de um setor do tipo `internacao` (conferido pelo serviço, não pelo tipo). */
+export type SetorInternacaoId = string;
+export const TIPOS_SETOR = ['internacao', 'observacao'] as const;
+export type TipoSetor = (typeof TIPOS_SETOR)[number];
 
-export interface Setor {
-  id: SetorId;
-  nome: string;
-  tipo: TipoSetor;
-  ordem: number;
+/** Fase 34: desativação de setor ou leito (D39: nunca se exclui; fica no histórico). */
+export interface Desativacao {
+  motivo: string;
+  em: string;
+  autor: string;
+  autorId?: string;
 }
 
-export type StatusLeito = 'livre' | 'ocupado' | 'reservado' | 'higienizacao' | 'bloqueado';
-export type PerfilLeito = 'adulto' | 'pediatrico';
+export interface Setor extends EntidadeBase {
+  nome: string;
+  tipo: TipoSetor;
+  /** Posição no mapa (1 = primeiro). */
+  ordem: number;
+  /** Departamento cujos médicos aparecem primeiro ao internar (L1 passo 6). */
+  departamentoId?: string;
+  desativacao?: Desativacao;
+}
+
+/** Fase 34: `desativado` tira o leito do mapa, dos compatíveis e da ocupação (R-ES2). */
+export const STATUS_LEITO = [
+  'livre',
+  'ocupado',
+  'reservado',
+  'higienizacao',
+  'bloqueado',
+  'desativado',
+] as const;
+export type StatusLeito = (typeof STATUS_LEITO)[number];
+export const PERFIS_LEITO = ['adulto', 'pediatrico'] as const;
+export type PerfilLeito = (typeof PERFIS_LEITO)[number];
 /** R-L13: terminal (60 min de referência) ou isolamento (90 min). */
 export type TipoHigienizacao = 'terminal' | 'isolamento';
 
@@ -48,6 +74,8 @@ export interface Leito extends EntidadeBase {
   desde: string;
   bloqueio?: BloqueioLeito;
   higienizacao?: { tipo: TipoHigienizacao };
+  /** Fase 34 (BL-30.3): presente com o status `desativado`. */
+  desativacao?: Desativacao;
 }
 
 /** Quem está no leito, já com os nomes resolvidos (R-X5). */
@@ -69,6 +97,8 @@ export interface OcupanteLeito {
 
 /** Leito pronto para o mapa. */
 export interface LeitoDetalhado extends Leito {
+  /** Fase 34: o tipo do setor (o setor de observação é o do tipo `observacao`). */
+  setorTipo?: TipoSetor;
   setorNome: string;
   ocupante?: OcupanteLeito;
   reserva?: { solicitacaoId: string; pacienteNome: string; prioridade: CorRisco; desde: string };
@@ -97,4 +127,17 @@ export interface LeitoAvaliado {
   compativel: boolean;
   motivos: MotivoIncompatibilidade[];
   sugerido: boolean;
+}
+
+/** Fase 34: leito na tela da estrutura, com o "já foi usado" (R-ES1: o código não muda mais). */
+export interface LeitoDaEstrutura extends Omit<
+  Leito,
+  'internacaoId' | 'atendimentoId' | 'solicitacaoId' | 'bloqueio' | 'higienizacao'
+> {
+  usado: boolean;
+}
+
+export interface Estrutura {
+  setores: Setor[];
+  leitos: LeitoDaEstrutura[];
 }

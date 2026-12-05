@@ -22,12 +22,13 @@ import {
 const v = t.validacao;
 
 export const PRECAUCOES = ['padrao', 'contato', 'goticulas', 'aerossois'] as const;
-export const SETORES_INTERNACAO_IDS = ['uti', 'enfermaria', 'apartamento'] as const;
 export const ORIGENS_INTERNACAO = ['eletiva', 'transferencia_externa', 'emergencia'] as const;
 export const TIPOS_ALTA = ['melhorada', 'a_pedido', 'transferencia', 'obito'] as const;
 
 const precaucao = z.enum(PRECAUCOES, { error: v.selecione });
-const setor = z.enum(SETORES_INTERNACAO_IDS, { error: v.selecione });
+/** Fase 34: os setores são cadastrados; o serviço confere se é de internação e está ativo. */
+export const setorInternacao = z.string({ error: v.selecione }).min(1, v.selecione);
+const setor = setorInternacao;
 const hospital = textoOpcional(120);
 const justificativaOpcional = opcional(justificativa);
 

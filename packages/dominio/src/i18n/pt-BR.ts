@@ -1172,6 +1172,9 @@ export const t = {
     editar: 'Editar internação',
     editarBreadcrumb: 'Editar',
     leito: 'Leito',
+    /** Fase 34 (BL-30). */
+    estrutura: 'Estrutura hospitalar',
+    estruturaBreadcrumb: 'Estrutura',
   },
 
   paginas: {

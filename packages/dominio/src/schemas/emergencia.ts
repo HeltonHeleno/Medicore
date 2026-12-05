@@ -21,7 +21,7 @@ import {
   textoObrigatorio,
   textoOpcional,
 } from './comuns';
-import { PRECAUCOES, SETORES_INTERNACAO_IDS } from './internacao';
+import { PRECAUCOES, setorInternacao } from './internacao';
 import { SEXOS } from './paciente';
 
 const v = t.validacao;
@@ -167,7 +167,7 @@ export const esquemaDesfecho = z
 
 /** E6 */
 export const esquemaPedirLeito = z.object({
-  setorDesejado: z.enum(SETORES_INTERNACAO_IDS, { error: v.selecione }),
+  setorDesejado: setorInternacao,
   precaucao: z.enum(PRECAUCOES, { error: v.selecione }),
   motivo: textoObrigatorio(3, 300),
 });

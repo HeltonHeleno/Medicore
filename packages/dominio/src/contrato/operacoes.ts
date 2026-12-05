@@ -36,10 +36,18 @@ const booleanoDaQuery = z
   .optional();
 
 export const corRisco = z.enum(['vermelho', 'laranja', 'amarelo', 'verde', 'azul']);
-export const setorId = z.enum(['uti', 'enfermaria', 'apartamento', 'observacao']);
-const setorInternacao = z.enum(['uti', 'enfermaria', 'apartamento']);
+/** Fase 34 (BL-30): os setores são cadastrados; o id é o do cadastro (`uti`, `enfermaria`…). */
+export const setorId = z.string();
+const setorInternacao = z.string();
 const precaucao = z.enum(['padrao', 'contato', 'goticulas', 'aerossois']);
-const statusLeito = z.enum(['livre', 'ocupado', 'reservado', 'higienizacao', 'bloqueado']);
+const statusLeito = z.enum([
+  'livre',
+  'ocupado',
+  'reservado',
+  'higienizacao',
+  'bloqueado',
+  'desativado',
+]);
 const perfilLeito = z.enum(['adulto', 'pediatrico']);
 const tipoHigienizacao = z.enum(['terminal', 'isolamento']);
 const tipoAlta = z.enum(['melhorada', 'a_pedido', 'transferencia', 'obito']);
@@ -78,10 +86,50 @@ export const leito = z.object({
     })
     .optional(),
   higienizacao: z.object({ tipo: tipoHigienizacao }).optional(),
+  desativacao: z
+    .object({
+      motivo: z.string(),
+      em: instante,
+      autor: z.string(),
+      autorId: z.string().optional(),
+    })
+    .optional(),
 });
+
+// ───────────────────────── estrutura (Fase 34, BL-30) ─────────────────────────
+
+const desativacao = z
+  .object({ motivo: z.string(), em: instante, autor: z.string(), autorId: z.string().optional() })
+  .optional();
+
+export const setor = z.object({
+  ...base,
+  nome: z.string(),
+  tipo: z.enum(['internacao', 'observacao']),
+  ordem: inteiro,
+  departamentoId: z.string().optional(),
+  desativacao,
+});
+
+/** Leito na tela da estrutura: com o "já foi usado" (R-ES1). */
+export const leitoDaEstrutura = z.object({
+  ...base,
+  codigo: z.string(),
+  setorId,
+  quarto: z.string().optional(),
+  perfil: perfilLeito,
+  isolamento: z.boolean(),
+  status: statusLeito,
+  desde: instante,
+  desativacao,
+  usado: z.boolean(),
+});
+
+export const estrutura = z.object({ setores: z.array(setor), leitos: z.array(leitoDaEstrutura) });
 
 export const leitoDetalhado = leito.extend({
   setorNome: z.string(),
+  setorTipo: z.enum(['internacao', 'observacao']).optional(),
   ocupante: z
     .object({
       pacienteId: z.string().optional(),

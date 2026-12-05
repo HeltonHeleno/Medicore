@@ -27,6 +27,7 @@ export const ta = {
     'internacao.alta': 'dar ou desfazer alta',
     'leitos.higienizacao': 'concluir higienizações',
     'leitos.bloqueio': 'bloquear leitos ou cuidar dos pedidos de leito',
+    'estrutura.editar': 'mudar a estrutura hospitalar (setores e leitos)',
     'farmacia.estoque': 'cuidar do estoque da farmácia',
     'farmacia.dispensacao': 'dispensar medicamentos',
     'auditoria.ver': 'consultar a auditoria',
