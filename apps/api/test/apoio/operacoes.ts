@@ -25,6 +25,7 @@ import type {
   Movimentacao,
   Paciente,
   ResumoMensal,
+  Setor,
   SetorId,
   SolicitacaoLeito,
 } from '@medicore/dominio/types';
@@ -48,6 +49,7 @@ const TABELAS = {
   medicos: e.medicos,
   consultas: e.consultas,
   atividades: e.atividades,
+  setores: e.setores,
   leitos: e.leitos,
   atendimentos: e.atendimentos,
   solicitacoes_leito: e.solicitacoes,
@@ -201,6 +203,7 @@ export function usarOperacoes(instante: string) {
     repoMedicos: repo<Medico>('medicos'),
     repoConsultas: repo<Consulta>('consultas'),
     repoAtividades: repo<Atividade>('atividades'),
+    repoSetores: repo<Setor>('setores'),
     repoLeitos: repo<Leito>('leitos'),
     repoInternacoes: repo<Internacao>('internacoes'),
     repoSolicitacoes: repo<SolicitacaoLeito>('solicitacoes_leito'),
@@ -224,6 +227,7 @@ export function usarOperacoes(instante: string) {
     dispensacoes: repos.repoDispensacoes.todos(),
     pacientes: repos.repoPacientes.todos(),
     consultas: repos.repoConsultas.todos(),
+    setores: repos.repoSetores.todos(),
   });
 
   /** 15.8.3: falha mostrando as violações das invariantes INV-1 a INV-10. */

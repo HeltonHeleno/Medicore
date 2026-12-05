@@ -7,7 +7,14 @@
  */
 import { z } from 'zod';
 import { MOTIVOS_BLOQUEIO } from '../types/bloqueio';
-import { MOTIVOS_SEM_DOCUMENTO, TIPOS_DOCUMENTO, TIPOS_IDENTIFICACAO } from '../types/paciente';
+import {
+  GRAVIDADES_ALERGIA,
+  MOTIVOS_SEM_DOCUMENTO,
+  ORIGENS_ALERGIA,
+  TIPOS_ALERGIA,
+  TIPOS_DOCUMENTO,
+  TIPOS_IDENTIFICACAO,
+} from '../types/paciente';
 import { comOrdenacao, filtroStatus } from './lista';
 
 // ───────────────────────── peças comuns ─────────────────────────
@@ -50,6 +57,35 @@ const endereco = z.object({
   bairro: z.string(),
   cidade: z.string(),
   uf,
+});
+
+/** Fase 33 (BL-18): quem registrou e quando. */
+const registroAlergias = z.object({
+  em: z.string(),
+  autor: z.string(),
+  autorId: z.string().optional(),
+});
+
+export const alergiaPaciente = z.object({
+  id: z.string(),
+  substancia: z.object({ codigo: z.string().optional(), nome: z.string() }),
+  tipo: z.enum(TIPOS_ALERGIA),
+  reacao: z.string().optional(),
+  gravidade: z.enum(GRAVIDADES_ALERGIA),
+  origem: z.enum(ORIGENS_ALERGIA),
+  situacao: z.enum(['ativa', 'inativa']),
+  doTextoAntigo: z.boolean().optional(),
+  registradaEm: z.string(),
+  autor: z.string(),
+  autorId: z.string().optional(),
+  inativacao: registroAlergias.extend({ motivo: z.string() }).optional(),
+});
+
+/** BL-18.4: linha da lista "Pacientes com alergias a revisar". */
+export const pacienteARevisar = z.object({
+  id: z.string(),
+  nomeExibicao: z.string(),
+  texto: z.string(),
 });
 
 export const paciente = z.object({
@@ -101,6 +137,10 @@ export const paciente = z.object({
     .optional(),
   tipoSanguineo: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']).optional(),
   alergias: z.string().optional(),
+  // Fase 33 (BL-18)
+  alergiasLista: z.array(alergiaPaciente).optional(),
+  semAlergiasConhecidas: registroAlergias.optional(),
+  alergiasRevisadas: registroAlergias.optional(),
   contatoEmergencia: z
     .object({ nome: z.string(), telefone: z.string(), parentesco: z.string() })
     .optional(),
@@ -198,6 +238,7 @@ export const consulta = z.object({
 export const consultaDetalhada = consulta.extend({
   pacienteNome: z.string(),
   pacienteAlergias: z.string().optional(),
+  pacienteSemAlergias: z.boolean().optional(),
   medicoNome: z.string(),
   departamentoNome: z.string(),
   fim: instante,

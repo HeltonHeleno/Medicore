@@ -2,6 +2,7 @@
  * Serviço de consultas (processos P9–P13). Revalida todas as regras de agenda
  * ao gravar, mesmo que a tela só ofereça horários livres (R-C5).
  */
+import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
 import { ANTECEDENCIA_MAX_DIAS, TOLERANCIA_PASSADO_MIN } from '@medicore/dominio/config/limites';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { DadosAgendamento, EntradaAgendamento } from '@medicore/dominio/schemas/consulta';
@@ -62,7 +63,7 @@ export function detalhar(consulta: Consulta): ConsultaDetalhada {
   return {
     ...consulta,
     pacienteNome: paciente ? nomeExibicaoPaciente(paciente) : '—',
-    pacienteAlergias: paciente?.alergias,
+    ...alergiasDoPaciente(paciente),
     medicoNome: medico ? nomeExibicaoMedico(medico) : '—',
     departamentoNome: nomeDepartamento(consulta.departamentoId),
     fim,

@@ -51,11 +51,17 @@ export default function ListaPacientes() {
         titulo={p.titulo}
         descricao={p.descricaoLista}
         acoes={
-          <SePode acao="pacientes.editar">
-            <ButtonLink to="/pacientes/novo" iconeEsquerda={<Plus size={18} />}>
-              {p.novo}
+          <>
+            {/* Fase 33 (BL-18.4) */}
+            <ButtonLink to="/pacientes/alergias-a-revisar" variante="contorno">
+              {p.alergiasARevisarLink}
             </ButtonLink>
-          </SePode>
+            <SePode acao="pacientes.editar">
+              <ButtonLink to="/pacientes/novo" iconeEsquerda={<Plus size={18} />}>
+                {p.novo}
+              </ButtonLink>
+            </SePode>
+          </>
         }
       />
       <Card>

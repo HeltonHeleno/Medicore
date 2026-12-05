@@ -273,6 +273,11 @@ export default function DetalheDispensacao() {
                         {dd.justificativa(a.justificativa)} · {x.autor}
                       </span>
                     )}
+                    {a.segundoProfissional && (
+                      <span className="block text-[13px] text-text-muted">
+                        {dd.segundoProfissional(a.segundoProfissional)}
+                      </span>
+                    )}
                   </li>
                 );
               })}

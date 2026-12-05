@@ -31,7 +31,7 @@ const entrada = (extra: Partial<EntradaPaciente> = {}): EntradaPaciente => ({
 describe('P1 — cadastrar paciente', () => {
   it('normaliza (R-G2), grava e registra a atividade', async () => {
     expect(await cpfDisponivel('52998224725')).toBe(true);
-    const p = await criarPaciente(entrada({ alergias: 'Iodo' }));
+    const p = await criarPaciente(entrada({ observacoes: 'Iodo' }));
     expect(p).toMatchObject({
       nome: 'Teste da Silva',
       cpf: '52998224725',
@@ -63,10 +63,10 @@ describe('P1 — cadastrar paciente', () => {
 
 describe('P2 — editar paciente', () => {
   it('incrementa a versão e apaga o campo opcional esvaziado', async () => {
-    const p = await criarPaciente(entrada({ alergias: 'Iodo' }));
-    const editado = await atualizarPaciente(p.id, entrada({ alergias: '' }), 1);
+    const p = await criarPaciente(entrada({ observacoes: 'Iodo' }));
+    const editado = await atualizarPaciente(p.id, entrada({ observacoes: '' }), 1);
     expect(editado.versao).toBe(2);
-    expect(editado.alergias).toBeUndefined();
+    expect(editado.observacoes).toBeUndefined();
     expect(editado.consentimentoLgpd).toEqual(p.consentimentoLgpd);
   });
 

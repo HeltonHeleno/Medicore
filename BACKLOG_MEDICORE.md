@@ -75,8 +75,8 @@
 | 6 | BL-05 | Monitoramento de erros (ex.: Sentry) — Fase 23: código pronto, falta o DSN; invariantes no servidor (BL-05.4) na Fase 26 | Agora | P | — | 🟨 |
 | 7 | BL-10 | Horários por dia da semana e bloqueios de agenda — Fase 31 com o código pronto (janelas por dia, bloqueios, consultas a reagendar) | Próximo | M | — | 🟨 |
 | 8 | BL-13 | Pacientes sem CPF (recém-nascido, estrangeiro, CNS) — Fase 32 com o código pronto (documento principal, recém-nascido, não identificado, duplicados e união) | Próximo | M | — | 🟨 |
-| 9 | BL-18 | Cadastro estruturado de alergias | Próximo | M | — | 🟨 |
-| 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) | Próximo | M | Plano de operações | 🟨 |
+| 9 | BL-18 | Cadastro estruturado de alergias — Fase 33 com o código pronto (lista codificada, "sem alergias conhecidas", revisão do texto antigo, A18 por código) | Próximo | M | — | 🟨 |
+| 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) — Fase 34 com o código pronto (setores cadastrados, novo quarto, desativar e reativar) | Próximo | M | Plano de operações | 🟨 |
 | 11 | BL-23 | CID-10 na internação e no desfecho da emergência | Próximo | M | Plano de operações | 🟨 |
 | 12 | BL-40 | Relatórios gerenciais com exportação | Próximo | M | Plano de operações | 🟨 |
 | 13 | BL-44 | Notificações no sino do cabeçalho | Próximo | M | Plano de operações | 🟨 |
@@ -250,6 +250,7 @@ flowchart LR
 | **Por quê** | Torna o alerta da farmácia (A10, hoje por comparação de texto) mais confiável. É base para a prescrição (BL-21) |
 | **Esforço / horizonte** | M · Próximo |
 | **Origem** | Operações (D14) |
+| **Situação** | 🟨 Fase 33 com o código pronto (D38): lista no paciente com catálogo estático, "sem alergias conhecidas", inativação com histórico, revisão do texto antigo e o alerta A18 por substância e classe; 👤 falta a farmácia validar o catálogo e o merge |
 
 ---
 
@@ -309,6 +310,7 @@ flowchart LR
 |---|---|
 | **O que é** | Criar, editar e desativar setores, quartos e leitos (perfil, isolamento) pela tela. Hoje a estrutura é fixa (D10) |
 | **Esforço / horizonte** | M · Próximo |
+| **Situação** | 🟨 Fase 34 com o código pronto (D39): setores na tabela `setores`, "Novo quarto" com N leitos, código imutável depois do uso (R-ES1), desativar só livre ou bloqueado (R-ES2) e reativar; 👤 falta o merge |
 | **Origem** | Operações (D10) |
 
 ### BL-31 — Painel de chamada da emergência

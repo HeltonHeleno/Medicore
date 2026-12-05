@@ -61,6 +61,26 @@ export function escolhasPadrao(manter: Paciente, outro: Paciente): Record<CampoU
   return r;
 }
 
+const PESO = { leve: 1, moderada: 2, grave: 3, anafilaxia: 4 } as const;
+
+/** Junta as listas de alergias: a mesma substância ativa nos dois fica uma só, a mais grave. */
+function unirListas(
+  a: Paciente['alergiasLista'] = [],
+  b: Paciente['alergiasLista'] = [],
+): NonNullable<Paciente['alergiasLista']> {
+  const chave = (x: { substancia: { codigo?: string; nome: string } }) =>
+    x.substancia.codigo ?? `texto:${normalizarNome(x.substancia.nome)}`;
+  const r = [...a];
+  for (const item of b) {
+    const i = r.findIndex(
+      (x) => x.situacao === 'ativa' && item.situacao === 'ativa' && chave(x) === chave(item),
+    );
+    if (i < 0) r.push(item);
+    else if (PESO[item.gravidade] > PESO[r[i]!.gravidade]) r[i] = item;
+  }
+  return r;
+}
+
 /** Junta dois textos sem repetir o que já está igual (alergias, observações). */
 export function somarTextos(a?: string, b?: string): string | undefined {
   const partes = [a, b].map((s) => s?.trim()).filter((s): s is string => Boolean(s));
@@ -92,6 +112,18 @@ export function camposUnidos(
   mudancas.documento = fonte.documento;
   mudancas.semDocumento = fonte.cpf || fonte.documento ? undefined : fonte.semDocumento;
   mudancas.alergias = somarTextos(manter.alergias, outro.alergias);
+  // Fase 33: as alergias estruturadas dos dois ficam (uma ativa repetida vira uma só, a mais
+  // grave); o texto antigo somado só fica revisado se os dois estavam.
+  const lista = unirListas(manter.alergiasLista, outro.alergiasLista);
+  mudancas.alergiasLista = lista.length ? lista : undefined;
+  const pendente = (p: Paciente) => Boolean(p.alergias?.trim()) && !p.alergiasRevisadas;
+  mudancas.alergiasRevisadas =
+    pendente(manter) || pendente(outro)
+      ? undefined
+      : (manter.alergiasRevisadas ?? outro.alergiasRevisadas);
+  mudancas.semAlergiasConhecidas = lista.some((a) => a.situacao === 'ativa')
+    ? undefined
+    : (manter.semAlergiasConhecidas ?? outro.semAlergiasConhecidas);
   mudancas.observacoes = somarTextos(manter.observacoes, outro.observacoes);
   mudancas.maeId = manter.maeId ?? outro.maeId;
   // O consentimento registrado (o mais antigo) passa para o cadastro que fica.

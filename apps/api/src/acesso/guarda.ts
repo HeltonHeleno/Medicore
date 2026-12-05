@@ -108,7 +108,7 @@ function ocultarCpfs(corpo: unknown): unknown {
 
 /** Rotas que devolvem cadastros de paciente (o CPF e o documento saem ocultos). */
 const ROTAS_DE_PACIENTE =
-  /^\/api\/v1\/pacientes(\/cpf\/:cpf|\/documento\/:tipo\/:numero|\/:id|\/:id\/uniao\/:outroId|\/:id\/uniao|\/:id\/recem-nascido)?$/;
+  /^\/api\/v1\/pacientes(\/cpf\/:cpf|\/documento\/:tipo\/:numero|\/:id|\/:id\/uniao\/:outroId|\/:id\/uniao|\/:id\/recem-nascido|\/:id\/alergias|\/:id\/alergias\/revisar|\/:id\/alergias\/:alergiaId\/inativar|\/:id\/sem-alergias)?$/;
 
 export function registrarGuarda(app: FastifyInstance, banco: Banco): void {
   app.addHook('onRoute', (rota) => {

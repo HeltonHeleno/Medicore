@@ -26,8 +26,11 @@ import {
   repoAtendimentos,
   repoInternacoes,
   repoLeitos,
+  repoSetores,
   repoSolicitacoes,
 } from './colecoes-operacoes';
+import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
+import { ehSetorInternacaoAtivo } from '@medicore/dominio/utils/estrutura';
 import {
   ErroConcorrencia,
   ErroConflito,
@@ -294,4 +297,10 @@ export function desfazerObito(pacienteId: string): void {
     motivoInativacao: undefined,
     obito: undefined,
   });
+}
+
+/** Fase 34 (BL-30): o pedido de leito só vale para um setor de internação em uso. */
+export function conferirSetorDesejado(setorId: string | undefined): void {
+  if (setorId && !ehSetorInternacaoAtivo(repoSetores.todos(), setorId))
+    throw erroCampo('setorDesejado', tl.regras.setorNaoInternacao);
 }

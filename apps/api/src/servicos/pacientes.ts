@@ -25,6 +25,7 @@ import {
   sugerirDuplicados,
 } from '@medicore/dominio/utils/documentos';
 import { rotuloDocumentoOculto } from '@medicore/dominio/utils/documentos-texto';
+import { situacaoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { normalizar } from '@medicore/dominio/utils/busca';
 import { hojeNoFuso } from '@medicore/dominio/utils/datas';
 import { nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
@@ -159,6 +160,9 @@ export async function listarPacientes(
       telefone: pacientes.telefone,
       convenio: pacientes.convenio,
       alergias: pacientes.alergias,
+      alergiasLista: pacientes.alergiasLista,
+      semAlergiasConhecidas: pacientes.semAlergiasConhecidas,
+      alergiasRevisadas: pacientes.alergiasRevisadas,
       proxima,
       ativo: pacientes.ativo,
     })
@@ -184,7 +188,11 @@ export async function listarPacientes(
       idade: Number(l.idade),
       telefone: decifrarCampo('pacientes', 'telefone', l.telefone),
       convenioNome: l.convenio.tipo === 'convenio' ? l.convenio.nome : t.convenio.particular,
-      temAlergias: Boolean(l.alergias),
+      temAlergias: situacaoAlergias({
+        alergias: l.alergias ?? undefined,
+        alergiasLista: l.alergiasLista ?? undefined,
+        alergiasRevisadas: l.alergiasRevisadas ?? undefined,
+      }).temAlergia,
       ...(l.proxima ? { proximaConsulta: new Date(l.proxima).toISOString() } : {}),
       ativo: l.ativo,
     };
@@ -321,7 +329,6 @@ const OPCIONAIS = {
   endereco: undefined,
   responsavel: undefined,
   tipoSanguineo: undefined,
-  alergias: undefined,
   contatoEmergencia: undefined,
   observacoes: undefined,
 } satisfies Partial<Record<keyof Paciente, undefined>>;

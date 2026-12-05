@@ -16,6 +16,12 @@ import type {
   EntradaTransferencia,
 } from '../schemas/internacao';
 import type {
+  EntradaDesativar,
+  EntradaLeito,
+  EntradaLeitosNovos,
+  EntradaSetor,
+} from '../schemas/estrutura';
+import type {
   EntradaChegada,
   EntradaDesfecho,
   EntradaPedirLeito,
@@ -60,6 +66,8 @@ import type {
   PontoInternacao,
   Precaucao,
   ResumoEstoque,
+  Estrutura,
+  Setor,
   SetorId,
   SolicitacaoDetalhada,
   SolicitacaoLeito,
@@ -294,7 +302,28 @@ export function criarClienteOperacoes(transporte: TransporteApi) {
       get<PontoInternacao[]>('/indicadores/internacoes', { periodo }),
   };
 
-  return { ...leitos, ...emergencia, ...farmacia, ...situacao };
+  // ─────────── estrutura hospitalar (Fase 34, BL-30) ───────────
+  const estrutura = {
+    listarSetores: () => get<Setor[]>('/setores'),
+    obterEstrutura: () => get<Estrutura>('/estrutura'),
+    criarSetor: (entrada: EntradaSetor) => post<Setor>('/setores', entrada),
+    editarSetor: (id: string, entrada: EntradaSetor, versao: number) =>
+      put<Setor>(`/setores/${enc(id)}`, entrada, versao),
+    desativarSetor: (id: string, entrada: EntradaDesativar, versao: number) =>
+      post<Setor>(`/setores/${enc(id)}/desativar`, entrada, versao),
+    reativarSetor: (id: string, versao: number) =>
+      post<Setor>(`/setores/${enc(id)}/reativar`, undefined, versao),
+    criarLeitos: (entrada: EntradaLeitosNovos) =>
+      post<Leito[]>(`/setores/${enc(entrada.setorId)}/leitos`, entrada),
+    editarLeito: (id: string, entrada: EntradaLeito, versao: number) =>
+      put<Leito>(`/leitos/${enc(id)}`, entrada, versao),
+    desativarLeito: (id: string, entrada: EntradaDesativar, versao: number) =>
+      post<Leito>(`/leitos/${enc(id)}/desativar`, entrada, versao),
+    reativarLeito: (id: string, versao: number) =>
+      post<Leito>(`/leitos/${enc(id)}/reativar`, undefined, versao),
+  };
+
+  return { ...leitos, ...emergencia, ...farmacia, ...situacao, ...estrutura };
 }
 
 export type ClienteOperacoes = ReturnType<typeof criarClienteOperacoes>;

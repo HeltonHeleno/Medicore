@@ -13,7 +13,8 @@ import {
   SEM_TRIAGEM_ALERTA_MIN,
   UTI_ALERTA_OCUPACAO,
 } from '@medicore/dominio/config/limites';
-import { SETORES, SETORES_INTERNACAO } from '@medicore/dominio/config/setores';
+import { SETORES_PADRAO } from '@medicore/dominio/config/setores';
+import { leitoAtivo, nomeSetor, setoresAtivos } from '@medicore/dominio/utils/estrutura';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import type {
@@ -31,6 +32,7 @@ import type {
   PrioridadeAlerta,
   ResumoEstoque,
   ResumoMensal,
+  Setor,
   SetorInternacaoId,
   SolicitacaoLeito,
 } from '@medicore/dominio/types';
@@ -61,6 +63,7 @@ import {
   repoLotes,
   repoMedicamentos,
   repoResumos,
+  repoSetores,
   repoSolicitacoes,
 } from './colecoes-operacoes';
 import { executar } from './infra';
@@ -113,31 +116,36 @@ export function calcularIndicadoresLeitos(
     leitos: readonly Leito[];
     internacoes: readonly Internacao[];
     solicitacoes: readonly SolicitacaoLeito[];
+    /** Fase 34: os setores cadastrados (sem eles, os de partida). */
+    setores?: readonly Setor[];
   },
   momento: Date,
 ): IndicadoresLeitos {
   const hoje = dataDoInstante(momento);
-  const setores: OcupacaoSetor[] = SETORES_INTERNACAO.map((id) => {
-    const doSetor = d.leitos.filter((l) => l.setorId === id);
-    const conta = (s: Leito['status']) => doSetor.filter((l) => l.status === s).length;
-    const bloqueados = conta('bloqueado');
-    const operacionais = doSetor.length - bloqueados;
-    const ocupados = conta('ocupado');
-    return {
-      setorId: id,
-      nome: SETORES.find((s) => s.id === id)!.nome,
-      total: doSetor.length,
-      operacionais,
-      ocupados,
-      livres: conta('livre'),
-      higienizacao: conta('higienizacao'),
-      reservados: conta('reservado'),
-      bloqueados,
-      percentual: pct(ocupados, operacionais),
-    };
-  });
+  // Fase 34 (R-ES2): só os setores de internação em uso e só os leitos ativos.
+  const setores: OcupacaoSetor[] = setoresAtivos(d.setores ?? SETORES_PADRAO, 'internacao').map(
+    ({ id, nome }) => {
+      const doSetor = d.leitos.filter((l) => l.setorId === id && leitoAtivo(l));
+      const conta = (s: Leito['status']) => doSetor.filter((l) => l.status === s).length;
+      const bloqueados = conta('bloqueado');
+      const operacionais = doSetor.length - bloqueados;
+      const ocupados = conta('ocupado');
+      return {
+        setorId: id,
+        nome,
+        total: doSetor.length,
+        operacionais,
+        ocupados,
+        livres: conta('livre'),
+        higienizacao: conta('higienizacao'),
+        reservados: conta('reservado'),
+        bloqueados,
+        percentual: pct(ocupados, operacionais),
+      };
+    },
+  );
   const soma = (k: keyof OcupacaoSetor) => setores.reduce((s, x) => s + (x[k] as number), 0);
-  const uti = setores.find((s) => s.setorId === 'uti')!;
+  const uti = setores.find((s) => s.setorId === 'uti');
   const pendentesUti = d.solicitacoes.filter(
     (s) => s.status === 'pendente' && s.setorDesejado === 'uti',
   ).length;
@@ -158,7 +166,7 @@ export function calcularIndicadoresLeitos(
     reservados: soma('reservados'),
     bloqueados: soma('bloqueados'),
     percentual: pct(soma('ocupados'), operacionais),
-    previsaoUti: pct(uti.ocupados + uti.reservados + pendentesUti, uti.operacionais),
+    previsaoUti: uti ? pct(uti.ocupados + uti.reservados + pendentesUti, uti.operacionais) : 0,
     altasPrevistasHoje: ativas.filter((i) => i.previsaoAlta === hoje).length,
     permanenciaMedia:
       encerradas30.length > 0
@@ -239,6 +247,8 @@ export interface DadosAlertas {
   atendimentos: readonly Atendimento[];
   solicitacoes: readonly SolicitacaoLeito[];
   pacientes: ReadonlyMap<string, Paciente>;
+  /** Fase 34: os setores cadastrados (sem eles, os de partida). */
+  setores?: readonly Setor[];
 }
 
 export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacional[] {
@@ -351,7 +361,7 @@ export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacion
   }
 
   const ind = calcularIndicadoresLeitos(
-    { leitos: d.leitos, internacoes: [], solicitacoes: [] },
+    { leitos: d.leitos, internacoes: [], solicitacoes: [], setores: d.setores },
     momento,
   );
   const uti = ind.setores.find((s) => s.setorId === 'uti');
@@ -367,7 +377,7 @@ export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacion
   }
   for (const l of d.leitos) {
     const ref = { tipo: 'leito' as const, id: l.id };
-    const setor = SETORES.find((s) => s.id === l.setorId)?.nome ?? l.setorId;
+    const setor = nomeSetor(d.setores ?? SETORES_PADRAO, l.setorId);
     if (
       l.status === 'higienizacao' &&
       minutos(l.desde) > 2 * HIGIENIZACAO_REF_MIN[l.higienizacao?.tipo ?? 'terminal']
@@ -484,13 +494,24 @@ export const obterIndicadoresOperacionais = (): Promise<IndicadoresOperacionais>
     const solicitacoes = repoSolicitacoes.todos();
     return {
       leitos: calcularIndicadoresLeitos(
-        { leitos, internacoes: repoInternacoes.todos(), solicitacoes },
+        {
+          leitos,
+          internacoes: repoInternacoes.todos(),
+          solicitacoes,
+          setores: repoSetores.todos(),
+        },
         momento,
       ),
       emergencia: calcularIndicadoresEmergencia(atendimentos, momento),
       estoque: calcularResumoEstoque(repoMedicamentos.todos(), repoLotes.todos(), hojeNoFuso()),
       alertas: calcularAlertas(
-        { leitos, atendimentos, solicitacoes, pacientes: pacientesPorId() },
+        {
+          leitos,
+          atendimentos,
+          solicitacoes,
+          pacientes: pacientesPorId(),
+          setores: repoSetores.todos(),
+        },
         momento,
       ),
     };
@@ -504,6 +525,7 @@ export const obterIndicadoresLeitos = (): Promise<IndicadoresLeitos> =>
         leitos: repoLeitos.todos(),
         internacoes: repoInternacoes.todos(),
         solicitacoes: repoSolicitacoes.todos(),
+        setores: repoSetores.todos(),
       },
       agora(),
     ),
@@ -525,6 +547,7 @@ export const listarAlertas = (): Promise<AlertaOperacional[]> =>
         atendimentos: repoAtendimentos.todos(),
         solicitacoes: repoSolicitacoes.todos(),
         pacientes: pacientesPorId(),
+        setores: repoSetores.todos(),
       },
       agora(),
     ),

@@ -107,6 +107,8 @@ export interface AlertaConfirmado {
   medicamentoId: string;
   termo?: string;
   justificativa?: string;
+  /** Fase 33 (BL-18.5): anafilaxia — o segundo profissional que conferiu. */
+  segundoProfissional?: string;
 }
 
 export interface Dispensacao extends EntidadeBase, Arquivavel {

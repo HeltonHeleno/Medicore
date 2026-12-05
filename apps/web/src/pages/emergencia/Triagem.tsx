@@ -1,4 +1,5 @@
 import { ArrowLeft, Info } from 'lucide-react';
+import { BotaoRegistrarAlergia } from '../../components/alergias/BotaoRegistrarAlergia';
 import { useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -243,7 +244,14 @@ function FormTriagem({
           <Info size={17} aria-hidden className="mt-0.5 shrink-0 text-text-muted" />
           {te.avisoEscopo}
         </p>
-        <AlertaAlergias alergias={base.pacienteAlergias} />
+        <AlertaAlergias
+          alergias={base.pacienteAlergias}
+          semAlergias={base.pacienteSemAlergias}
+          mostrarNaoInformadas={Boolean(base.pacienteId)}
+          acao={
+            base.pacienteId ? <BotaoRegistrarAlergia pacienteId={base.pacienteId} /> : undefined
+          }
+        />
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <form onSubmit={enviar} noValidate className="min-w-0 space-y-5 pb-2">

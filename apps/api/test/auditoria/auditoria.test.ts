@@ -205,6 +205,40 @@ describe('gravações (BL-03.1)', () => {
     expect(exclusao).toMatchObject({ usuario_id: 'usu-demo-recepcao' });
   });
 
+  it('estrutura (Fase 34): setor e leitos novos e a desativação, com quem fez; Farmácia não pode', async () => {
+    const nir = await entrar('nir');
+    const negado = await pedir(await entrar('farmacia'), 'POST', '/setores', {
+      payload: { nome: 'Hemodiálise', tipo: 'internacao', ordem: 5 },
+    });
+    expect(negado.statusCode).toBe(403);
+    const criado = await pedir(nir, 'POST', '/setores', {
+      payload: { nome: 'Hemodiálise', tipo: 'internacao', ordem: 5 },
+    });
+    expect(criado.statusCode, criado.body).toBe(201);
+    const setor = criado.json() as { id: string };
+    const [inclusao] = await trilha(
+      sql`entidade = 'setores' and acao = 'inclusao' and registro_id = ${setor.id}`,
+    );
+    expect(inclusao).toMatchObject({ usuario_id: 'usu-demo-nir' });
+    expect(inclusao!.campos!.nome).toEqual({ antes: null, depois: 'Hemodiálise' });
+
+    const leitos = await pedir(nir, 'POST', `/setores/${setor.id}/leitos`, {
+      payload: { setorId: setor.id, codigos: ['HD-01'], perfil: 'adulto', isolamento: false },
+    });
+    expect(leitos.statusCode, leitos.body).toBe(201);
+    const [leito] = leitos.json() as { id: string; versao: number }[];
+    const desativado = await pedir(nir, 'POST', `/leitos/${leito!.id}/desativar`, {
+      payload: { motivo: 'Máquina em manutenção' },
+      headers: { 'if-match': `"v${leito!.versao}"` },
+    });
+    expect(desativado.statusCode, desativado.body).toBe(200);
+    const [alteracao] = await trilha(
+      sql`entidade = 'leitos' and acao = 'alteracao' and registro_id = ${leito!.id}`,
+    );
+    expect(alteracao).toMatchObject({ usuario_id: 'usu-demo-nir' });
+    expect(alteracao!.campos!.status).toEqual({ antes: 'livre', depois: 'desativado' });
+  });
+
   it('listas que só crescem gravam só o que entrou', async () => {
     const [i] = (
       await b.dono.execute<{ id: string; n: number }>(

@@ -82,7 +82,6 @@ const ROTULOS: Record<string, string> = {
   'responsavel.cpf': c.responsavelCpf,
   'responsavel.parentesco': c.parentesco,
   'responsavel.telefone': c.responsavelTelefone,
-  alergias: c.alergias,
   'contatoEmergencia.nome': `${p.secoes.emergencia}: ${c.emergenciaNome}`,
   'contatoEmergencia.telefone': `${p.secoes.emergencia}: ${c.emergenciaTelefone}`,
   'contatoEmergencia.parentesco': `${p.secoes.emergencia}: ${c.emergenciaParentesco}`,
@@ -702,10 +701,7 @@ export function FormPaciente({
             opcoes={TIPOS_SANGUINEOS.map((s) => ({ valor: s, rotulo: s }))}
           />
         </Campo>
-        <div className="hidden sm:block" />
-        <Campo rotulo={c.alergias} nome="alergias" dica={c.alergiasDica} erro={erroDe('alergias')}>
-          <Textarea {...register('alergias')} maxLength={500} rows={3} />
-        </Campo>
+        <p className="self-end text-[13px] text-text-muted">{c.alergiasDica}</p>
         <Campo rotulo={c.observacoes} nome="observacoes" erro={erroDe('observacoes')}>
           <Textarea {...register('observacoes')} maxLength={1000} rows={3} />
         </Campo>

@@ -39,6 +39,12 @@ const rotasPacientes: RouteObject = {
       lazy: pagina(() => import('./pages/pacientes/NovoPaciente')),
       handle: handle(t.pacientes.novo),
     },
+    // Fase 33 (BL-18.4): cadastros com alergias em texto antigo.
+    {
+      path: 'alergias-a-revisar',
+      lazy: pagina(() => import('./pages/pacientes/AlergiasARevisar')),
+      handle: handle(t.pacientes.alergiasARevisarTitulo, t.pacientes.alergiasARevisarLink),
+    },
     {
       path: ':id',
       handle: handle(t.pacientes.detalhe),
@@ -190,6 +196,12 @@ const rotasLeitos: RouteObject = {
           ],
         },
       ],
+    },
+    {
+      // Fase 34 (BL-30): setores, quartos e leitos.
+      path: 'estrutura',
+      lazy: pagina(() => import('./pages/leitos/Estrutura')),
+      handle: handle(rl.estrutura, rl.estruturaBreadcrumb),
     },
     {
       path: ':leitoId',

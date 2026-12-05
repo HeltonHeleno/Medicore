@@ -38,10 +38,9 @@ import type {
   Paginado,
   TipoMovimentacao,
 } from '@medicore/dominio/types';
-import {
-  correspondenciaAlergia,
-  type CorrespondenciaAlergia,
-} from '@medicore/dominio/utils/alergia';
+import { type CorrespondenciaAlergia } from '@medicore/dominio/utils/alergia';
+import { alertaAlergia, exigeSegundoProfissional } from '@medicore/dominio/utils/alergias';
+import { tal } from '@medicore/dominio/i18n/pt-BR/alergias';
 import { autorAtual } from '@medicore/dominio/utils/autor';
 import { filtrarPorTermo, normalizar, paginar } from '@medicore/dominio/utils/busca';
 import { dataDoInstante, hojeNoFuso, somarDias } from '@medicore/dominio/utils/datas';
@@ -351,7 +350,7 @@ export const previaFefo = (
     return { ...plano, lotes: plano.alocacoes.map((a) => repoLotes.obter(a.loteId)!) };
   });
 
-/** A10 */
+/** A18 (Fase 33): pelo código; as não codificadas e o texto antigo, pelo texto (A10). */
 export const verificarAlergia = (
   pacienteId: string,
   medicamentoId: string,
@@ -359,7 +358,7 @@ export const verificarAlergia = (
   executar(() => {
     const p = obterOu(repoPacientes.obter(pacienteId), t.erros.pacienteNaoEncontrado);
     const m = obterOu(repoMedicamentos.obter(medicamentoId), t.erros.medicamentoNaoEncontrado);
-    return correspondenciaAlergia(p.alergias, m);
+    return alertaAlergia(p, m);
   });
 
 // ───────────────────────── escrita: auxiliares ─────────────────────────
@@ -802,16 +801,24 @@ export const dispensar = async (entrada: EntradaDispensacao): Promise<Dispensaca
             { disponivel: plano.disponivel },
           );
         }
-        const alergia = correspondenciaAlergia(paciente.alergias, m);
+        const alergia = alertaAlergia(paciente, m);
         if (alergia) {
           const c = confirmou('alergia', m.id);
           if (!c?.justificativa)
             throw erroCampo(`itens.${i}.medicamentoId`, tf.regras.alergiaSemJustificativa);
+          // BL-18.5: anafilaxia pede um segundo profissional.
+          const segundo = c.segundoProfissional?.trim();
+          if (exigeSegundoProfissional(alergia) && (!segundo || segundo.length < 3))
+            throw erroCampo(
+              `itens.${i}.segundoProfissional`,
+              tal.dispensacao.segundoProfissionalObrigatorio,
+            );
           alertas.push({
             tipo: 'alergia',
             medicamentoId: m.id,
             termo: alergia.termo,
             justificativa: c.justificativa,
+            ...(exigeSegundoProfissional(alergia) ? { segundoProfissional: segundo } : {}),
           });
         }
         if (m.controlado) {

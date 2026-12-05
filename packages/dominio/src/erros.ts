@@ -29,6 +29,8 @@ export type CodigoConflito =
   | 'cpf_duplicado'
   /** Fase 32 (R-ID1): o mesmo tipo + número de documento em outro cadastro. */
   | 'documento_duplicado'
+  /** Fase 33 (R-AL1): a mesma substância já está ativa. */
+  | 'alergia_repetida'
   | 'crm_duplicado'
   | 'email_duplicado'
   | 'paciente_inativo'
@@ -68,7 +70,12 @@ export type CodigoConflito =
   | 'conta_desativada'
   | 'codigo_incorreto'
   /** Fase 31 (A19, R-C2): o horário cai num bloqueio da agenda. */
-  | 'agenda_bloqueada';
+  | 'agenda_bloqueada'
+  /** Fase 34 (BL-30, E-02): nome de setor ou código de leito repetido. */
+  | 'setor_duplicado'
+  | 'leito_duplicado'
+  /** Fase 34 (R-ES2, E-16): o leito está ocupado, reservado ou em higienização. */
+  | 'leito_em_uso';
 
 /** Pendência listada no E-17, com o link para resolvê-la. */
 export interface PendenciaModulo {

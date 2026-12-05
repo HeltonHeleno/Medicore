@@ -2,7 +2,7 @@
  * Coleções dos módulos operacionais (Fase 15). Ficam fora de `colecoes.ts` para não entrar
  * no pacote inicial: só os serviços dos módulos (carregados com as páginas) as importam.
  *
- * As 9 coleções são semeadas a partir da MESMA geração (`gerarDadosOperacionais`), feita uma
+ * As 10 coleções são semeadas a partir da MESMA geração (`gerarDadosOperacionais`), feita uma
  * vez e guardada em memória até o próximo `resetar()`: assim nascem coerentes entre si (A16).
  */
 import { gerarDadosOperacionais, type DadosOperacionais } from '@medicore/dominio/seeds/operacoes';
@@ -15,6 +15,7 @@ import type {
   Medicamento,
   Movimentacao,
   ResumoMensal,
+  Setor,
   SolicitacaoLeito,
 } from '@medicore/dominio/types';
 import type { RetratoOperacoes } from '@medicore/dominio/utils/consistencia';
@@ -42,6 +43,10 @@ function dados(): DadosOperacionais {
 /** Cópia profunda: a semente não pode compartilhar objetos com o que foi gravado. */
 const copia = <T>(lista: T[]): T[] => structuredClone(lista);
 
+/** Fase 34: guardados antes dos leitos (a coleção nova nasce dos setores de partida). */
+export const repoSetores = criarRepositorio<Setor>(NOMES_OPERACOES.setores, () =>
+  copia(dados().setores),
+);
 export const repoLeitos = criarRepositorio<Leito>(NOMES_OPERACOES.leitos, () =>
   copia(dados().leitos),
 );
@@ -70,6 +75,7 @@ export const repoResumos = criarRepositorio<ResumoMensal>(NOMES_OPERACOES.resumo
 );
 
 export const REPOS_OPERACOES = [
+  repoSetores,
   repoLeitos,
   repoInternacoes,
   repoSolicitacoes,
@@ -84,13 +90,20 @@ export const REPOS_OPERACOES = [
 /** Nomes das coleções (para `useColecao` saber quando recarregar). */
 export const COLECOES = {
   leitos: [
+    repoSetores.nome,
     repoLeitos.nome,
     repoInternacoes.nome,
     repoSolicitacoes.nome,
     repoAtendimentos.nome,
     repoPacientes.nome,
   ],
-  emergencia: [repoAtendimentos.nome, repoSolicitacoes.nome, repoLeitos.nome, repoPacientes.nome],
+  emergencia: [
+    repoAtendimentos.nome,
+    repoSolicitacoes.nome,
+    repoLeitos.nome,
+    repoSetores.nome,
+    repoPacientes.nome,
+  ],
   farmacia: [repoMedicamentos.nome, repoLotes.nome, repoMovimentacoes.nome, repoDispensacoes.nome],
 } as const;
 
@@ -111,5 +124,6 @@ export function retratoAtual(): RetratoOperacoes {
     dispensacoes: repoDispensacoes.todos(),
     pacientes: repoPacientes.todos(),
     consultas: repoConsultas.todos(),
+    setores: repoSetores.todos(),
   };
 }

@@ -35,6 +35,7 @@ import {
   repoLotes,
   repoMovimentacoes,
   repoPacientes,
+  repoSetores,
   repoSolicitacoes,
 } from '../servicos/operacoes/repos';
 import { executarRetencao, type ResultadoRetencao } from '../servicos/operacoes/retencao';
@@ -132,6 +133,8 @@ const retrato = () => ({
   dispensacoes: repoDispensacoes.todos(),
   pacientes: repoPacientes.todos(),
   consultas: repoConsultas.todos(),
+  // Fase 34: a INV-11 (leito em uso só em setor ativo).
+  setores: repoSetores.todos(),
 });
 
 /** A17 no banco. Cada violação vai para o monitoramento com a invariante e os ids. */

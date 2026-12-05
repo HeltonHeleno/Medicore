@@ -4,6 +4,8 @@
  * de exemplo nem os serviços dos módulos (D20, RS-12).
  */
 export const NOMES_OPERACOES = {
+  /** Fase 34 (BL-30): os setores cadastrados. */
+  setores: 'setores',
   leitos: 'leitos',
   internacoes: 'internacoes',
   solicitacoes: 'solicitacoes_leito',

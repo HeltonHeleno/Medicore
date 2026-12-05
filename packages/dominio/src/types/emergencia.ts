@@ -131,6 +131,8 @@ export interface AtendimentoDetalhado extends Atendimento {
   nomeExibicao: string;
   idade?: number;
   pacienteAlergias?: string;
+  /** Fase 33 (R-AL2): "sem alergias conhecidas" registrado (≠ não informadas). */
+  pacienteSemAlergias?: boolean;
   medicoNome?: string;
   leitoObservacaoCodigo?: string;
   /** Minutos desde a chegada até o chamado (ou até agora). */

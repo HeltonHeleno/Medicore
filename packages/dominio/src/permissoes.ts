@@ -31,6 +31,9 @@ export const ACOES = [
   'pacientes.verCpf',
   /** Fase 32 (BL-13.4): unir dois cadastros do mesmo paciente. */
   'pacientes.unir',
+  /** Fase 33 (BL-18.3, BL-18.4): inativar alergia e revisar o texto antigo. */
+  'alergias.inativar',
+  'alergias.revisar',
   /** Cadastrar e editar médico; disponibilidade (P6–P8, BL-10). */
   'medicos.editar',
   /** Agendar, reagendar, cancelar e registrar consultas (P9–P13). */
@@ -51,6 +54,8 @@ export const ACOES = [
   'leitos.higienizacao',
   /** Bloquear leito, pedidos de leito e reservas (L5, L6, L9). */
   'leitos.bloqueio',
+  /** Fase 34 (BL-30): setores, quartos e leitos — criar, editar, desativar e reativar. */
+  'estrutura.editar',
   /** Catálogo, lotes, entrada, ajuste, descarte, bloqueio de lote (F1, F2, F5–F7, F9). */
   'farmacia.estoque',
   /** Dispensar, devolver, estornar (F3, F4, F8). */
@@ -73,6 +78,8 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'pacientes.editar': ['administrador', 'recepcao', 'enfermagem', 'medico'],
   'pacientes.verCpf': ['administrador', 'recepcao', 'medico'],
   'pacientes.unir': ['administrador', 'recepcao'],
+  'alergias.inativar': ['enfermagem', 'medico'],
+  'alergias.revisar': ['enfermagem', 'medico'],
   'medicos.editar': ['administrador', 'recepcao', 'gestao'],
   'agenda.editar': ['administrador', 'recepcao', 'medico'],
   'emergencia.chegada': ['administrador', 'recepcao', 'enfermagem'],
@@ -83,6 +90,7 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'internacao.alta': ['medico', 'nir', 'gestao'],
   'leitos.higienizacao': ['enfermagem', 'nir'],
   'leitos.bloqueio': ['nir', 'gestao'],
+  'estrutura.editar': ['administrador', 'nir', 'gestao'],
   'farmacia.estoque': ['farmacia'],
   'farmacia.dispensacao': ['farmacia'],
   'auditoria.ver': ['administrador', 'gestao'],

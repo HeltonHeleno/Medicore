@@ -27,6 +27,15 @@ export interface CorrespondenciaAlergia {
   campo: CampoAlergia;
   /** Texto do medicamento que bateu. */
   candidato: string;
+  /**
+   * Fase 33 (A18): de onde veio — o código do catálogo, o texto de uma alergia não codificada
+   * ou o texto antigo ainda não revisado. Ausente: o A10 puro (antes da Fase 33).
+   */
+  origem?: 'codigo' | 'texto' | 'texto_antigo';
+  /** Fase 33: a gravidade registrada (o texto antigo não tem). */
+  gravidade?: 'leve' | 'moderada' | 'grave' | 'anafilaxia';
+  /** Fase 33: a alergia registrada que bateu. */
+  alergiaId?: string;
 }
 
 /** Primeiro termo de alergia contido no medicamento (ou o contrário), ou `null`. */

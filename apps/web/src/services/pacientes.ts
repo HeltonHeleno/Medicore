@@ -24,6 +24,7 @@ import { filtrarPorTermo, ordenar, paginar } from '@medicore/dominio/utils/busca
 import { idade } from '@medicore/dominio/utils/datas';
 import { gerarId } from '@medicore/dominio/utils/id';
 import { nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
+import { situacaoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { identificacaoDe, semDocumentoAinda } from '@medicore/dominio/utils/identificacao';
 import { rotuloDocumentoOculto } from '@medicore/dominio/utils/documentos-texto';
 import { agora } from '@medicore/dominio/utils/relogio';
@@ -63,7 +64,7 @@ function resumir(p: Paciente, proximas: Map<string, string>): PacienteResumo {
     idade: idade(p.dataNascimento),
     telefone: p.telefone,
     convenioNome: p.convenio.tipo === 'convenio' ? p.convenio.nome : t.convenio.particular,
-    temAlergias: Boolean(p.alergias),
+    temAlergias: situacaoAlergias(p).temAlergia,
     proximaConsulta: proximas.get(p.id),
     ativo: p.ativo,
   };
@@ -136,7 +137,6 @@ const OPCIONAIS = {
   endereco: undefined,
   responsavel: undefined,
   tipoSanguineo: undefined,
-  alergias: undefined,
   contatoEmergencia: undefined,
   observacoes: undefined,
 } satisfies Partial<Record<keyof Paciente, undefined>>;

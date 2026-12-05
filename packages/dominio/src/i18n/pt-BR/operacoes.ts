@@ -66,6 +66,8 @@ export const to = {
     reservaEmOutroStatus: (codigo: string, status: string) =>
       `Solicitação reservada para o leito ${codigo}, que está "${status}"`,
     reservaSemLeito: 'Solicitação reservada sem leito',
+    setorInativo: (codigo: string) =>
+      `Leito ${codigo} em uso num setor desativado ou que não existe`,
     apontaSemOcupacao: (codigo: string, status: string) =>
       `Leito ${codigo} "${status}" ainda aponta para uma ocupação ou reserva`,
     porPaciente: (i: number, a: number, s: number) =>

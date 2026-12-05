@@ -9,6 +9,11 @@
  *
  * Os erros voltam como as classes de sempre (`erroDeResposta`).
  */
+import type {
+  EntradaAlergia,
+  EntradaInativarAlergia,
+  EntradaRevisaoAlergias,
+} from '../schemas/alergia';
 import type { EntradaFormBloqueio } from '../schemas/bloqueio';
 import type { EntradaAgendamento } from '../schemas/consulta';
 import type { EntradaMedico } from '../schemas/medico';
@@ -117,6 +122,45 @@ export function criarClienteCadastros(transporte: TransporteApi) {
         caminho: `/pacientes/${enc(manterId)}/uniao`,
         corpo: entrada,
         versao,
+      }),
+    // Fase 33 (BL-18): alergias estruturadas (versão do paciente, R-G1).
+    registrarAlergia: (pacienteId: string, entrada: EntradaAlergia, versao: number) =>
+      chamar<Paciente>({
+        metodo: 'POST',
+        caminho: `/pacientes/${enc(pacienteId)}/alergias`,
+        corpo: entrada,
+        versao,
+      }),
+    inativarAlergia: (
+      pacienteId: string,
+      alergiaId: string,
+      entrada: EntradaInativarAlergia,
+      versao: number,
+    ) =>
+      chamar<Paciente>({
+        metodo: 'POST',
+        caminho: `/pacientes/${enc(pacienteId)}/alergias/${enc(alergiaId)}/inativar`,
+        corpo: entrada,
+        versao,
+      }),
+    marcarSemAlergias: (pacienteId: string, versao: number) =>
+      chamar<Paciente>({
+        metodo: 'POST',
+        caminho: `/pacientes/${enc(pacienteId)}/sem-alergias`,
+        corpo: {},
+        versao,
+      }),
+    revisarAlergias: (pacienteId: string, entrada: EntradaRevisaoAlergias, versao: number) =>
+      chamar<Paciente>({
+        metodo: 'POST',
+        caminho: `/pacientes/${enc(pacienteId)}/alergias/revisar`,
+        corpo: entrada,
+        versao,
+      }),
+    pacientesComAlergiasARevisar: () =>
+      chamar<{ id: string; nomeExibicao: string; texto: string }[]>({
+        metodo: 'GET',
+        caminho: '/pacientes/alergias-a-revisar',
       }),
     cpfDisponivel: async (cpf: string, ignorarId?: string) =>
       (await pacienteComCpf(cpf, ignorarId)) === null,

@@ -64,6 +64,20 @@
       "when": 1796401936061,
       "tag": "0008_documentos_pacientes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796411015904,
+      "tag": "0009_alergias_estruturadas",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796478713914,
+      "tag": "0010_estrutura_hospitalar",
+      "breakpoints": true
     }
   ]
 }

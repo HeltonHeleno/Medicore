@@ -1,4 +1,5 @@
 import { LIMITE_CONFIRMACAO_QUANTIDADE } from '@medicore/dominio/config/limites';
+import { tal } from '@medicore/dominio/i18n/pt-BR/alergias';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { EntradaDispensacao } from '@medicore/dominio/schemas/farmacia';
@@ -53,12 +54,18 @@ export function validarDispensacao(x: Entrada): {
       if (!item.cienteAlergia) erros[`${p}.cienteAlergia`] = tf.regras.alergiaSemJustificativa;
       else if (item.justificativaAlergia.trim().length < 10)
         erros[`${p}.justificativaAlergia`] = v.justificativaObrigatoria;
+      // Fase 33 (BL-18.5): anafilaxia pede o segundo profissional.
+      else if (alergia.gravidade === 'anafilaxia' && item.segundoProfissional.trim().length < 3)
+        erros[`${p}.segundoProfissional`] = tal.dispensacao.segundoProfissionalObrigatorio;
       else
         alertas.push({
           tipo: 'alergia',
           medicamentoId: item.medicamentoId,
           termo: alergia.termo,
           justificativa: item.justificativaAlergia.trim(),
+          ...(alergia.gravidade === 'anafilaxia'
+            ? { segundoProfissional: item.segundoProfissional.trim() }
+            : {}),
         });
     }
     if (e?.medicamento.controlado) {

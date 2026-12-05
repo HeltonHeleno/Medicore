@@ -41,7 +41,6 @@ export interface ValoresPaciente {
   };
   responsavel: { nome: string; cpf: string; parentesco: string; telefone: string };
   tipoSanguineo: string;
-  alergias: string;
   contatoEmergencia: { nome: string; telefone: string; parentesco: string };
   observacoes: string;
   consentimentoLgpd: boolean;
@@ -94,7 +93,6 @@ export function valoresDoPaciente(pac?: Paciente): ValoresPaciente {
       telefone: pac?.responsavel?.telefone ?? '',
     },
     tipoSanguineo: pac?.tipoSanguineo ?? '',
-    alergias: pac?.alergias ?? '',
     contatoEmergencia: {
       nome: pac?.contatoEmergencia?.nome ?? '',
       telefone: pac?.contatoEmergencia?.telefone ?? '',

@@ -16,10 +16,12 @@ import {
   AGUARDANDO_LEITO_ALERTA_H,
 } from '@medicore/dominio/config/limites';
 import {
-  DEPARTAMENTO_DO_SETOR,
+  departamentoDoSetor,
   ehSetorInternacao,
+  leitoAtivo,
   nomeSetor,
-} from '@medicore/dominio/config/setores';
+  tipoSetor,
+} from '@medicore/dominio/utils/estrutura';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
@@ -48,7 +50,7 @@ import type {
   SolicitacaoDetalhada,
   SolicitacaoLeito,
 } from '@medicore/dominio/types';
-import { alergiasNaoInformadas } from '@medicore/dominio/utils/alergia';
+import { alergiasDoPaciente, situacaoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { autoria } from '@medicore/dominio/utils/autor';
 import { filtrarPorTermo, paginar } from '@medicore/dominio/utils/busca';
 import {
@@ -69,13 +71,20 @@ import {
 } from '@medicore/dominio/utils/tempos';
 import { registrarAtividade } from './repos';
 import { repoPacientes } from './repos';
-import { repoAtendimentos, repoInternacoes, repoLeitos, repoSolicitacoes } from './repos';
+import {
+  repoAtendimentos,
+  repoInternacoes,
+  repoLeitos,
+  repoSetores,
+  repoSolicitacoes,
+} from './repos';
 import { executar } from './repos';
 import {
   cancelarSolicitacaoInterna,
   codigoLeito,
   consultasFuturasDoPaciente,
   conferirJanela,
+  conferirSetorDesejado,
   conferirVersao,
   conflito,
   desfazerObito,
@@ -105,7 +114,13 @@ const ta = t.textosAtividade;
 /** Leito pronto para o mapa: ocupante, reserva e destaques de tempo (R-L9, R-L13, R-L14). */
 function detalharLeito(l: Leito): LeitoDetalhado {
   const minutosNoStatus = minutosDesde(l.desde);
-  const d: LeitoDetalhado = { ...l, setorNome: nomeSetor(l.setorId), minutosNoStatus };
+  const tipo = tipoSetor(setores(), l.setorId);
+  const d: LeitoDetalhado = {
+    ...l,
+    setorNome: nomeDoSetor(l.setorId),
+    ...(tipo ? { setorTipo: tipo } : {}),
+    minutosNoStatus,
+  };
   const hoje = hojeNoFuso();
 
   if (l.status === 'ocupado') {
@@ -121,8 +136,8 @@ function detalharLeito(l: Leito): LeitoDetalhado {
       atendimentoId: ate?.id,
       atendimentoNumero: ate?.numero,
       diaInternacao: int ? diaDeInternacao(int.inicio) : undefined,
-      temAlergia: Boolean(p?.alergias?.trim()),
-      alergiasNaoInformadas: p ? alergiasNaoInformadas(p.alergias) : true,
+      temAlergia: p ? situacaoAlergias(p).temAlergia : false,
+      alergiasNaoInformadas: p ? situacaoAlergias(p).naoInformadas : true,
       precaucao: int?.precaucao,
       previsaoAlta: int?.previsaoAlta,
       previsaoAltaVencida: Boolean(int?.previsaoAlta && int.previsaoAlta < hoje),
@@ -151,14 +166,14 @@ function detalharLeito(l: Leito): LeitoDetalhado {
   return d;
 }
 
-const ordemSetor: Record<SetorId, number> = {
-  uti: 1,
-  enfermaria: 2,
-  apartamento: 3,
-  observacao: 4,
-};
-const porSetorECodigo = (a: Leito, b: Leito) =>
-  ordemSetor[a.setorId] - ordemSetor[b.setorId] || a.codigo.localeCompare(b.codigo);
+/** Fase 34: a ordem e os nomes vêm dos setores cadastrados. */
+const setores = () => repoSetores.todos();
+const nomeDoSetor = (id: string) => nomeSetor(setores(), id);
+function porSetorECodigo(): (a: Leito, b: Leito) => number {
+  const ordem = new Map(setores().map((x) => [x.id, x.ordem]));
+  const o = (id: string) => ordem.get(id) ?? 999;
+  return (a, b) => o(a.setorId) - o(b.setorId) || a.codigo.localeCompare(b.codigo);
+}
 
 export const listarLeitos = (filtros: FiltrosLeitos = {}): LeitoDetalhado[] =>
   executar(() =>
@@ -166,12 +181,14 @@ export const listarLeitos = (filtros: FiltrosLeitos = {}): LeitoDetalhado[] =>
       .todos()
       .filter(
         (l) =>
+          // Fase 34 (R-ES2): o leito desativado sai do mapa.
+          leitoAtivo(l) &&
           (!filtros.setorId || l.setorId === filtros.setorId) &&
           (!filtros.status || l.status === filtros.status) &&
           (!filtros.perfil || l.perfil === filtros.perfil) &&
           (!filtros.soIsolamento || l.isolamento),
       )
-      .sort(porSetorECodigo)
+      .sort(porSetorECodigo())
       .map(detalharLeito),
   );
 
@@ -190,7 +207,7 @@ export const buscarPacienteNoMapa = (termo: string): LeitoDetalhado[] =>
       l.ocupante?.pacienteId ? repoPacientes.obter(l.ocupante.pacienteId)?.nome : undefined;
     return filtrarPorTermo(ocupados, termo, {
       textos: (l) => [l.ocupante?.nome, nomeCivil(l)],
-    }).sort(porSetorECodigo);
+    }).sort(porSetorECodigo());
   });
 
 /** Histórico de ocupação do leito nos últimos N dias (17.10). */
@@ -225,13 +242,15 @@ export function avaliarParaPaciente(
 ): LeitoAvaliado[] {
   const paciente = obterOu(repoPacientes.obter(c.pacienteId), t.erros.pacienteNaoEncontrado);
   const tipo = c.setor ?? 'internacao';
-  const leitos = repoLeitos
-    .todos()
-    .filter(
-      (l) =>
-        l.id !== ignorarLeitoId &&
-        (tipo === 'observacao' ? l.setorId === 'observacao' : ehSetorInternacao(l.setorId)),
-    );
+  const leitos = repoLeitos.todos().filter(
+    (l) =>
+      l.id !== ignorarLeitoId &&
+      // Fase 34 (R-ES2): o desativado nem aparece como opção.
+      leitoAtivo(l) &&
+      (tipo === 'observacao'
+        ? tipoSetor(setores(), l.setorId) === 'observacao'
+        : ehSetorInternacao(setores(), l.setorId)),
+  );
   return avaliarLeitos(leitos, {
     perfil: perfilDoPaciente(idade(paciente.dataNascimento)),
     precaucao: c.precaucao,
@@ -254,10 +273,10 @@ function detalharInternacao(i: Internacao): InternacaoDetalhada {
     ...i,
     pacienteNome: p ? nomeExibicaoPaciente(p) : '—',
     pacienteIdade: p ? idade(p.dataNascimento) : undefined,
-    pacienteAlergias: p?.alergias,
+    ...alergiasDoPaciente(p),
     leitoCodigo: leito?.codigo ?? '—',
     setorId: leito?.setorId ?? '',
-    setorNome: leito ? nomeSetor(leito.setorId) : '—',
+    setorNome: leito ? nomeDoSetor(leito.setorId) : '—',
     medicoNome: nomeMedico(i.medicoResponsavelId),
     permanenciaDias: permanencia(i.inicio, i.alta?.em),
     previsaoAltaVencida: ativa && Boolean(i.previsaoAlta && i.previsaoAlta < hoje),
@@ -373,7 +392,7 @@ function conferirLeito(
   precaucao: Precaucao,
   opcoes: { solicitacaoId?: string; justificativa?: string; campo: string },
 ) {
-  if (!ehSetorInternacao(leito.setorId))
+  if (!ehSetorInternacao(setores(), leito.setorId))
     throw erroCampo(opcoes.campo, tl.regras.observacaoSoEmergencia);
   const motivos = motivosIncompatibilidade(leito, {
     perfil: perfilDoPaciente(idade(paciente.dataNascimento)),
@@ -838,6 +857,7 @@ export const solicitarLeitoEletivo = (entrada: EntradaSolicitacaoEletiva): Solic
   const dados = validarCom(esquemaSolicitacaoEletiva, entrada);
   return executar(() =>
     transacao(() => {
+      conferirSetorDesejado(dados.setorDesejado);
       const paciente = pacienteAtivo(dados.pacienteId);
       const erro = erroSituacao(paciente, situacaoDoPaciente(paciente.id), {
         internacao: true,
@@ -887,7 +907,7 @@ export const reservarLeito = (
       const paciente = obterOu(repoPacientes.obter(s.pacienteId), t.erros.pacienteNaoEncontrado);
       const leito = obterOu(repoLeitos.obter(leitoId), t.erros.leitoNaoEncontrado);
       if (leito.id !== s.leitoReservadoId) {
-        if (!ehSetorInternacao(leito.setorId))
+        if (!ehSetorInternacao(setores(), leito.setorId))
           throw erroCampo('leitoId', tl.regras.observacaoSoEmergencia);
         const motivos = motivosIncompatibilidade(leito, {
           perfil: perfilDoPaciente(idade(paciente.dataNascimento)),
@@ -952,10 +972,4 @@ export const cancelarSolicitacao = (
 
 /** L1 passo 6: médicos ativos para responsável, os do departamento ligado ao setor primeiro. */
 export const medicosResponsaveis = (setorId?: string): Medico[] =>
-  executar(() =>
-    medicosAtivosPorDepartamento(
-      setorId && ehSetorInternacao(setorId)
-        ? DEPARTAMENTO_DO_SETOR[setorId]
-        : DEPARTAMENTO_DO_SETOR.enfermaria,
-    ),
-  );
+  executar(() => medicosAtivosPorDepartamento(departamentoDoSetor(setores(), setorId)));

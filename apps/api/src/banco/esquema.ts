@@ -24,7 +24,9 @@ import type {
   Convenio,
   CorRisco,
   Crm,
+  Desativacao,
   Desfecho,
+  AlergiaPaciente,
   DocumentoPaciente,
   Disponibilidade,
   Endereco,
@@ -76,6 +78,8 @@ const inativavel = {
 
 // ---------------------------------------------------------------- Cadastros e agenda
 
+type RegistroAlergias = { em: string; autor: string; autorId?: string };
+
 export const pacientes = pgTable(
   'pacientes',
   {
@@ -98,7 +102,12 @@ export const pacientes = pgTable(
     convenio: jsonb().$type<Convenio>().notNull(),
     responsavel: jsonb().$type<Responsavel>(),
     tipoSanguineo: text(),
+    /** Texto antigo (Fase 33: só leitura e revisão, BL-18.4). */
     alergias: text(),
+    /** Fase 33 (BL-18, D38): alergias estruturadas e os registros de "sem alergias" e da revisão. */
+    alergiasLista: jsonb().$type<AlergiaPaciente[]>(),
+    semAlergiasConhecidas: jsonb().$type<RegistroAlergias>(),
+    alergiasRevisadas: jsonb().$type<RegistroAlergias>(),
     contatoEmergencia: jsonb().$type<ContatoEmergencia>(),
     observacoes: text(),
     consentimentoLgpd: jsonb().$type<{ aceito: true; em: string }>(),
@@ -223,6 +232,30 @@ export const bloqueiosAgenda = pgTable(
   ],
 );
 
+// ---------------------------------------------------------------- Estrutura (Fase 34, BL-30)
+
+/**
+ * Setores cadastrados (D39). Os 4 de partida (`config/setores.ts`) entram pela migração `0010`,
+ * com os mesmos ids. Nunca são excluídos: a desativação guarda o motivo, a data e o autor.
+ * O nome é único sem diferença de maiúsculas e acentos (conferido pelo domínio; o índice pega
+ * só as maiúsculas, como última garantia).
+ */
+export const setores = pgTable(
+  'setores',
+  {
+    ...base,
+    nome: text().notNull(),
+    tipo: text().notNull(),
+    ordem: integer().notNull(),
+    departamentoId: text(),
+    desativacao: jsonb().$type<Desativacao>(),
+  },
+  (t) => [
+    uniqueIndex('setores_nome_unico').on(sql`lower(${t.nome})`),
+    check('setores_tipo', sql`${t.tipo} in ('internacao', 'observacao')`),
+  ],
+);
+
 // ---------------------------------------------------------------- Leitos
 
 export const leitos = pgTable(
@@ -230,7 +263,9 @@ export const leitos = pgTable(
   {
     ...base,
     codigo: text().notNull(),
-    setorId: text().notNull(),
+    setorId: text()
+      .notNull()
+      .references(() => setores.id),
     quarto: text(),
     perfil: text().notNull(),
     isolamento: boolean().notNull().default(false),
@@ -242,6 +277,8 @@ export const leitos = pgTable(
     desde: instante().notNull(),
     bloqueio: jsonb().$type<BloqueioLeito>(),
     higienizacao: jsonb().$type<{ tipo: string }>(),
+    /** Fase 34 (BL-30.3): presente com o status `desativado`. */
+    desativacao: jsonb().$type<Desativacao>(),
   },
   (t) => [uniqueIndex('leitos_codigo_unico').on(t.codigo), index('leitos_setor').on(t.setorId)],
 );
@@ -642,6 +679,7 @@ export const TABELAS = {
   consultas,
   atividades,
   bloqueios: bloqueiosAgenda,
+  setores,
   leitos,
   atendimentos,
   solicitacoes,

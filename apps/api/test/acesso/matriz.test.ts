@@ -239,7 +239,7 @@ describe('Documento (Fase 32): oculto como o CPF, e a edição sem ver mantém o
         telefone: '11987654321',
         convenio: atual.convenio,
         consentimentoLgpd: true,
-        alergias: 'Iodo',
+        observacoes: 'Iodo',
       },
       headers: { cookie: enf.cookie, 'x-csrf-token': enf.csrf, 'if-match': `"v${atual.versao}"` },
     });
@@ -249,8 +249,58 @@ describe('Documento (Fase 32): oculto como o CPF, e a edição sem ver mantém o
       headers: { cookie: r.cookie },
     });
     expect(depois.json()).toMatchObject({
-      alergias: 'Iodo',
+      observacoes: 'Iodo',
       documento: { tipo: 'cns', numero: '123456789012348' },
     });
+  });
+});
+
+describe('Alergias (Fase 33): perfis, ocultação e leitura sensível', () => {
+  it('Recepção registra; só Enfermagem e Médico inativam e revisam; a lista a revisar entra na trilha', async () => {
+    const id = 'pac-ana-silva';
+    const r = credenciais.get('recepcao')!;
+    const ficha = await app.inject({
+      url: `/api/v1/pacientes/${id}`,
+      headers: { cookie: r.cookie },
+    });
+    const versao = ficha.json().versao as number;
+    const registrar = await app.inject({
+      method: 'POST',
+      url: `/api/v1/pacientes/${id}/alergias`,
+      payload: {
+        substancia: { codigo: 'latex', nome: 'Látex' },
+        tipo: 'latex',
+        gravidade: 'grave',
+        origem: 'relatada',
+      },
+      headers: { cookie: r.cookie, 'x-csrf-token': r.csrf, 'if-match': `"v${versao}"` },
+    });
+    expect(registrar.statusCode, registrar.body).toBe(200);
+    // A resposta é um paciente: o CPF sai oculto para quem não vê.
+    const enf = credenciais.get('enfermagem')!;
+    const corpo = registrar.json() as { alergiasLista: { id: string }[]; versao: number };
+    const alergiaId = corpo.alergiasLista.at(-1)!.id;
+    const negado = await app.inject({
+      method: 'POST',
+      url: `/api/v1/pacientes/${id}/alergias/${alergiaId}/inativar`,
+      payload: { motivo: 'Teste negativo' },
+      headers: { cookie: r.cookie, 'x-csrf-token': r.csrf, 'if-match': `"v${corpo.versao}"` },
+    });
+    expect(negado.statusCode).toBe(403);
+    const inativar = await app.inject({
+      method: 'POST',
+      url: `/api/v1/pacientes/${id}/alergias/${alergiaId}/inativar`,
+      payload: { motivo: 'Teste negativo' },
+      headers: { cookie: enf.cookie, 'x-csrf-token': enf.csrf, 'if-match': `"v${corpo.versao}"` },
+    });
+    expect(inativar.statusCode, inativar.body).toBe(200);
+    expect(inativar.json().cpf).toMatch(/\*/);
+
+    const lista = await app.inject({
+      url: '/api/v1/pacientes/alergias-a-revisar',
+      headers: { cookie: enf.cookie },
+    });
+    expect(lista.statusCode).toBe(200);
+    expect((lista.json() as { id: string }[]).map((x) => x.id)).toContain(id);
   });
 });

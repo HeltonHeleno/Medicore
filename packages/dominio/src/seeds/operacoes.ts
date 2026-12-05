@@ -9,7 +9,9 @@
  *   2 lotes vencidos aguardando descarte. As movimentações fecham com os saldos (INV-7).
  */
 import { VENCENDO_DIAS } from '../config/limites';
+import { SETORES_PADRAO } from '../config/setores';
 import type {
+  Setor,
   Atendimento,
   CorRisco,
   Dispensacao,
@@ -40,6 +42,8 @@ import { criarAleatorio, inteiro, sortear } from './gerador';
 import { MODELOS_MEDICAMENTOS } from './medicamentos';
 
 export interface DadosOperacionais {
+  /** Fase 34: os setores de partida (os mesmos da migração `0010`). */
+  setores: Setor[];
   leitos: Leito[];
   internacoes: Internacao[];
   solicitacoes: SolicitacaoLeito[];
@@ -773,6 +777,7 @@ export function gerarDadosOperacionais(entrada: {
   });
 
   return {
+    setores: structuredClone([...SETORES_PADRAO]),
     leitos,
     internacoes,
     solicitacoes,

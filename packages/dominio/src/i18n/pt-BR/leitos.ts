@@ -20,6 +20,8 @@ export const tl = {
   titulo: 'Gestão de leitos',
   abas: { mapa: 'Mapa', internacoes: 'Internações' },
   internarPaciente: 'Internar paciente',
+  /** Fase 34: link para a estrutura hospitalar. */
+  estrutura: 'Estrutura',
   internarNesteLeito: 'Internar neste leito',
 
   status: {
@@ -28,6 +30,7 @@ export const tl = {
     reservado: 'Reservado',
     higienizacao: 'Em higienização',
     bloqueado: 'Bloqueado',
+    desativado: 'Desativado',
   } satisfies Record<StatusLeito, string>,
 
   perfis: { adulto: 'Adulto', pediatrico: 'Pediátrico' } satisfies Record<PerfilLeito, string>,
@@ -99,6 +102,8 @@ export const tl = {
     semIsolamento:
       'A precaução exige leito de isolamento. Para usar mesmo assim, escreva a justificativa.',
     observacaoSoEmergencia: 'Leitos de observação são usados só pela emergência.',
+    /** Fase 34: o setor escolhido não existe, está desativado ou não é de internação. */
+    setorNaoInternacao: 'Escolha um setor de internação ativo.',
     internacaoEncerrada: 'Esta internação já foi encerrada.',
     internacaoAtiva: 'Esta internação ainda está ativa.',
     emAtendimentoUsePedido:

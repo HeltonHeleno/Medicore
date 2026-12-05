@@ -26,9 +26,8 @@ import { Select } from '../../components/ui/form/Select';
 import { Textarea } from '../../components/ui/form/Textarea';
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { SkeletonLinhas } from '../../components/ui/Skeleton';
-import { SETORES_INTERNACAO, nomeSetor } from '@medicore/dominio/config/setores';
 import { useColecao } from '../../hooks/useColecao';
-import { useSituacaoHospitalar } from '../../hooks/useDadosOperacoes';
+import { useSituacaoHospitalar, useOpcoesSetores } from '../../hooks/useDadosOperacoes';
 import { useFormularioEntidade } from '../../hooks/useFormularioEntidade';
 import { useToast } from '../../hooks/useToast';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
@@ -188,6 +187,7 @@ export default function Internar() {
 }
 
 function FormInternar({ inicial }: { inicial: Inicial }) {
+  const opcoesSetor = useOpcoesSetores();
   const navigate = useNavigate();
   const toast = useToast();
   const [paciente, setPaciente] = useState<OpcaoPaciente | null>(inicial.paciente);
@@ -420,7 +420,7 @@ function FormInternar({ inicial }: { inicial: Inicial }) {
           <Select
             {...register('setorDesejado', { setValueAs: (v) => v || undefined })}
             vazia={tl.qualquerSetor}
-            opcoes={SETORES_INTERNACAO.map((x) => ({ valor: x, rotulo: nomeSetor(x) }))}
+            opcoes={opcoesSetor}
           />
         </Campo>
       </SecaoFormulario>

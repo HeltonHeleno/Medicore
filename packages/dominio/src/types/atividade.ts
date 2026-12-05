@@ -25,6 +25,9 @@ export type TipoAtividade =
   | 'atendimento_reaberto'
   | 'leito_bloqueado'
   | 'leito_desbloqueado'
+  /** Fase 34 (BL-30): setor criado, desativado ou reativado; leitos criados ou reativados. */
+  | 'estrutura_alterada'
+  | 'leito_desativado'
   | 'lote_recebido'
   | 'lote_bloqueado'
   | 'lote_vencido'

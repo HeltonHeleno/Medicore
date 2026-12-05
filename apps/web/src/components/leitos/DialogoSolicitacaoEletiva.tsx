@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SETORES_INTERNACAO, nomeSetor } from '@medicore/dominio/config/setores';
+import { useOpcoesSetores } from '../../hooks/useDadosOperacoes';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import { PRECAUCOES } from '@medicore/dominio/schemas/internacao';
 import { ErroConflito, ErroValidacao } from '@medicore/dominio/erros';
@@ -34,6 +34,7 @@ export function DialogoSolicitacaoEletiva({ aberto, inicial = {}, aoFechar, aoPe
   const s = tl.solicitacoes;
   const c = tl.internar.campos;
   const [paciente, setPaciente] = useState<OpcaoPaciente | null>(null);
+  const opcoesSetor = useOpcoesSetores();
   const [setor, setSetor] = useState<string>('');
   const [precaucao, setPrecaucao] = useState<Precaucao>('padrao');
   const [data, setData] = useState(hojeNoFuso());
@@ -116,11 +117,7 @@ export function DialogoSolicitacaoEletiva({ aberto, inicial = {}, aoFechar, aoPe
           <ComboboxPaciente valor={paciente} aoMudar={setPaciente} mostrarSituacao />
         </Campo>
         <Campo rotulo={c.setorDesejado} nome="setorDesejado" obrigatorio erro={erros.setorDesejado}>
-          <Select
-            value={setor}
-            onChange={(e) => setSetor(e.target.value)}
-            opcoes={SETORES_INTERNACAO.map((x) => ({ valor: x, rotulo: nomeSetor(x) }))}
-          />
+          <Select value={setor} onChange={(e) => setSetor(e.target.value)} opcoes={opcoesSetor} />
         </Campo>
         <Campo rotulo={c.precaucao} nome="precaucao" obrigatorio erro={erros.precaucao}>
           <Select

@@ -415,6 +415,8 @@ export const tf = {
       quantidade_alta: 'Quantidade alta confirmada',
     },
     justificativa: (t: string) => `Justificativa: ${t}`,
+    /** Fase 33 (BL-18.5): anafilaxia. */
+    segundoProfissional: (nome: string) => `Conferido também por ${nome}`,
     termo: (t: string) => `Termo: "${t}"`,
     comprovante: 'Comprovante de dispensação',
     destinoInternacao: 'Internação',

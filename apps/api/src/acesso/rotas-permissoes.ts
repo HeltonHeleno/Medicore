@@ -45,6 +45,12 @@ export const ROTAS: Record<string, Exigencia> = {
   // Fase 32 (BL-13): recém-nascido a partir da mãe; a união (prévia e gravação) é de
   // Administrador e Recepção. Os duplicados sugeridos (A20) são uma leitura (`ver`).
   'POST /api/v1/pacientes/:id/recem-nascido': 'pacientes.editar',
+  // Fase 33 (BL-18): registrar e "sem alergias" com quem edita o paciente; inativar e revisar
+  // só Enfermagem e Médico. A lista "a revisar" é uma leitura (`ver`).
+  'POST /api/v1/pacientes/:id/alergias': 'pacientes.editar',
+  'POST /api/v1/pacientes/:id/sem-alergias': 'pacientes.editar',
+  'POST /api/v1/pacientes/:id/alergias/:alergiaId/inativar': 'alergias.inativar',
+  'POST /api/v1/pacientes/:id/alergias/revisar': 'alergias.revisar',
   'GET /api/v1/pacientes/:id/uniao/:outroId': 'pacientes.unir',
   'POST /api/v1/pacientes/:id/uniao': 'pacientes.unir',
 
@@ -94,6 +100,16 @@ export const ROTAS: Record<string, Exigencia> = {
   'POST /api/v1/leitos/:id/reverter-higienizacao': 'leitos.higienizacao',
   'POST /api/v1/leitos/:id/bloquear': 'leitos.bloqueio',
   'POST /api/v1/leitos/:id/desbloquear': 'leitos.bloqueio',
+  // Fase 34 (BL-30): a estrutura (setores, quartos e leitos) é de NIR, Gestão e Administrador.
+  // As leituras (`/setores`, `/estrutura`) ficam com `ver`.
+  'POST /api/v1/setores': 'estrutura.editar',
+  'PUT /api/v1/setores/:id': 'estrutura.editar',
+  'POST /api/v1/setores/:id/desativar': 'estrutura.editar',
+  'POST /api/v1/setores/:id/reativar': 'estrutura.editar',
+  'POST /api/v1/setores/:id/leitos': 'estrutura.editar',
+  'PUT /api/v1/leitos/:id': 'estrutura.editar',
+  'POST /api/v1/leitos/:id/desativar': 'estrutura.editar',
+  'POST /api/v1/leitos/:id/reativar': 'estrutura.editar',
   'POST /api/v1/solicitacoes': 'leitos.bloqueio',
   'POST /api/v1/solicitacoes/:id/reservar': 'leitos.bloqueio',
   'POST /api/v1/solicitacoes/:id/cancelar': 'leitos.bloqueio',

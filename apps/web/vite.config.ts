@@ -97,7 +97,9 @@ export default defineConfig(({ mode }) => {
               {
                 name: 'modulo-leitos',
                 priority: 5,
-                test: /src[\\/]((pages|components)[\\/]leitos[\\/]|hooks[\\/]useAcoesLeito)/,
+                // Fase 34: a estrutura hospitalar vai junto (os diálogos usam os componentes dos
+                // leitos; em pacotes separados, um importaria o outro e os textos chegariam vazios).
+                test: /src[\\/]((pages|components)[\\/](leitos|estrutura)[\\/]|hooks[\\/]useAcoesLeito|i18n[\\/]pt-BR[\\/]estrutura|schemas[\\/]estrutura)/,
               },
               {
                 name: 'modulo-emergencia',

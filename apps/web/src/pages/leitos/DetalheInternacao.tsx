@@ -1,4 +1,5 @@
 import { SePode } from '../../components/acesso/SePode';
+import { BotaoRegistrarAlergia } from '../../components/alergias/BotaoRegistrarAlergia';
 import { ArrowLeft, Info } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { SecaoDispensacoes } from '../../components/farmacia/SecaoDispensacoes';
@@ -227,8 +228,12 @@ export default function DetalheInternacao() {
       />
 
       <div className="space-y-5">
-        <AlertaAlergias alergias={i.pacienteAlergias} />
-        {!i.pacienteAlergias?.trim() && (
+        <AlertaAlergias
+          alergias={i.pacienteAlergias}
+          semAlergias={i.pacienteSemAlergias}
+          acao={<BotaoRegistrarAlergia pacienteId={i.pacienteId} />}
+        />
+        {!i.pacienteAlergias?.trim() && !i.pacienteSemAlergias && (
           <p className="flex items-start gap-2 rounded-lg border border-warning/40 px-3 py-2 text-[13.5px] font-medium text-warning">
             <Info size={16} aria-hidden className="mt-0.5 shrink-0" />
             {t.pacientes.alergiasNaoInformadas}
