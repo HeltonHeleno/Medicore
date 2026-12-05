@@ -1,6 +1,6 @@
 import { AlertTriangle, Clock, Plus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { nomeSetor } from '@medicore/dominio/config/setores';
+import { useNomeSetor } from '../../hooks/useDadosOperacoes';
 import { useToast } from '../../hooks/useToast';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import { cancelarReserva, cancelarSolicitacao } from '../../services/leitos';
@@ -40,6 +40,7 @@ export function PainelSolicitacoes({
 }: PainelSolicitacoesProps) {
   const toast = useToast();
   const confirmar = useConfirmar();
+  const nomeSetor = useNomeSetor();
   const [reservando, setReservando] = useState<SolicitacaoDetalhada | null>(null);
   const [cancelando, setCancelando] = useState<SolicitacaoDetalhada | null>(null);
   const [nova, setNova] = useState(false);
@@ -66,7 +67,8 @@ export function PainelSolicitacoes({
       }
     }
     conhecidos.current = ids;
-  }, [solicitacoes]);
+    // Rodar de novo quando os nomes dos setores chegam não anuncia nada (os ids já são conhecidos).
+  }, [solicitacoes, nomeSetor]);
 
   async function cancelarReservaDe(x: SolicitacaoDetalhada) {
     const ok = await confirmar({

@@ -56,7 +56,11 @@ import {
 } from '@medicore/dominio/utils/tempos';
 import { registrarAtividade } from './atividades';
 import { repoPacientes } from './colecoes';
-import { repoAtendimentos, repoLeitos, repoSolicitacoes } from './colecoes-operacoes';
+import { repoAtendimentos, repoLeitos, repoSetores, repoSolicitacoes } from './colecoes-operacoes';
+import { leitoAtivo, tipoSetor } from '@medicore/dominio/utils/estrutura';
+
+/** Fase 34: o setor de observação é o do tipo `observacao` (não mais o id fixo). */
+const ehObservacao = (setorId: string) => tipoSetor(repoSetores.todos(), setorId) === 'observacao';
 import { executar } from './infra';
 import { DEPARTAMENTO_EMERGENCIA } from '@medicore/dominio/config/setores';
 import {
@@ -64,6 +68,7 @@ import {
   cancelarSolicitacaoInterna,
   codigoLeito,
   conferirJanela,
+  conferirSetorDesejado,
   conferirVersao,
   conflito,
   desfazerObito,
@@ -362,7 +367,7 @@ export const colocarEmObservacao = (
     transacao(() => {
       const a = atendimentoEm(id, versao, ['em_atendimento']);
       const leito = obterOu(repoLeitos.obter(leitoId), t.erros.leitoNaoEncontrado);
-      if (leito.setorId !== 'observacao') throw erroCampo('leitoId', te.regras.leitoNaoObservacao);
+      if (!ehObservacao(leito.setorId)) throw erroCampo('leitoId', te.regras.leitoNaoObservacao);
       // Retomado com o leito mantido: volta ao mesmo leito sem trocar.
       if (a.leitoObservacaoId && a.leitoObservacaoId !== leitoId) {
         const anterior = repoLeitos.obter(a.leitoObservacaoId);
@@ -415,6 +420,7 @@ export const solicitarLeito = async (
   return executar(() =>
     transacao(() => {
       const a = atendimentoEm(id, versao, ['em_atendimento', 'em_observacao']);
+      conferirSetorDesejado(dados.setorDesejado);
       if (!a.pacienteId) throw erroCampo('pacienteId', te.regras.exigeCadastro);
       const paciente = pacienteAtivo(a.pacienteId);
       const sit = situacaoDoPaciente(paciente.id);
@@ -556,8 +562,7 @@ export const reabrir = async (
       if (usavaLeito) {
         const alvoId = novoLeitoObservacaoId ?? a.leitoObservacaoId!;
         const leito = obterOu(repoLeitos.obter(alvoId), t.erros.leitoNaoEncontrado);
-        if (leito.setorId !== 'observacao')
-          throw erroCampo('leitoId', te.regras.leitoNaoObservacao);
+        if (!ehObservacao(leito.setorId)) throw erroCampo('leitoId', te.regras.leitoNaoObservacao);
         if (leito.status !== 'livre' && leito.status !== 'higienizacao') {
           throw conflito('leito_indisponivel', te.regras.leitoObservacaoOcupado, 'leitoId');
         }
@@ -657,7 +662,7 @@ export const leitosParaObservacao = (id: string): Promise<LeitoAvaliado[]> =>
     const a = obterOu(repoAtendimentos.obter(id), t.erros.atendimentoNaoEncontrado);
     const p = a.pacienteId ? repoPacientes.obter(a.pacienteId) : undefined;
     const anos = p ? idade(p.dataNascimento) : a.provisorio?.idadeAproximada;
-    const obs = repoLeitos.todos().filter((l) => l.setorId === 'observacao');
+    const obs = repoLeitos.todos().filter((l) => leitoAtivo(l) && ehObservacao(l.setorId));
     // O leito que já é dele (retomado) conta como livre.
     const comoLivre = obs.map((l) =>
       l.status === 'ocupado' && l.atendimentoId === a.id ? { ...l, status: 'livre' as const } : l,

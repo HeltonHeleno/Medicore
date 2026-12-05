@@ -25,10 +25,9 @@ import { NaoEncontrado } from '../../components/ui/NaoEncontrado';
 import { SkeletonLinhas } from '../../components/ui/Skeleton';
 import { TempoDecorrido } from '../../components/ui/TempoDecorrido';
 import { JANELAS_CORRECAO_H } from '@medicore/dominio/config/limites';
-import { nomeSetor } from '@medicore/dominio/config/setores';
 import { useAcoesAtendimento } from '../../hooks/useAcoesAtendimento';
 import { useColecao } from '../../hooks/useColecao';
-import { useAtendimento } from '../../hooks/useDadosOperacoes';
+import { useAtendimento, useNomeSetor } from '../../hooks/useDadosOperacoes';
 import { useVoltarPara } from '../../hooks/useFiltrosUrl';
 import { useRelogio } from '../../hooks/useRelogio';
 import { t } from '@medicore/dominio/i18n/pt-BR';
@@ -70,7 +69,11 @@ const ultimoEvento = (a: AtendimentoDetalhado, tipo: EventoAtendimento['tipo']) 
   [...a.eventos].reverse().find((e) => e.tipo === tipo);
 
 /** Texto do evento na linha do tempo (com o motivo, quando houver). */
-function itemDoEvento(ev: EventoAtendimento, a: AtendimentoDetalhado): ItemLinhaDoTempo {
+function itemDoEvento(
+  ev: EventoAtendimento,
+  a: AtendimentoDetalhado,
+  nomeSetor: (id: string) => string,
+): ItemLinhaDoTempo {
   let detalhe: string | undefined;
   switch (ev.tipo) {
     case 'chegada':
@@ -246,6 +249,7 @@ export default function DetalheAtendimento() {
   const [params, setParams] = useSearchParams();
   const { data: a, erro, recarregar } = useAtendimento(id);
   const acoes = useAcoesAtendimento();
+  const nomeSetor = useNomeSetor();
   const podeFazer = usePode();
   const voltarPara = useVoltarPara('/emergencia');
   useRelogio(); // a janela de 2 h do "Reabrir" se fecha sozinha na tela
@@ -512,7 +516,7 @@ export default function DetalheAtendimento() {
         <SecaoDispensacoes destinoId={a.id} />
 
         <Card titulo={dt.cards.historico}>
-          <LinhaDoTempo itens={a.eventos.map((ev) => itemDoEvento(ev, a))} />
+          <LinhaDoTempo itens={a.eventos.map((ev) => itemDoEvento(ev, a, nomeSetor))} />
         </Card>
       </div>
       {acoes.dialogos}

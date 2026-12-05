@@ -1,9 +1,9 @@
 import { Info } from 'lucide-react';
 import { useState } from 'react';
-import { nomeSetor } from '@medicore/dominio/config/setores';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
-import { PRECAUCOES, SETORES_INTERNACAO_IDS } from '@medicore/dominio/schemas/internacao';
+import { PRECAUCOES } from '@medicore/dominio/schemas/internacao';
+import { useOpcoesSetores } from '../../hooks/useDadosOperacoes';
 import { ErroConflito, ErroValidacao } from '@medicore/dominio/erros';
 import { solicitarLeito } from '../../services/emergencia';
 import type { AtendimentoDetalhado, Precaucao } from '@medicore/dominio/types';
@@ -14,7 +14,6 @@ import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
 
 const d = te.dialogos;
-type SetorInternacao = (typeof SETORES_INTERNACAO_IDS)[number];
 
 interface DialogoPedirLeitoProps {
   atendimento: AtendimentoDetalhado | null;
@@ -33,7 +32,8 @@ export function DialogoPedirLeito({
   aoIdentificar,
   aoErro,
 }: DialogoPedirLeitoProps) {
-  const [setor, setSetor] = useState<SetorInternacao>('enfermaria');
+  const opcoesSetor = useOpcoesSetores();
+  const [setor, setSetor] = useState<string>('enfermaria');
   const [precaucao, setPrecaucao] = useState<Precaucao>('padrao');
   const [motivo, setMotivo] = useState('');
   const [erros, setErros] = useState<Record<string, string>>({});
@@ -119,8 +119,8 @@ export function DialogoPedirLeito({
               <Select
                 vazia={false}
                 value={setor}
-                onChange={(e) => setSetor(e.target.value as SetorInternacao)}
-                opcoes={SETORES_INTERNACAO_IDS.map((s) => ({ valor: s, rotulo: nomeSetor(s) }))}
+                onChange={(e) => setSetor(e.target.value)}
+                opcoes={opcoesSetor}
               />
             </Campo>
             <Campo rotulo={d.precaucao} nome="precaucao" obrigatorio erro={erros.precaucao}>

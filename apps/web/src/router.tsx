@@ -198,6 +198,12 @@ const rotasLeitos: RouteObject = {
       ],
     },
     {
+      // Fase 34 (BL-30): setores, quartos e leitos.
+      path: 'estrutura',
+      lazy: pagina(() => import('./pages/leitos/Estrutura')),
+      handle: handle(rl.estrutura, rl.estruturaBreadcrumb),
+    },
+    {
       path: ':leitoId',
       lazy: pagina(() => import('./pages/leitos/DetalheLeito')),
       handle: handle(rl.leito),

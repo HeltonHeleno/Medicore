@@ -20,7 +20,9 @@ export type AcaoLeito =
  * Observação, que é da Emergência; ocupado por atendimento não tem ação de leito (só o link).
  */
 export function acoesDoLeito(leito: LeitoDetalhado): AcaoLeito[] {
-  const obs = leito.setorId === 'observacao';
+  // Fase 34: o setor de observação é o do tipo `observacao` (o id é cadastrado).
+  const obs =
+    (leito.setorTipo ?? (leito.setorId === 'observacao' ? 'observacao' : '')) === 'observacao';
   switch (leito.status) {
     case 'livre':
       return obs ? ['bloquear'] : ['internar', 'bloquear'];
@@ -32,6 +34,8 @@ export function acoesDoLeito(leito: LeitoDetalhado): AcaoLeito[] {
       return ['concluir', 'bloquear'];
     case 'bloqueado':
       return ['desbloquear'];
+    case 'desativado':
+      return [];
   }
 }
 

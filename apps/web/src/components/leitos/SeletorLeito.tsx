@@ -1,6 +1,8 @@
 import { AlertCircle, Star } from 'lucide-react';
 import { useRef, type KeyboardEvent, type Ref } from 'react';
-import { SETORES, nomeSetor } from '@medicore/dominio/config/setores';
+import { SETORES_PADRAO } from '@medicore/dominio/config/setores';
+import { nomeSetor, setoresOrdenados } from '@medicore/dominio/utils/estrutura';
+import { useSetores } from '../../hooks/useDadosOperacoes';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import type { LeitoAvaliado } from '@medicore/dominio/types';
@@ -55,6 +57,7 @@ export function SeletorLeito({
   ref,
 }: SeletorLeitoProps) {
   const grupoRef = useRef<HTMLDivElement | null>(null);
+  const setores = useSetores();
   const id = idDoCampo(nome);
   const s = tl.seletor;
 
@@ -67,10 +70,21 @@ export function SeletorLeito({
 
   // Setor do sugerido primeiro; dentro do setor, a ordem de A11 (sugerido no topo).
   const setorSugerido = lista.find((a) => a.sugerido)?.leito.setorId;
-  const grupos = [...SETORES]
-    .sort((x, y) => Number(y.id === setorSugerido) - Number(x.id === setorSugerido))
-    .map((setor) => ({ setor, itens: lista.filter((a) => a.leito.setorId === setor.id) }))
-    .filter((g) => g.itens.length > 0);
+  // Fase 34: os setores cadastrados, na ordem do mapa (enquanto carregam, os de partida).
+  const conhecidos = setoresOrdenados(setores.data ?? SETORES_PADRAO);
+  const posicao = (id: string) => {
+    const i = conhecidos.findIndex((x) => x.id === id);
+    return i < 0 ? conhecidos.length : i;
+  };
+  const grupos = [...new Set(lista.map((a) => a.leito.setorId))]
+    .sort(
+      (x, y) =>
+        Number(y === setorSugerido) - Number(x === setorSugerido) || posicao(x) - posicao(y),
+    )
+    .map((id) => ({
+      setor: { id, nome: nomeSetor(conhecidos, id) },
+      itens: lista.filter((a) => a.leito.setorId === id),
+    }));
   const ordem = grupos.flatMap((g) => g.itens);
   const indiceFocavel = Math.max(
     0,
@@ -174,7 +188,7 @@ export function SeletorLeito({
                       aria-label={s.opcaoLeitor(
                         a.leito.codigo,
                         [
-                          nomeSetor(a.leito.setorId),
+                          nomeSetor(conhecidos, a.leito.setorId),
                           a.sugerido ? s.sugerido : undefined,
                           excecao ? s.excecao : undefined,
                           ...motivos,

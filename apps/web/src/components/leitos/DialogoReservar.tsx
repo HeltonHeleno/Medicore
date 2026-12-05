@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { nomeSetor } from '@medicore/dominio/config/setores';
+import { useNomeSetor } from '../../hooks/useDadosOperacoes';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import { ErroConflito } from '@medicore/dominio/erros';
 import { leitosCompativeis, reservarLeito } from '../../services/leitos';
@@ -24,6 +24,7 @@ export function DialogoReservar({
   aoErro,
 }: DialogoReservarProps) {
   const s = tl.solicitacoes;
+  const nomeSetor = useNomeSetor();
   const [avaliados, setAvaliados] = useState<LeitoAvaliado[] | null>(null);
   const [recarga, setRecarga] = useState(0);
   const [leitoId, setLeitoId] = useState('');

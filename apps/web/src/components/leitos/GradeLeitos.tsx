@@ -1,5 +1,4 @@
 import { Sparkles } from 'lucide-react';
-import { SETORES } from '@medicore/dominio/config/setores';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import type { LeitoDetalhado, SetorId } from '@medicore/dominio/types';
 import { Button } from '../ui/Button';
@@ -18,7 +17,24 @@ interface GradeLeitosProps {
 const GRADE =
   'grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5';
 
-/** Agrupa os leitos da enfermaria por quarto (leitos do mesmo quarto lado a lado). */
+/**
+ * Fase 34: os setores vêm dos próprios leitos, na ordem em que o serviço os entrega (a ordem do
+ * mapa, cadastrada na estrutura).
+ */
+function setoresDosLeitos(leitos: readonly LeitoDetalhado[]) {
+  const vistos = new Map<string, string>();
+  for (const l of leitos) if (!vistos.has(l.setorId)) vistos.set(l.setorId, l.setorNome);
+  return [...vistos.entries()].map(([id, nome]) => ({ id, nome }));
+}
+
+/** Setor com quartos de mais de um leito (como a enfermaria): o mapa agrupa por quarto. */
+const temQuartosCompartilhados = (leitos: readonly LeitoDetalhado[]) => {
+  const n = new Map<string, number>();
+  for (const l of leitos) if (l.quarto) n.set(l.quarto, (n.get(l.quarto) ?? 0) + 1);
+  return [...n.values()].some((x) => x > 1);
+};
+
+/** Agrupa os leitos por quarto (leitos do mesmo quarto lado a lado). */
 function porQuarto(leitos: LeitoDetalhado[]) {
   const grupos = new Map<string, LeitoDetalhado[]>();
   for (const l of leitos) {
@@ -41,7 +57,7 @@ export function GradeLeitos({
 }: GradeLeitosProps) {
   return (
     <div className="space-y-6">
-      {SETORES.map((setor) => {
+      {setoresDosLeitos(leitos).map((setor) => {
         const doSetor = leitos.filter((l) => l.setorId === setor.id);
         if (doSetor.length === 0) return null;
         const higienizando = doSetor.filter((l) => l.status === 'higienizacao');
@@ -72,7 +88,7 @@ export function GradeLeitos({
                 </Button>
               )}
             </div>
-            {setor.id === 'enfermaria' ? (
+            {temQuartosCompartilhados(doSetor) ? (
               <div className="grid gap-x-4 gap-y-3 md:grid-cols-2 2xl:grid-cols-3">
                 {porQuarto(doSetor).map(([quarto, doQuarto]) => (
                   <div key={quarto} role="group" aria-label={tl.quarto(quarto)}>

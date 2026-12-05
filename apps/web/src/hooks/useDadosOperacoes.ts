@@ -34,13 +34,37 @@ import type {
   FiltrosInternacoes,
   FiltrosLeitos,
   FiltrosMovimentacoes,
+  TipoSetor,
 } from '@medicore/dominio/types';
 import { situacaoHospitalar } from '../services/situacao-hospitalar';
+import { listarSetores, obterEstrutura } from '../services/estrutura';
+import { useCallback, useMemo } from 'react';
+import { SETORES_PADRAO } from '@medicore/dominio/config/setores';
+import { nomeSetor, setoresAtivos } from '@medicore/dominio/utils/estrutura';
 import { useColecao } from './useColecao';
 
 const LEITOS = COLECOES.leitos;
 const EMERGENCIA = COLECOES.emergencia;
 const FARMACIA = COLECOES.farmacia;
+
+// Estrutura hospitalar (Fase 34): os setores cadastrados, na ordem do mapa.
+export const useSetores = () => useColecao(() => listarSetores(), [], LEITOS);
+export const useEstrutura = () => useColecao(() => obterEstrutura(), [], LEITOS);
+
+/** Opções de setor para um `Select`: os em uso do tipo pedido, na ordem do mapa. */
+export function useOpcoesSetores(tipo: TipoSetor = 'internacao') {
+  const { data } = useSetores();
+  return useMemo(
+    () => setoresAtivos(data ?? [], tipo).map((s) => ({ valor: s.id, rotulo: s.nome })),
+    [data, tipo],
+  );
+}
+
+/** O nome do setor pelo id (enquanto os setores carregam, o dos setores de partida). */
+export function useNomeSetor(): (id: string) => string {
+  const { data } = useSetores();
+  return useCallback((id: string) => nomeSetor(data ?? SETORES_PADRAO, id), [data]);
+}
 
 // Gestão de leitos
 export const useMapaLeitos = (filtros: FiltrosLeitos = {}) =>

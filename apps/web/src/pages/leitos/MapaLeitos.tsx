@@ -1,5 +1,5 @@
 import { SePode } from '../../components/acesso/SePode';
-import { Plus } from 'lucide-react';
+import { Building2, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { GradeLeitos } from '../../components/leitos/GradeLeitos';
 import { PainelSolicitacoes } from '../../components/leitos/PainelSolicitacoes';
@@ -12,12 +12,13 @@ import { BarraFiltros, FiltroSelect } from '../../components/ui/lista/BarraFiltr
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { ResumoNumeros, type ItemResumo } from '../../components/ui/ResumoNumeros';
 import { SkeletonLinhas } from '../../components/ui/Skeleton';
-import { SETORES } from '@medicore/dominio/config/setores';
+import { setoresAtivos } from '@medicore/dominio/utils/estrutura';
 import { useAcoesLeito } from '../../hooks/useAcoesLeito';
 import { useColecao } from '../../hooks/useColecao';
 import {
   useIndicadoresLeitos,
   useMapaLeitos,
+  useSetores,
   useSolicitacoes,
 } from '../../hooks/useDadosOperacoes';
 import { useFiltrosUrl } from '../../hooks/useFiltrosUrl';
@@ -35,8 +36,10 @@ const PERFIS: PerfilLeito[] = ['adulto', 'pediatrico'];
 /** /leitos — mapa de leitos (L4, L5, L6, L9): resumo, filtros na URL, busca e pedidos. */
 export default function MapaLeitos() {
   const { filtros, definir, limpar, haFiltros } = useFiltrosUrl(PADROES);
+  const setores = setoresAtivos(useSetores().data ?? []);
   const criterio: FiltrosLeitos = {
-    ...(SETORES.some((x) => x.id === filtros.setor) ? { setorId: filtros.setor as SetorId } : {}),
+    // Fase 34: qualquer setor cadastrado (o serviço ignora o que não existir).
+    ...(filtros.setor ? { setorId: filtros.setor as SetorId } : {}),
     ...(STATUS.includes(filtros.situacao as StatusLeito)
       ? { status: filtros.situacao as StatusLeito }
       : {}),
@@ -106,11 +109,23 @@ export default function MapaLeitos() {
         titulo={tl.titulo}
         descricao={tl.mapa.descricao}
         acoes={
-          <SePode acao="internacao.editar">
-            <ButtonLink to="/leitos/internar" iconeEsquerda={<Plus size={18} />}>
-              {tl.internarPaciente}
-            </ButtonLink>
-          </SePode>
+          <>
+            {/* Fase 34 (BL-30): setores, quartos e leitos. */}
+            <SePode acao="estrutura.editar">
+              <ButtonLink
+                to="/leitos/estrutura"
+                variante="contorno"
+                iconeEsquerda={<Building2 size={18} />}
+              >
+                {tl.estrutura}
+              </ButtonLink>
+            </SePode>
+            <SePode acao="internacao.editar">
+              <ButtonLink to="/leitos/internar" iconeEsquerda={<Plus size={18} />}>
+                {tl.internarPaciente}
+              </ButtonLink>
+            </SePode>
+          </>
         }
       />
       <AbasModulo rotulo={tl.abasRotulo} abas={abasLeitos} className="mb-5" />
@@ -143,7 +158,7 @@ export default function MapaLeitos() {
               aoMudar={(setor) => definir({ setor })}
               opcoes={[
                 { valor: '', rotulo: tl.todos },
-                ...SETORES.map((x) => ({ valor: x.id, rotulo: x.nome })),
+                ...setores.map((x) => ({ valor: x.id, rotulo: x.nome })),
               ]}
             />
             <FiltroSelect

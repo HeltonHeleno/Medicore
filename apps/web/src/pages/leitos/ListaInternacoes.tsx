@@ -9,11 +9,11 @@ import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { DataTable, type Coluna } from '../../components/ui/lista/DataTable';
 import { Paginacao } from '../../components/ui/lista/Paginacao';
 import { POR_PAGINA } from '@medicore/dominio/config/limites';
-import { SETORES_INTERNACAO, nomeSetor } from '@medicore/dominio/config/setores';
 import { useListaMedicos } from '../../hooks/useDados';
-import { useInternacoes } from '../../hooks/useDadosOperacoes';
+import { useInternacoes, useSetores } from '../../hooks/useDadosOperacoes';
 import { useFiltrosUrl } from '../../hooks/useFiltrosUrl';
 import { t } from '@medicore/dominio/i18n/pt-BR';
+import { setoresOrdenados } from '@medicore/dominio/utils/estrutura';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import type { InternacaoDetalhada } from '@medicore/dominio/types';
 import { formatarData, formatarDataHora } from '@medicore/dominio/utils/datas';
@@ -43,6 +43,7 @@ function Selo({ texto, perigo }: { texto: string; perigo?: boolean }) {
 export default function ListaInternacoes() {
   const local = useLocation();
   const { filtros, definir, limpar, haFiltros } = useFiltrosUrl(PADROES);
+  const setores = useSetores();
   const status = filtros.situacao === 'encerrada' ? 'encerrada' : 'ativa';
   const ativas = status === 'ativa';
   const lista = useInternacoes({
@@ -148,7 +149,10 @@ export default function ListaInternacoes() {
             aoMudar={(setor) => definir({ setor })}
             opcoes={[
               { valor: '', rotulo: tl.todos },
-              ...SETORES_INTERNACAO.map((x) => ({ valor: x, rotulo: nomeSetor(x) })),
+              // Fase 34: também os desativados (as internações antigas continuam lá).
+              ...setoresOrdenados(setores.data ?? [])
+                .filter((x) => x.tipo === 'internacao')
+                .map((x) => ({ valor: x.id, rotulo: x.nome })),
             ]}
           />
           <FiltroSelect

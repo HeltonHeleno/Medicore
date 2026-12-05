@@ -10,6 +10,8 @@ export const SERVICOS_DO_MODO_API = [
   'uniao',
   // Fase 33: alergias estruturadas.
   'alergias',
+  // Fase 34: estrutura hospitalar.
+  'estrutura',
   'atividades',
   'painel',
   'leitos',

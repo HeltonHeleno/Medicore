@@ -32,6 +32,8 @@ const COLECOES: Record<string, PgTable> = {
   resumos_mensais: e.resumos,
   // Fase 31
   bloqueios: e.bloqueiosAgenda,
+  // Fase 34
+  setores: e.setores,
 };
 
 const instante = z.object({ agora: z.string().datetime({ offset: true }) });
