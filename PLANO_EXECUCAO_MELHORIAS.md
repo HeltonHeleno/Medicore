@@ -71,7 +71,7 @@
 | Fase 31 | BL-10 Agenda por dia e bloqueios | 4 | 14 | 6 | 🟨 | 04/12 | |
 | Fase 32 | BL-13 Pacientes sem CPF | 4 | 13 | 5 | 🟨 | 04/12 | |
 | Fase 33 | BL-18 Alergias estruturadas | 5 | 14 | 6 | 🟨 | 04/12 | |
-| Fase 34 | BL-30 Estrutura hospitalar | 4 | 10 | 5 | ⬜ | | |
+| Fase 34 | BL-30 Estrutura hospitalar | 4 | 10 | 5 | 🟨 | 05/12 | |
 | Fase 35 | BL-23 CID-10 | 3 | 7 | 4 | ⬜ | | |
 | Fase 36 | BL-40 Relatórios | 6 | 14 | 7 | ⬜ | | |
 | Fase 37 | BL-44 Notificações | 4 | 9 | 4 | ⬜ | | |
@@ -637,28 +637,28 @@ flowchart LR
 **Objetivo:** setores, quartos e leitos cadastrados pela gestão, sem código. **Duração:** 5 dias. **Branch:** `feat/fase-34-estrutura`. **Especificação:** BL-30, D39, R-ES1, R-ES2.
 
 ### 34.0 Abertura
-- [ ] **34.0.1** 👤 Criar a branch; conferir a D39
-- [ ] **34.0.2** Migração: a estrutura fixa de hoje vira dados (`setores`, `quartos`, `leitos`) com os mesmos ids · ✔ mapa e Painel iguais antes e depois
+- [x] **34.0.1** 👤 Criar a branch; conferir a D39 — *05/12: branch sobre a `feat/fase-33-alergias` (sem PR mesclado ainda); D39 seguida como recomendada (o pedido de executar a fase)*
+- [x] **34.0.2** Migração: a estrutura fixa de hoje vira dados (`setores`, `quartos`, `leitos`) com os mesmos ids · ✔ mapa e Painel iguais antes e depois — *migração `0010`: tabela `setores` com os 4 de antes (mesmos ids), chave estrangeira dos leitos, `desativacao` e a trilha; desvio: sem a tabela `quartos` (o quarto continua campo do leito); semeadura com os mesmos 72%*
 
 ### 34.1 Criar ou editar setor · BL-30.1
-- [ ] **34.1.1** Rota e tela (nome, tipo, sexo do setor, ordem no mapa); nome único (E-02)
+- [x] **34.1.1** Rota e tela (nome, tipo, sexo do setor, ordem no mapa); nome único (E-02) — *`/leitos/estrutura`; nome único sem maiúsculas e acentos, tipo, ordem e departamento; o tipo só muda sem leitos; desvio: sem o "sexo do setor" (a BL-30.1 não pede)*
 
 ### 34.2 Criar quarto e leitos · BL-30.2
-- [ ] **34.2.1** Quarto com N leitos de uma vez (numeração automática, editável); tipo de leito e isolamento
+- [x] **34.2.1** Quarto com N leitos de uma vez (numeração automática, editável); tipo de leito e isolamento — *até 20, códigos pelo prefixo e pelo quarto (`UCO-501A`…), editáveis; R-ES1: o código não muda depois do uso*
 
 ### 34.3 Desativar leito ou setor · BL-30.3
-- [ ] **34.3.1** ⭐ Só desativa o que está livre (R-ES1, E-16); desativado some do mapa e dos compatíveis, mas fica no histórico
-- [ ] **34.3.2** Indicadores (A13) contam só leitos ativos no período (R-ES2) · ✔ ocupação do Painel bate com o relatório
+- [x] **34.3.1** ⭐ Só desativa o que está livre (R-ES1, E-16); desativado some do mapa e dos compatíveis, mas fica no histórico — *status `desativado`; só livre ou bloqueado (R-ES2 da especificação); setor só sem leito ativo; INV-11*
+- [x] **34.3.2** Indicadores (A13) contam só leitos ativos no período (R-ES2) · ✔ ocupação do Painel bate com o relatório — *A13 e os alertas leem os setores cadastrados e só os leitos ativos; o relatório é da Fase 36*
 
 ### 34.4 Reativar · BL-30.4
-- [ ] **34.4.1** Reativar leito ou setor; volta ao mapa como "livre, a higienizar"
+- [x] **34.4.1** Reativar leito ou setor; volta ao mapa como "livre, a higienizar" — *desvio: volta como livre (BL-30.4); o leito só reativa com o setor ativo; o setor reativado não reativa os leitos*
 
 ### 34.T Testes
-- [ ] **34.T.1** Desativar leito ocupado é recusado; ocupação recalculada; e2e da estrutura
-- [ ] **34.T.2** Permissões (NIR, Gestão, Administrador) e auditoria
+- [x] **34.T.1** Desativar leito ocupado é recusado; ocupação recalculada; e2e da estrutura — *`e2e/cenario14-estrutura.spec.ts`, nos dois modos (setor com 4 leitos → internar → 25% → E-16 → desativar → 33%)*
+- [x] **34.T.2** Permissões (NIR, Gestão, Administrador) e auditoria — *`estrutura.editar`; matriz automática; teste da trilha de setor e leito*
 
 ### 34.F Fechamento
-- [ ] **34.F.1** Telas, teclado, axe; `docs/PR_FASE_34.md`; painel; backlog (BL-30 ✅); 👤 PR mesclado
+- [ ] **34.F.1** Telas, teclado, axe; `docs/PR_FASE_34.md`; painel; backlog (BL-30 ✅); 👤 PR mesclado — *capturas em 375 e 1280, claro e escuro, conferidas; axe em `/leitos/estrutura`; `docs/PR_FASE_34.md`; 👤 sessão de uso e merge (depois do PR da Fase 33)*
 
 ## Fase 35 — BL-23 CID-10
 
@@ -1386,4 +1386,5 @@ flowchart LR
 | 04/12/2026 | Fase 31 | Agenda por dia da semana e bloqueios (BL-10): horários em 7 dias × até 3 janelas no cadastro do médico (migração `0007` e v3 do navegador, conferidas contra o domínio nos 8 médicos de exemplo), A19 (janelas − bloqueios − consultas), bloqueios de um médico ou do hospital todo nos dois modos (7 rotas, `medicos.editar`, auditoria), consultas a reagendar com o selo "Em bloqueio" e o aviso na agenda, encurtar e desfazer (as consultas voltam sozinhas: "atingida" é calculado). D36 seguida como recomendada. 1º commit: a CI da `main` estava vermelha desde a 2.0.0 (o ensaio de restauração chamava o `pg_dump` 16 por um caminho que o runner não tem). Achados: (1) a tag `v2.0.0` aponta para o merge da Fase 30 (👤 mover para `4882936`); (2) a trilha da auditoria não era limpa entre os e2e do modo API: um cenário novo mudou a ordem e empurrou a leitura esperada para fora da 1ª página (o `reiniciar` de teste passa a limpar a trilha); (3) o pacote inicial subiu 4,0 kB na 1ª medição: o Painel puxava o serviço e os textos dos bloqueios por `useDados` e por um utilitário com texto — hooks e textos separados, ficou em +1,2 kB (157,6 kB; 149,2 kB no modo API). Domínio 263 testes (96,3%), app 607 (91,6%), API 422 (97,8%), contrato 61; e2e navegador 143, API 25 + 1 pulado. Desvios: horários no cadastro do médico (não numa tabela); feriado como bloqueio do hospital todo (Configurações → Feriados na 38.4.1); aviso no Painel fica para a BL-44.1 |
 | 04/12/2026 | Fase 32 | Pacientes sem CPF (BL-13): um documento principal por paciente (D37 seguida como recomendada) — CPF, CNS (dígito), passaporte (país), RNE/CRNM ou sem documento (recém-nascido, não identificado, outro); R-ID1 por tipo + número, com o número cifrado e o índice cego "tipo:número" (migração `0008`, restrição de uma identificação só); recém-nascido a partir da mãe; "Cadastrar como não identificado" na emergência; A20 (documento igual ou nome ≥ 85% com o mesmo nascimento, sem gêmeos); união nos dois modos com a regra no domínio (`executarUniao`), página de comparação e permissão `pacientes.unir`. 1º commit: a CI da `main` vermelha de novo (runner 26.04 sem o cliente do PostgreSQL 16: job da API em `ubuntu-24.04`) e o cenário 11 no modo API (menu pelo teclado). Achados: (1) o esquema validado duas vezes (tela → serviço → API) voltava ao CPF sem o campo `identificacao`: o tipo passou a ser deduzido dos dados; (2) o pacote inicial subiu 2,2 kB na 1ª medição (as listas puxavam as regras dos documentos): o mínimo foi para `utils/identificacao.ts`, ficou em +1,4 kB (159,4 kB; 150,1 kB no modo API; a Onda 2 já usou +3,0 dos +5 kB). Domínio 307 testes (96,9%), app 630 (91,6%), API 439 (98,0%), contrato 61; e2e navegador 148, API 26 + 1 pulado. Desvios: um documento, não vários; sem a tabela `documentos_paciente`; sem a certidão como tipo; RN para qualquer paciente ativa |
 | 04/12/2026 | Fase 33 | Alergias estruturadas (BL-18): D38 seguida como recomendada — lista no paciente (JSONB, migração `0009`: lista, "sem alergias conhecidas" e revisão), sem as tabelas `substancias`/`alergias_paciente`; catálogo estático de princípios ativos, classes, contrastes, látex e alimentos (👤 farmácia valida); R-AL1 por código ou nome sem acento; "sem alergias" só com a lista vazia (R-AL2); inativar com motivo, no histórico; o texto antigo fica até a revisão pela tela, com sugestões por parte do texto (R-AL3), o selo "Alergia não revisada" e a lista `/pacientes/alergias-a-revisar`; A18 por código de substância e classe, a mais grave vence, não codificados e texto não revisado pela A10; anafilaxia pede o segundo profissional; permissões novas `alergias.inativar` e `alergias.revisar` (Enfermagem, Médico). Achados: (1) os códigos das falhas em snake_case (i18n); (2) o cartão virou "Alergias do paciente" (dois "Alergias" na página); (3) a situação das alergias num módulo leve, o catálogo e a A18 sob demanda: +1,0 kB (160,4 kB; 150,5 kB no modo API; a Onda 2 já usou +4,0 dos +5 kB). Domínio 322 testes (96,9%), app 642 (91,6%), API 446 (98,0%), contrato 61; e2e navegador 151, API 27 + 1 pulado. Desvios: JSONB no paciente; catálogo estático; sem migração por SQL; o formulário não edita alergias; sem registro pela farmácia; segundo profissional por nome |
+| 05/12/2026 | Fase 34 | Estrutura hospitalar editável (BL-30): D39 seguida como recomendada — setores cadastrados (migração `0010`: tabela `setores` com os 4 de antes e os mesmos ids, chave estrangeira dos leitos, `desativacao`, trilha), sem a tabela `quartos` (o "Novo quarto" cria N leitos com o mesmo quarto, códigos sugeridos e editáveis); R-ES1 (código não muda depois do uso) e R-ES2 (só livre ou bloqueado; setor sem leito ativo) como na especificação; status `desativado` fora do mapa, dos compatíveis e da ocupação; INV-11; tela `/leitos/estrutura` (todos veem; `estrutura.editar` para NIR, Gestão e Administrador); mapa, seletor, internar, pedidos, emergência e indicadores lendo os setores cadastrados (a observação pelo tipo). Achados: (1) só no build do modo API, os diálogos e textos da estrutura num pacote que importava o do módulo de leitos (ciclo, textos vazios, "Algo deu errado"): a estrutura entrou no pacote do módulo e as listas foram para o esquema; (2) os compatíveis listavam o desativado; (3) a semeadura colidia com os setores da migração. Pacote 160,7 kB (+0,3; 150,7 kB no modo API; a Onda 2 já usou +4,3 dos +5 kB). Domínio 333 testes (97,5%), app 651 (91,7%), API 453 (98,1%), contrato 61; e2e navegador 154, API 28 + 1 pulado. Desvios: sem `quartos`; tela em Gestão de leitos; sem sexo do setor; reativa como livre; o leito não muda de setor; departamentos fixos |
 | | | |

@@ -76,7 +76,7 @@
 | 7 | BL-10 | Horários por dia da semana e bloqueios de agenda — Fase 31 com o código pronto (janelas por dia, bloqueios, consultas a reagendar) | Próximo | M | — | 🟨 |
 | 8 | BL-13 | Pacientes sem CPF (recém-nascido, estrangeiro, CNS) — Fase 32 com o código pronto (documento principal, recém-nascido, não identificado, duplicados e união) | Próximo | M | — | 🟨 |
 | 9 | BL-18 | Cadastro estruturado de alergias — Fase 33 com o código pronto (lista codificada, "sem alergias conhecidas", revisão do texto antigo, A18 por código) | Próximo | M | — | 🟨 |
-| 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) | Próximo | M | Plano de operações | 🟨 |
+| 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) — Fase 34 com o código pronto (setores cadastrados, novo quarto, desativar e reativar) | Próximo | M | Plano de operações | 🟨 |
 | 11 | BL-23 | CID-10 na internação e no desfecho da emergência | Próximo | M | Plano de operações | 🟨 |
 | 12 | BL-40 | Relatórios gerenciais com exportação | Próximo | M | Plano de operações | 🟨 |
 | 13 | BL-44 | Notificações no sino do cabeçalho | Próximo | M | Plano de operações | 🟨 |
@@ -310,6 +310,7 @@ flowchart LR
 |---|---|
 | **O que é** | Criar, editar e desativar setores, quartos e leitos (perfil, isolamento) pela tela. Hoje a estrutura é fixa (D10) |
 | **Esforço / horizonte** | M · Próximo |
+| **Situação** | 🟨 Fase 34 com o código pronto (D39): setores na tabela `setores`, "Novo quarto" com N leitos, código imutável depois do uso (R-ES1), desativar só livre ou bloqueado (R-ES2) e reativar; 👤 falta o merge |
 | **Origem** | Operações (D10) |
 
 ### BL-31 — Painel de chamada da emergência
