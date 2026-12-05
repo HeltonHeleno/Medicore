@@ -123,7 +123,7 @@ export default function Estrutura() {
   function acoesDoLeito(l: LeitoDaEstrutura, setor: Setor) {
     if (!editar) return null;
     return (
-      <div className="flex flex-wrap justify-end gap-1.5">
+      <div className="flex justify-end gap-1.5 whitespace-nowrap">
         {leitoAtivo(l) ? (
           <>
             <Button

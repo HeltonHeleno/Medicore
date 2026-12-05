@@ -2,8 +2,12 @@ import type { z } from 'zod';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tes } from '@medicore/dominio/i18n/pt-BR/estrutura';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
-import { esquemaLeito, type DadosLeitoValidados } from '@medicore/dominio/schemas/estrutura';
-import { PERFIS_LEITO, type LeitoDaEstrutura } from '@medicore/dominio/types';
+import {
+  esquemaLeito,
+  PERFIS_LEITO,
+  type DadosLeitoValidados,
+} from '@medicore/dominio/schemas/estrutura';
+import type { LeitoDaEstrutura } from '@medicore/dominio/types';
 import { useFormularioEntidade } from '../../hooks/useFormularioEntidade';
 import { useToast } from '../../hooks/useToast';
 import { editarLeito } from '../../services/estrutura';

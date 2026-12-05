@@ -66,7 +66,9 @@ describe('Estrutura hospitalar (BL-30)', { timeout: 40_000 }, () => {
     await user.click(within(d).getByRole('button', { name: 'Criar 2 leitos' }));
     expect(await toast('2 leitos criados em Unidade Coronária.')).toBeInTheDocument();
     await waitFor(() =>
-      expect(within(regiao('Unidade Coronária')).getAllByText('UCO-501B').length).toBeGreaterThan(0),
+      expect(within(regiao('Unidade Coronária')).getAllByText('UCO-501B').length).toBeGreaterThan(
+        0,
+      ),
     );
 
     // BL-30.3: desativar com motivo; some da lista até "Mostrar desativados"

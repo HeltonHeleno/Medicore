@@ -2,8 +2,12 @@ import type { z } from 'zod';
 import { DEPARTAMENTOS } from '@medicore/dominio/config/departamentos';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tes } from '@medicore/dominio/i18n/pt-BR/estrutura';
-import { esquemaSetor, type DadosSetorValidados } from '@medicore/dominio/schemas/estrutura';
-import { TIPOS_SETOR, type Setor } from '@medicore/dominio/types';
+import {
+  esquemaSetor,
+  TIPOS_SETOR,
+  type DadosSetorValidados,
+} from '@medicore/dominio/schemas/estrutura';
+import type { Setor } from '@medicore/dominio/types';
 import { useFormularioEntidade } from '../../hooks/useFormularioEntidade';
 import { useToast } from '../../hooks/useToast';
 import { criarSetor, editarSetor } from '../../services/estrutura';

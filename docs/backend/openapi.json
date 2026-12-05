@@ -14484,13 +14484,7 @@
         "parameters": [
           {
             "schema": {
-              "type": "string",
-              "enum": [
-                "uti",
-                "enfermaria",
-                "apartamento",
-                "observacao"
-              ]
+              "type": "string"
             },
             "in": "query",
             "name": "setorId",
@@ -14504,7 +14498,8 @@
                 "ocupado",
                 "reservado",
                 "higienizacao",
-                "bloqueado"
+                "bloqueado",
+                "desativado"
               ]
             },
             "in": "query",
@@ -14566,13 +14561,7 @@
                         "type": "string"
                       },
                       "setorId": {
-                        "type": "string",
-                        "enum": [
-                          "uti",
-                          "enfermaria",
-                          "apartamento",
-                          "observacao"
-                        ]
+                        "type": "string"
                       },
                       "quarto": {
                         "type": "string"
@@ -14594,7 +14583,8 @@
                           "ocupado",
                           "reservado",
                           "higienizacao",
-                          "bloqueado"
+                          "bloqueado",
+                          "desativado"
                         ]
                       },
                       "internacaoId": {
@@ -14654,8 +14644,39 @@
                         ],
                         "additionalProperties": false
                       },
+                      "desativacao": {
+                        "type": "object",
+                        "properties": {
+                          "motivo": {
+                            "type": "string"
+                          },
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "motivo",
+                          "em",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      },
                       "setorNome": {
                         "type": "string"
+                      },
+                      "setorTipo": {
+                        "type": "string",
+                        "enum": [
+                          "internacao",
+                          "observacao"
+                        ]
                       },
                       "ocupante": {
                         "type": "object",
@@ -14834,13 +14855,7 @@
                         "type": "string"
                       },
                       "setorId": {
-                        "type": "string",
-                        "enum": [
-                          "uti",
-                          "enfermaria",
-                          "apartamento",
-                          "observacao"
-                        ]
+                        "type": "string"
                       },
                       "quarto": {
                         "type": "string"
@@ -14862,7 +14877,8 @@
                           "ocupado",
                           "reservado",
                           "higienizacao",
-                          "bloqueado"
+                          "bloqueado",
+                          "desativado"
                         ]
                       },
                       "internacaoId": {
@@ -14922,8 +14938,39 @@
                         ],
                         "additionalProperties": false
                       },
+                      "desativacao": {
+                        "type": "object",
+                        "properties": {
+                          "motivo": {
+                            "type": "string"
+                          },
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "motivo",
+                          "em",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      },
                       "setorNome": {
                         "type": "string"
+                      },
+                      "setorTipo": {
+                        "type": "string",
+                        "enum": [
+                          "internacao",
+                          "observacao"
+                        ]
                       },
                       "ocupante": {
                         "type": "object",
@@ -15087,13 +15134,7 @@
           },
           {
             "schema": {
-              "type": "string",
-              "enum": [
-                "uti",
-                "enfermaria",
-                "apartamento",
-                "observacao"
-              ]
+              "type": "string"
             },
             "in": "query",
             "name": "setorDesejado",
@@ -15161,13 +15202,7 @@
                             "type": "string"
                           },
                           "setorId": {
-                            "type": "string",
-                            "enum": [
-                              "uti",
-                              "enfermaria",
-                              "apartamento",
-                              "observacao"
-                            ]
+                            "type": "string"
                           },
                           "quarto": {
                             "type": "string"
@@ -15189,7 +15224,8 @@
                               "ocupado",
                               "reservado",
                               "higienizacao",
-                              "bloqueado"
+                              "bloqueado",
+                              "desativado"
                             ]
                           },
                           "internacaoId": {
@@ -15246,6 +15282,30 @@
                             },
                             "required": [
                               "tipo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "desativacao": {
+                            "type": "object",
+                            "properties": {
+                              "motivo": {
+                                "type": "string"
+                              },
+                              "em": {
+                                "type": "string",
+                                "description": "Data e hora em ISO 8601, UTC"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "motivo",
+                              "em",
+                              "autor"
                             ],
                             "additionalProperties": false
                           }
@@ -15341,13 +15401,7 @@
                       "type": "string"
                     },
                     "setorId": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento",
-                        "observacao"
-                      ]
+                      "type": "string"
                     },
                     "quarto": {
                       "type": "string"
@@ -15369,7 +15423,8 @@
                         "ocupado",
                         "reservado",
                         "higienizacao",
-                        "bloqueado"
+                        "bloqueado",
+                        "desativado"
                       ]
                     },
                     "internacaoId": {
@@ -15429,8 +15484,39 @@
                       ],
                       "additionalProperties": false
                     },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "setorNome": {
                       "type": "string"
+                    },
+                    "setorTipo": {
+                      "type": "string",
+                      "enum": [
+                        "internacao",
+                        "observacao"
+                      ]
                     },
                     "ocupante": {
                       "type": "object",
@@ -15552,6 +15638,209 @@
                     "desde",
                     "setorNome",
                     "minutosNoStatus"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "BL-30.2: editar o leito; o código não muda depois do uso (R-ES1, If-Match obrigatório)",
+        "tags": [
+          "estrutura"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codigo": {
+                    "type": "string"
+                  },
+                  "quarto": {
+                    "type": "string"
+                  },
+                  "perfil": {
+                    "type": "string",
+                    "enum": [
+                      "adulto",
+                      "pediatrico"
+                    ]
+                  },
+                  "isolamento": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "codigo",
+                  "perfil"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "codigo": {
+                      "type": "string"
+                    },
+                    "setorId": {
+                      "type": "string"
+                    },
+                    "quarto": {
+                      "type": "string"
+                    },
+                    "perfil": {
+                      "type": "string",
+                      "enum": [
+                        "adulto",
+                        "pediatrico"
+                      ]
+                    },
+                    "isolamento": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "livre",
+                        "ocupado",
+                        "reservado",
+                        "higienizacao",
+                        "bloqueado",
+                        "desativado"
+                      ]
+                    },
+                    "internacaoId": {
+                      "type": "string"
+                    },
+                    "atendimentoId": {
+                      "type": "string"
+                    },
+                    "solicitacaoId": {
+                      "type": "string"
+                    },
+                    "desde": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "bloqueio": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "previsaoLiberacao": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "higienizacao": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "terminal",
+                            "isolamento"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tipo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "codigo",
+                    "setorId",
+                    "perfil",
+                    "isolamento",
+                    "status",
+                    "desde"
                   ],
                   "additionalProperties": false
                 }
@@ -15974,13 +16263,7 @@
                       "type": "string"
                     },
                     "setorId": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento",
-                        "observacao"
-                      ]
+                      "type": "string"
                     },
                     "quarto": {
                       "type": "string"
@@ -16002,7 +16285,8 @@
                         "ocupado",
                         "reservado",
                         "higienizacao",
-                        "bloqueado"
+                        "bloqueado",
+                        "desativado"
                       ]
                     },
                     "internacaoId": {
@@ -16059,6 +16343,30 @@
                       },
                       "required": [
                         "tipo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
                       ],
                       "additionalProperties": false
                     }
@@ -16149,13 +16457,7 @@
                       "type": "string"
                     },
                     "setorId": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento",
-                        "observacao"
-                      ]
+                      "type": "string"
                     },
                     "quarto": {
                       "type": "string"
@@ -16177,7 +16479,8 @@
                         "ocupado",
                         "reservado",
                         "higienizacao",
-                        "bloqueado"
+                        "bloqueado",
+                        "desativado"
                       ]
                     },
                     "internacaoId": {
@@ -16234,6 +16537,30 @@
                       },
                       "required": [
                         "tipo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
                       ],
                       "additionalProperties": false
                     }
@@ -16302,13 +16629,7 @@
                       "type": "string"
                     },
                     "setorId": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento",
-                        "observacao"
-                      ]
+                      "type": "string"
                     },
                     "quarto": {
                       "type": "string"
@@ -16330,7 +16651,8 @@
                         "ocupado",
                         "reservado",
                         "higienizacao",
-                        "bloqueado"
+                        "bloqueado",
+                        "desativado"
                       ]
                     },
                     "internacaoId": {
@@ -16387,6 +16709,30 @@
                       },
                       "required": [
                         "tipo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
                       ],
                       "additionalProperties": false
                     }
@@ -16946,11 +17292,7 @@
                   },
                   "setorDesejado": {
                     "type": "string",
-                    "enum": [
-                      "uti",
-                      "enfermaria",
-                      "apartamento"
-                    ]
+                    "minLength": 1
                   },
                   "leitoId": {
                     "type": "string",
@@ -18574,12 +18916,7 @@
                         "type": "string"
                       },
                       "setorDesejado": {
-                        "type": "string",
-                        "enum": [
-                          "uti",
-                          "enfermaria",
-                          "apartamento"
-                        ]
+                        "type": "string"
                       },
                       "precaucao": {
                         "type": "string",
@@ -18705,11 +19042,7 @@
                   },
                   "setorDesejado": {
                     "type": "string",
-                    "enum": [
-                      "uti",
-                      "enfermaria",
-                      "apartamento"
-                    ]
+                    "minLength": 1
                   },
                   "precaucao": {
                     "type": "string",
@@ -18791,12 +19124,7 @@
                       "type": "string"
                     },
                     "setorDesejado": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento"
-                      ]
+                      "type": "string"
                     },
                     "precaucao": {
                       "type": "string",
@@ -18938,12 +19266,7 @@
                       "type": "string"
                     },
                     "setorDesejado": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento"
-                      ]
+                      "type": "string"
                     },
                     "precaucao": {
                       "type": "string",
@@ -19126,12 +19449,7 @@
                       "type": "string"
                     },
                     "setorDesejado": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento"
-                      ]
+                      "type": "string"
                     },
                     "precaucao": {
                       "type": "string",
@@ -19274,12 +19592,7 @@
                       "type": "string"
                     },
                     "setorDesejado": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento"
-                      ]
+                      "type": "string"
                     },
                     "precaucao": {
                       "type": "string",
@@ -19440,12 +19753,7 @@
                       "type": "string"
                     },
                     "setorDesejado": {
-                      "type": "string",
-                      "enum": [
-                        "uti",
-                        "enfermaria",
-                        "apartamento"
-                      ]
+                      "type": "string"
                     },
                     "precaucao": {
                       "type": "string",
@@ -19522,6 +19830,1357 @@
                     "prioridade",
                     "status",
                     "autor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setores": {
+      "get": {
+        "summary": "Setores cadastrados, na ordem do mapa (com os desativados)",
+        "tags": [
+          "estrutura"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "criadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "atualizadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "nome": {
+                        "type": "string"
+                      },
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "internacao",
+                          "observacao"
+                        ]
+                      },
+                      "ordem": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "departamentoId": {
+                        "type": "string"
+                      },
+                      "desativacao": {
+                        "type": "object",
+                        "properties": {
+                          "motivo": {
+                            "type": "string"
+                          },
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "motivo",
+                          "em",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "criadoEm",
+                      "atualizadoEm",
+                      "versao",
+                      "nome",
+                      "tipo",
+                      "ordem"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "BL-30.1: novo setor (nome único, E-02)",
+        "tags": [
+          "estrutura"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "internacao",
+                      "observacao"
+                    ]
+                  },
+                  "ordem": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99
+                  },
+                  "departamentoId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "tipo",
+                  "ordem"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "internacao",
+                        "observacao"
+                      ]
+                    },
+                    "ordem": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "departamentoId": {
+                      "type": "string"
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "tipo",
+                    "ordem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/estrutura": {
+      "get": {
+        "summary": "BL-30: setores e leitos (com os desativados) e o \"já usado\" de cada leito (R-ES1)",
+        "tags": [
+          "estrutura"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "setores": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "criadoEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "atualizadoEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "versao": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "internacao",
+                              "observacao"
+                            ]
+                          },
+                          "ordem": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "departamentoId": {
+                            "type": "string"
+                          },
+                          "desativacao": {
+                            "type": "object",
+                            "properties": {
+                              "motivo": {
+                                "type": "string"
+                              },
+                              "em": {
+                                "type": "string",
+                                "description": "Data e hora em ISO 8601, UTC"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "motivo",
+                              "em",
+                              "autor"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "criadoEm",
+                          "atualizadoEm",
+                          "versao",
+                          "nome",
+                          "tipo",
+                          "ordem"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "leitos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "criadoEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "atualizadoEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "versao": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "setorId": {
+                            "type": "string"
+                          },
+                          "quarto": {
+                            "type": "string"
+                          },
+                          "perfil": {
+                            "type": "string",
+                            "enum": [
+                              "adulto",
+                              "pediatrico"
+                            ]
+                          },
+                          "isolamento": {
+                            "type": "boolean"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "livre",
+                              "ocupado",
+                              "reservado",
+                              "higienizacao",
+                              "bloqueado",
+                              "desativado"
+                            ]
+                          },
+                          "desde": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "desativacao": {
+                            "type": "object",
+                            "properties": {
+                              "motivo": {
+                                "type": "string"
+                              },
+                              "em": {
+                                "type": "string",
+                                "description": "Data e hora em ISO 8601, UTC"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "motivo",
+                              "em",
+                              "autor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "usado": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "criadoEm",
+                          "atualizadoEm",
+                          "versao",
+                          "codigo",
+                          "setorId",
+                          "perfil",
+                          "isolamento",
+                          "status",
+                          "desde",
+                          "usado"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "setores",
+                    "leitos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setores/{id}": {
+      "put": {
+        "summary": "BL-30.1: editar o setor; o tipo só muda sem leitos (If-Match obrigatório)",
+        "tags": [
+          "estrutura"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "tipo": {
+                    "type": "string",
+                    "enum": [
+                      "internacao",
+                      "observacao"
+                    ]
+                  },
+                  "ordem": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 99
+                  },
+                  "departamentoId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "tipo",
+                  "ordem"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "internacao",
+                        "observacao"
+                      ]
+                    },
+                    "ordem": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "departamentoId": {
+                      "type": "string"
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "tipo",
+                    "ordem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setores/{id}/desativar": {
+      "post": {
+        "summary": "BL-30.3: desativar o setor sem leitos ativos (R-ES2, If-Match obrigatório)",
+        "tags": [
+          "estrutura"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "internacao",
+                        "observacao"
+                      ]
+                    },
+                    "ordem": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "departamentoId": {
+                      "type": "string"
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "tipo",
+                    "ordem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setores/{id}/reativar": {
+      "post": {
+        "summary": "BL-30.4: reativar o setor (If-Match obrigatório)",
+        "tags": [
+          "estrutura"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "internacao",
+                        "observacao"
+                      ]
+                    },
+                    "ordem": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "departamentoId": {
+                      "type": "string"
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "tipo",
+                    "ordem"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setores/{id}/leitos": {
+      "post": {
+        "summary": "BL-30.2: um quarto com N leitos livres (códigos únicos, R-ES1)",
+        "tags": [
+          "estrutura"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "setorId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "quarto": {
+                    "type": "string"
+                  },
+                  "codigos": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "perfil": {
+                    "type": "string",
+                    "enum": [
+                      "adulto",
+                      "pediatrico"
+                    ]
+                  },
+                  "isolamento": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "setorId",
+                  "codigos",
+                  "perfil"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "criadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "atualizadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "codigo": {
+                        "type": "string"
+                      },
+                      "setorId": {
+                        "type": "string"
+                      },
+                      "quarto": {
+                        "type": "string"
+                      },
+                      "perfil": {
+                        "type": "string",
+                        "enum": [
+                          "adulto",
+                          "pediatrico"
+                        ]
+                      },
+                      "isolamento": {
+                        "type": "boolean"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "livre",
+                          "ocupado",
+                          "reservado",
+                          "higienizacao",
+                          "bloqueado",
+                          "desativado"
+                        ]
+                      },
+                      "internacaoId": {
+                        "type": "string"
+                      },
+                      "atendimentoId": {
+                        "type": "string"
+                      },
+                      "solicitacaoId": {
+                        "type": "string"
+                      },
+                      "desde": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "bloqueio": {
+                        "type": "object",
+                        "properties": {
+                          "motivo": {
+                            "type": "string"
+                          },
+                          "previsaoLiberacao": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "motivo",
+                          "em",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "higienizacao": {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "terminal",
+                              "isolamento"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "tipo"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "desativacao": {
+                        "type": "object",
+                        "properties": {
+                          "motivo": {
+                            "type": "string"
+                          },
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "motivo",
+                          "em",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "criadoEm",
+                      "atualizadoEm",
+                      "versao",
+                      "codigo",
+                      "setorId",
+                      "perfil",
+                      "isolamento",
+                      "status",
+                      "desde"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/leitos/{id}/desativar": {
+      "post": {
+        "summary": "BL-30.3: desativar o leito livre ou bloqueado (R-ES2, E-16, If-Match obrigatório)",
+        "tags": [
+          "estrutura"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "codigo": {
+                      "type": "string"
+                    },
+                    "setorId": {
+                      "type": "string"
+                    },
+                    "quarto": {
+                      "type": "string"
+                    },
+                    "perfil": {
+                      "type": "string",
+                      "enum": [
+                        "adulto",
+                        "pediatrico"
+                      ]
+                    },
+                    "isolamento": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "livre",
+                        "ocupado",
+                        "reservado",
+                        "higienizacao",
+                        "bloqueado",
+                        "desativado"
+                      ]
+                    },
+                    "internacaoId": {
+                      "type": "string"
+                    },
+                    "atendimentoId": {
+                      "type": "string"
+                    },
+                    "solicitacaoId": {
+                      "type": "string"
+                    },
+                    "desde": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "bloqueio": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "previsaoLiberacao": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "higienizacao": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "terminal",
+                            "isolamento"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tipo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "codigo",
+                    "setorId",
+                    "perfil",
+                    "isolamento",
+                    "status",
+                    "desde"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/leitos/{id}/reativar": {
+      "post": {
+        "summary": "BL-30.4: reativar o leito como livre (If-Match obrigatório)",
+        "tags": [
+          "estrutura"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "codigo": {
+                      "type": "string"
+                    },
+                    "setorId": {
+                      "type": "string"
+                    },
+                    "quarto": {
+                      "type": "string"
+                    },
+                    "perfil": {
+                      "type": "string",
+                      "enum": [
+                        "adulto",
+                        "pediatrico"
+                      ]
+                    },
+                    "isolamento": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "livre",
+                        "ocupado",
+                        "reservado",
+                        "higienizacao",
+                        "bloqueado",
+                        "desativado"
+                      ]
+                    },
+                    "internacaoId": {
+                      "type": "string"
+                    },
+                    "atendimentoId": {
+                      "type": "string"
+                    },
+                    "solicitacaoId": {
+                      "type": "string"
+                    },
+                    "desde": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "bloqueio": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "previsaoLiberacao": {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "higienizacao": {
+                      "type": "object",
+                      "properties": {
+                        "tipo": {
+                          "type": "string",
+                          "enum": [
+                            "terminal",
+                            "isolamento"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tipo"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "desativacao": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string"
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "codigo",
+                    "setorId",
+                    "perfil",
+                    "isolamento",
+                    "status",
+                    "desde"
                   ],
                   "additionalProperties": false
                 }
@@ -23419,13 +25078,7 @@
                             "type": "string"
                           },
                           "setorId": {
-                            "type": "string",
-                            "enum": [
-                              "uti",
-                              "enfermaria",
-                              "apartamento",
-                              "observacao"
-                            ]
+                            "type": "string"
                           },
                           "quarto": {
                             "type": "string"
@@ -23447,7 +25100,8 @@
                               "ocupado",
                               "reservado",
                               "higienizacao",
-                              "bloqueado"
+                              "bloqueado",
+                              "desativado"
                             ]
                           },
                           "internacaoId": {
@@ -23504,6 +25158,30 @@
                             },
                             "required": [
                               "tipo"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "desativacao": {
+                            "type": "object",
+                            "properties": {
+                              "motivo": {
+                                "type": "string"
+                              },
+                              "em": {
+                                "type": "string",
+                                "description": "Data e hora em ISO 8601, UTC"
+                              },
+                              "autor": {
+                                "type": "string"
+                              },
+                              "autorId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "motivo",
+                              "em",
+                              "autor"
                             ],
                             "additionalProperties": false
                           }
@@ -25747,11 +27425,7 @@
                 "properties": {
                   "setorDesejado": {
                     "type": "string",
-                    "enum": [
-                      "uti",
-                      "enfermaria",
-                      "apartamento"
-                    ]
+                    "minLength": 1
                   },
                   "precaucao": {
                     "type": "string",
@@ -33432,12 +35106,7 @@
                             "type": "object",
                             "properties": {
                               "setorId": {
-                                "type": "string",
-                                "enum": [
-                                  "uti",
-                                  "enfermaria",
-                                  "apartamento"
-                                ]
+                                "type": "string"
                               },
                               "nome": {
                                 "type": "string"
@@ -33872,12 +35541,7 @@
                         "type": "object",
                         "properties": {
                           "setorId": {
-                            "type": "string",
-                            "enum": [
-                              "uti",
-                              "enfermaria",
-                              "apartamento"
-                            ]
+                            "type": "string"
                           },
                           "nome": {
                             "type": "string"

@@ -9,8 +9,7 @@ import type { Precaucao } from './internacao';
 export type SetorId = string;
 /** Id de um setor do tipo `internacao` (conferido pelo serviço, não pelo tipo). */
 export type SetorInternacaoId = string;
-export const TIPOS_SETOR = ['internacao', 'observacao'] as const;
-export type TipoSetor = (typeof TIPOS_SETOR)[number];
+export type TipoSetor = 'internacao' | 'observacao';
 
 /** Fase 34: desativação de setor ou leito (D39: nunca se exclui; fica no histórico). */
 export interface Desativacao {
@@ -31,17 +30,9 @@ export interface Setor extends EntidadeBase {
 }
 
 /** Fase 34: `desativado` tira o leito do mapa, dos compatíveis e da ocupação (R-ES2). */
-export const STATUS_LEITO = [
-  'livre',
-  'ocupado',
-  'reservado',
-  'higienizacao',
-  'bloqueado',
-  'desativado',
-] as const;
-export type StatusLeito = (typeof STATUS_LEITO)[number];
-export const PERFIS_LEITO = ['adulto', 'pediatrico'] as const;
-export type PerfilLeito = (typeof PERFIS_LEITO)[number];
+export type StatusLeito =
+  'livre' | 'ocupado' | 'reservado' | 'higienizacao' | 'bloqueado' | 'desativado';
+export type PerfilLeito = 'adulto' | 'pediatrico';
 /** R-L13: terminal (60 min de referência) ou isolamento (90 min). */
 export type TipoHigienizacao = 'terminal' | 'isolamento';
 

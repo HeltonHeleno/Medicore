@@ -5,10 +5,17 @@ import { z } from 'zod';
 import { DEPARTAMENTOS } from '../config/departamentos';
 import { t } from '../i18n/pt-BR';
 import { tes } from '../i18n/pt-BR/estrutura';
-import { PERFIS_LEITO, TIPOS_SETOR } from '../types/leito';
+import type { PerfilLeito, TipoSetor } from '../types/leito';
 import { textoObrigatorio, textoOpcional } from './comuns';
 
 const v = t.validacao;
+
+/**
+ * As listas ficam aqui (e não em `types/leito.ts`) para irem no mesmo pacote das telas da
+ * estrutura: valores em outro pacote criavam um ciclo e chegavam vazios no build.
+ */
+export const TIPOS_SETOR = ['internacao', 'observacao'] as const satisfies readonly TipoSetor[];
+export const PERFIS_LEITO = ['adulto', 'pediatrico'] as const satisfies readonly PerfilLeito[];
 
 /** Código do leito: maiúsculas, números e hífen (ex.: `ENF-305A`). */
 export const codigoLeito = z
