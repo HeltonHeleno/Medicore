@@ -61,6 +61,7 @@ export const tau = {
     usuarios: 'Usuário',
     perfis_usuario: 'Perfis do usuário',
     auditoria: 'Auditoria',
+    relatorios: 'Relatório',
   } as Record<string, string>,
 
   /** O que foi visto (BL-03.2), pelos códigos gravados no `detalhe`. */
@@ -76,6 +77,7 @@ export const tau = {
     busca_cpf: 'busca por CPF',
     pedido_titular: 'pedido do titular (relatório)',
     exportacao_auditoria: 'exportação da auditoria',
+    exportacao_relatorio: 'exportação de relatório',
   } as Record<string, string>,
 
   campos: {

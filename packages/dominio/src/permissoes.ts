@@ -64,8 +64,10 @@ export const ACOES = [
   'auditoria.ver',
   /** Atender o pedido do titular: acessos e cópia dos dados do paciente (BL-03.4). */
   'titular.atender',
-  /** Relatórios e análises (BL-40, BL-42). */
+  /** Relatórios e análises (BL-40, BL-42): leitos, emergência, agenda e diagnósticos. */
   'relatorios.ver',
+  /** Fase 36 (D41): o relatório da farmácia (a Farmácia vê só este). */
+  'relatorios.farmacia',
 ] as const;
 export type Acao = (typeof ACOES)[number];
 
@@ -95,7 +97,8 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'farmacia.dispensacao': ['farmacia'],
   'auditoria.ver': ['administrador', 'gestao'],
   'titular.atender': ['administrador'],
-  'relatorios.ver': ['administrador', 'farmacia', 'gestao'],
+  'relatorios.ver': ['administrador', 'gestao'],
+  'relatorios.farmacia': ['administrador', 'farmacia', 'gestao'],
 };
 
 /** O usuário (com estes perfis) pode fazer a ação? */

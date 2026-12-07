@@ -776,6 +776,7 @@ export function gerarDadosOperacionais(entrada: {
     medicoPadrao: medicosAtivos[0]?.id ?? '',
   });
 
+  codificarDiagnosticos(internacoes, atendimentos);
   return {
     setores: structuredClone([...SETORES_PADRAO]),
     leitos,
@@ -785,6 +786,76 @@ export function gerarDadosOperacionais(entrada: {
     ...farmacia,
     resumos: gerarResumos(rand, hoje, internacoes),
   };
+}
+
+// ───────────────────────── CID-10 (Fase 35, para o relatório da Fase 36) ─────────────────────────
+
+/** CID principal de cada motivo de internação e de cada queixa (descrições da tabela do DATASUS). */
+export const CID_DE_EXEMPLO: Record<string, [string, string]> = {
+  'Pneumonia comunitária': ['J18.9', 'Pneumonia não especificada'],
+  'Insuficiência cardíaca descompensada': ['I50.9', 'Insuficiência cardíaca não especificada'],
+  'Pós-operatório de colecistectomia': ['K80.2', 'Calculose da vesícula biliar sem colecistite'],
+  'Celulite em membro inferior': ['L03.1', 'Celulite de outras partes do(s) membro(s)'],
+  'Infecção urinária complicada': [
+    'N39.0',
+    'Infecção do trato urinário de localização não especificada',
+  ],
+  'Crise hipertensiva': ['I10', 'Hipertensão essencial (primária)'],
+  'Diabetes descompensado': [
+    'E11.9',
+    'Diabetes mellitus não-insulino-dependente - sem complicações',
+  ],
+  'Fratura de fêmur': ['S72.0', 'Fratura do colo do fêmur'],
+  'Acidente vascular cerebral': [
+    'I64',
+    'Acidente vascular cerebral, não especificado como hemorrágico ou isquêmico',
+  ],
+  'Doença pulmonar obstrutiva crônica exacerbada': [
+    'J44.1',
+    'Doença pulmonar obstrutiva crônica com exacerbação aguda não especificada',
+  ],
+  'Pós-operatório de artroplastia de joelho': ['M17.9', 'Gonartrose não especificada'],
+  Pielonefrite: ['N10', 'Nefrite túbulo-intersticial aguda'],
+  Desidratação: ['E86', 'Depleção de volume'],
+  Bronquiolite: ['J21.9', 'Bronquite aguda não especificada'],
+  'Apendicite (pós-operatório)': ['K35.9', 'Apendicite aguda sem outra especificação'],
+  'Dor torácica': ['R07.4', 'Dor torácica, não especificada'],
+  'Falta de ar': ['R06.0', 'Dispnéia'],
+  Febre: ['R50.9', 'Febre não especificada'],
+  'Trauma em membro superior': [
+    'T11.9',
+    'Traumatismo não especificado do membro superior nível não especificado',
+  ],
+  'Dor abdominal': ['R10.4', 'Outras dores abdominais e as não especificadas'],
+  'Cefaleia intensa': ['R51', 'Cefaléia'],
+  Vômitos: ['R11', 'Náusea e vômitos'],
+  Tontura: ['R42', 'Tontura e instabilidade'],
+  'Corte na mão': ['S61.9', 'Ferimento do punho e da mão, parte não especificada'],
+  'Dor lombar': ['M54.5', 'Dor lombar baixa'],
+};
+
+/**
+ * As internações encerradas e os atendimentos encerrados (menos as evasões) ganham o CID principal
+ * do motivo ou da queixa, como exige a R-CID1. As ativas ficam sem, como as anteriores à Fase 35.
+ * Não usa o sorteio: os outros dados de exemplo não mudam.
+ */
+function codificarDiagnosticos(internacoes: Internacao[], atendimentos: Atendimento[]) {
+  const cid = (texto: string) => {
+    const c = CID_DE_EXEMPLO[texto];
+    return c ? { principal: { codigo: c[0], descricao: c[1] }, secundarios: [] } : undefined;
+  };
+  for (const i of internacoes) {
+    const d = i.status === 'encerrada' ? cid(i.motivo) : undefined;
+    if (d) i.diagnostico = d;
+  }
+  for (const a of atendimentos) {
+    if (a.status !== 'encerrado' || a.desfecho?.tipo === 'evasao') continue;
+    const int = a.desfecho?.internacaoId
+      ? internacoes.find((i) => i.id === a.desfecho!.internacaoId)
+      : undefined;
+    const d = cid(int?.motivo ?? a.queixa);
+    if (d) a.diagnostico = d;
+  }
 }
 
 // ───────────────────────── farmácia (simulação em ordem de tempo) ─────────────────────────
