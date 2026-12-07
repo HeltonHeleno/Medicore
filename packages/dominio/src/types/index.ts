@@ -47,3 +47,4 @@ export * from './farmacia';
 export * from './resumo';
 export * from './cid10';
 export * from './relatorio';
+export * from './notificacao';
