@@ -25,6 +25,7 @@ import type {
   CorRisco,
   Crm,
   Desativacao,
+  Diagnostico,
   Desfecho,
   AlergiaPaciente,
   DocumentoPaciente,
@@ -296,6 +297,8 @@ export const atendimentos = pgTable(
     chegadaEm: instante().notNull(),
     modoChegada: text().notNull(),
     queixa: text().notNull(),
+    /** Fase 35 (BL-23): CID principal e secundários, com a descrição da tabela. */
+    diagnostico: jsonb().$type<Diagnostico>(),
     risco: text().$type<CorRisco>(),
     prazo: instante(),
     triagens: jsonb().$type<Triagem[]>().notNull().default([]),
@@ -332,6 +335,8 @@ export const solicitacoes = pgTable(
     setorDesejado: text().notNull(),
     precaucao: text().notNull(),
     motivo: text().notNull(),
+    /** Fase 35 (BL-23): CID principal e secundários, com a descrição da tabela. */
+    diagnostico: jsonb().$type<Diagnostico>(),
     dataPrevista: date({ mode: 'string' }),
     prioridade: text().$type<CorRisco>().notNull(),
     justificativaPrioridade: text(),
@@ -367,6 +372,8 @@ export const internacoes = pgTable(
     atendimentoId: text().references(() => atendimentos.id),
     solicitacaoId: text().references((): AnyPgColumn => solicitacoes.id),
     motivo: text().notNull(),
+    /** Fase 35 (BL-23): CID principal e secundários, com a descrição da tabela. */
+    diagnostico: jsonb().$type<Diagnostico>(),
     precaucao: text().notNull(),
     inicio: instante().notNull(),
     previsaoAlta: date({ mode: 'string' }),
@@ -690,3 +697,52 @@ export const TABELAS = {
   movimentacoes,
   resumos,
 } as const;
+
+// ---------------------------------------------------------------- CID-10 (Fase 35, BL-23)
+
+/**
+ * A tabela CID-10 do DATASUS (D40). Dado de referência, fora de `TABELAS`: a semeadura e o
+ * `reiniciar` dos testes não mexem nela. Importada por `garantirCid10` (a versão que vem com o
+ * sistema, num banco sem nenhuma) ou pelo comando `cid10-importar` (uma versão nova). Código que
+ * sai numa versão nova não é apagado: fica `vigente = false` (os diagnósticos guardam a descrição).
+ */
+export const cid10 = pgTable(
+  'cid10',
+  {
+    codigo: text().primaryKey(),
+    descricao: text().notNull(),
+    categoria: text().notNull(),
+    capitulo: integer().notNull(),
+    escolhivel: boolean().notNull(),
+    sexo: text(),
+    asterisco: boolean().notNull().default(false),
+    vigente: boolean().notNull().default(true),
+    versao: text().notNull(),
+  },
+  (t) => [index('cid10_categoria').on(t.categoria)],
+);
+
+export const cid10Capitulos = pgTable('cid10_capitulos', {
+  numero: integer().primaryKey(),
+  inicio: text().notNull(),
+  fim: text().notNull(),
+  descricao: text().notNull(),
+});
+
+export const cid10Grupos = pgTable(
+  'cid10_grupos',
+  {
+    inicio: text().notNull(),
+    fim: text().notNull(),
+    descricao: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.inicio, t.fim] })],
+);
+
+/** Uma linha por importação; a vigente é a mais recente. */
+export const cid10Versoes = pgTable('cid10_versoes', {
+  versao: text().primaryKey(),
+  importadaEm: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
+  codigos: integer().notNull(),
+  origem: text().notNull(),
+});
