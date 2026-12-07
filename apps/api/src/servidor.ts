@@ -27,6 +27,9 @@ import { rotasBloqueios } from './rotas/bloqueios';
 import { rotasConsultas } from './rotas/consultas';
 import { rotasEmergencia } from './rotas/emergencia';
 import { rotasFarmacia } from './rotas/farmacia';
+import { rotasCid10 } from './rotas/cid10';
+import { carregarCid10 } from './banco/cid10';
+import { registrarTabelaCid, temTabelaCid } from '@medicore/dominio/utils/cid10-registro';
 import { rotasEstrutura } from './rotas/estrutura';
 import { rotasLeitos } from './rotas/leitos';
 import { rotasMedicos } from './rotas/medicos';
@@ -113,6 +116,24 @@ export async function criarServidor(dep: DependenciasServidor) {
   app.setSerializerCompiler(serializerCompiler);
   registrarTratamentoDeErros(app, dep.registrarErro);
   // Fase 28: sessão, código de segurança e permissão em todas as rotas (negado por padrão).
+  // Fase 35 (BL-23): a tabela CID-10 do banco vai para a memória antes da primeira requisição
+  // (a busca e a conferência dos diagnósticos são do domínio, as mesmas do navegador).
+  // Sem banco na subida, tenta de novo na próxima requisição (a saúde continua respondendo).
+  let carregandoCid: Promise<void> | undefined;
+  const carregarCid = () =>
+    (carregandoCid ??= carregarCid10(dep.banco)
+      .then((tabela) => {
+        if (tabela) registrarTabelaCid(tabela);
+        else app.log.warn('Tabela CID-10 vazia: rode as migrações (db:migrar) para importar.');
+      })
+      .catch(() => app.log.warn('Tabela CID-10 não carregada: o banco não respondeu.'))
+      .finally(() => {
+        carregandoCid = undefined;
+      }));
+  app.addHook('onReady', carregarCid);
+  app.addHook('onRequest', async () => {
+    if (!temTabelaCid()) await carregarCid();
+  });
   registrarGuarda(app, dep.banco);
   // Fase 29: as leituras sensíveis entram na auditoria antes de a resposta sair.
   registrarLeiturasSensiveis(app, dep.banco);
@@ -204,6 +225,7 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasPainel(dep.banco));
       await v1.register(rotasLeitos(dep.banco));
       await v1.register(rotasEstrutura(dep.banco));
+      await v1.register(rotasCid10(dep.banco));
       await v1.register(rotasEmergencia(dep.banco));
       await v1.register(rotasFarmacia(dep.banco));
       await v1.register(rotasSituacao(dep.banco));

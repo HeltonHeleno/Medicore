@@ -244,7 +244,12 @@ describe('E3, E4, E6, E7', () => {
     const a = await emAtendimento();
     const r = await solicitarLeito(
       a.id,
-      { setorDesejado: 'enfermaria', precaucao: 'padrao', motivo: 'Dor abdominal' },
+      {
+        diagnostico: { principal: 'J18.9' },
+        setorDesejado: 'enfermaria',
+        precaucao: 'padrao',
+        motivo: 'Dor abdominal',
+      },
       a.versao,
     );
     expect(r).toMatchObject({ status: 'aguardando_leito', statusAntesDoLeito: 'em_atendimento' });
@@ -263,7 +268,12 @@ describe('E3, E4, E6, E7', () => {
       await erroDe(
         solicitarLeito(
           prov.id,
-          { setorDesejado: 'uti', precaucao: 'padrao', motivo: 'Dor' },
+          {
+            diagnostico: { principal: 'J18.9' },
+            setorDesejado: 'uti',
+            precaucao: 'padrao',
+            motivo: 'Dor',
+          },
           prov.versao,
         ),
       ),
@@ -442,7 +452,12 @@ describe('fila e histórico (E8)', () => {
     const a = await emAtendimento();
     const r = await solicitarLeito(
       a.id,
-      { setorDesejado: 'enfermaria', precaucao: 'padrao', motivo: 'Dor' },
+      {
+        diagnostico: { principal: 'J18.9' },
+        setorDesejado: 'enfermaria',
+        precaucao: 'padrao',
+        motivo: 'Dor',
+      },
       a.versao,
     );
     await internar({

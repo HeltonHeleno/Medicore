@@ -1,3 +1,4 @@
+import type { Diagnostico } from './cid10';
 import type { EntidadeBase } from './comuns';
 import type { CorRisco } from './emergencia';
 import type { SetorInternacaoId } from './leito';
@@ -30,6 +31,8 @@ export type TipoEventoInternacao =
   | 'previsao_alterada'
   | 'precaucao_alterada'
   | 'motivo_alterado'
+  /** Fase 35: CID principal ou secundários mudaram (de/para = os rótulos). */
+  | 'diagnostico_alterado'
   | 'alta'
   | 'alta_desfeita';
 
@@ -58,6 +61,8 @@ export interface Internacao extends EntidadeBase, Arquivavel {
   atendimentoId?: string;
   solicitacaoId?: string;
   motivo: string;
+  /** Fase 35 (BL-23, D40): CID principal e secundários (o motivo continua como texto). */
+  diagnostico?: Diagnostico;
   precaucao: Precaucao;
   /** Início (ISO). Pode ser retroativo até 24 h. */
   inicio: string;
@@ -106,6 +111,8 @@ export interface SolicitacaoLeito extends EntidadeBase, Arquivavel {
   setorDesejado: SetorInternacaoId;
   precaucao: Precaucao;
   motivo: string;
+  /** Fase 35 (BL-23, D40): CID principal e secundários (o motivo continua como texto). */
+  diagnostico?: Diagnostico;
   /** AAAA-MM-DD, nas eletivas. */
   dataPrevista?: string;
   prioridade: CorRisco;

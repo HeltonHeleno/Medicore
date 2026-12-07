@@ -101,7 +101,15 @@ async function rodar(semente: number, quantidade: number) {
         const i = um(ativas());
         return (
           i &&
-          leitos.darAlta(i.id, { tipo: rand() < 0.1 ? 'obito' : 'melhorada', em: iso() }, i.versao)
+          leitos.darAlta(
+            i.id,
+            {
+              diagnostico: { principal: 'J18.9' },
+              tipo: rand() < 0.1 ? 'obito' : 'melhorada',
+              em: iso(),
+            },
+            i.versao,
+          )
         );
       },
     ],
@@ -298,6 +306,7 @@ async function rodar(semente: number, quantidade: number) {
           emergencia.solicitarLeito(
             a.id,
             {
+              diagnostico: { principal: 'J18.9' },
               setorDesejado: um(['uti', 'enfermaria'] as const)!,
               precaucao: 'padrao',
               motivo: 'Teste',

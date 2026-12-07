@@ -107,7 +107,7 @@ describe('Detalhe do paciente (20.10)', { timeout: 30_000 }, () => {
     await act(() =>
       darAlta(
         i.id,
-        { tipo: 'melhorada', em: new Date().toISOString() },
+        { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: new Date().toISOString() },
         repoInternacoes.obter(i.id)!.versao,
       ),
     );

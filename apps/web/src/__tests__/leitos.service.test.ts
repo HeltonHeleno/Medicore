@@ -361,7 +361,11 @@ describe('L2, L3, L4, L5, L8', () => {
     const int = repoInternacoes
       .todos()
       .find((i) => i.status === 'ativa' && i.precaucao !== 'padrao')!;
-    const r = await darAlta(int.id, { tipo: 'melhorada', em: agoraIso() }, int.versao);
+    const r = await darAlta(
+      int.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: agoraIso() },
+      int.versao,
+    );
     expect(r.internacao).toMatchObject({ status: 'encerrada', alta: { tipo: 'melhorada' } });
     expect(repoLeitos.obter(int.leitoId)).toMatchObject({
       status: 'higienizacao',
@@ -373,7 +377,13 @@ describe('L2, L3, L4, L5, L8', () => {
     esperarConsistente();
     // Já encerrada: E-16.
     expect(
-      await erroDe(darAlta(int.id, { tipo: 'melhorada', em: agoraIso() }, r.internacao.versao)),
+      await erroDe(
+        darAlta(
+          int.id,
+          { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: agoraIso() },
+          r.internacao.versao,
+        ),
+      ),
     ).toMatchObject({
       codigo: 'transicao_invalida',
     });
@@ -383,10 +393,22 @@ describe('L2, L3, L4, L5, L8', () => {
     const int = internacaoAtivaQualquer();
     const antes = new Date(new Date(int.inicio).getTime() - 60_000).toISOString();
     expect(
-      await erroDe(darAlta(int.id, { tipo: 'melhorada', em: antes }, int.versao)),
+      await erroDe(
+        darAlta(
+          int.id,
+          { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: antes },
+          int.versao,
+        ),
+      ),
     ).toBeInstanceOf(ErroValidacao);
     expect(
-      await erroDe(darAlta(int.id, { tipo: 'transferencia', em: agoraIso() }, int.versao)),
+      await erroDe(
+        darAlta(
+          int.id,
+          { diagnostico: { principal: 'J18.9' }, tipo: 'transferencia', em: agoraIso() },
+          int.versao,
+        ),
+      ),
     ).toBeInstanceOf(ErroValidacao);
   });
 
@@ -396,7 +418,7 @@ describe('L2, L3, L4, L5, L8', () => {
     // O campo "Data e hora" manda 10:30:00, antes do início (10:30:40), mas no mesmo minuto.
     const r = await darAlta(
       int.id,
-      { tipo: 'melhorada', em: '2026-11-10T13:30:00.000Z' },
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: '2026-11-10T13:30:00.000Z' },
       int.versao,
     );
     expect(r.internacao.status).toBe('encerrada');
@@ -455,7 +477,11 @@ describe('L2, L3, L4, L5, L8', () => {
 
   it('L8: desfaz a alta dentro de 6 h (o paciente volta ao leito)', async () => {
     const int = internacaoAtivaQualquer();
-    const { internacao } = await darAlta(int.id, { tipo: 'melhorada', em: agoraIso() }, int.versao);
+    const { internacao } = await darAlta(
+      int.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: agoraIso() },
+      int.versao,
+    );
     expect((await obterInternacao(int.id)).desfazerAltaAte).toBe('2026-11-10T19:30:00.000Z');
     ajustarRelogio('2026-11-10T16:00:00-03:00');
     const r = await desfazerAlta(int.id, 'Alta registrada no paciente errado', internacao.versao);
@@ -472,7 +498,11 @@ describe('L2, L3, L4, L5, L8', () => {
 
   it('L8: fora da janela (E-18) ou com o leito já ocupado (E-11)', async () => {
     const int = internacaoAtivaQualquer();
-    const { internacao } = await darAlta(int.id, { tipo: 'melhorada', em: agoraIso() }, int.versao);
+    const { internacao } = await darAlta(
+      int.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: agoraIso() },
+      int.versao,
+    );
     ajustarRelogio('2026-11-10T17:00:00-03:00');
     expect(await erroDe(desfazerAlta(int.id, 'Registro errado', internacao.versao))).toMatchObject({
       codigo: 'janela_correcao_expirada',
@@ -482,7 +512,11 @@ describe('L2, L3, L4, L5, L8', () => {
     const outra = repoInternacoes
       .todos()
       .filter((i) => i.status === 'ativa' && i.precaucao === 'padrao')[1];
-    const alta = await darAlta(outra.id, { tipo: 'melhorada', em: agoraIso() }, outra.versao);
+    const alta = await darAlta(
+      outra.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: agoraIso() },
+      outra.versao,
+    );
     const leito = repoLeitos.obter(outra.leitoId)!;
     await concluirHigienizacao([{ id: leito.id, versao: leito.versao }]);
     await internar(entradaInternacao({ leitoId: leito.id }));

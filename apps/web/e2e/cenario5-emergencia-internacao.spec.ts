@@ -9,6 +9,7 @@ import {
   test,
   toast,
   triar,
+  escolherCid,
 } from './fixtures.ts';
 
 /**
@@ -47,6 +48,7 @@ test('emergência até a internação, passando pelo mapa de leitos', async ({ p
   await page.getByRole('button', { name: 'Pedir leito (internação)' }).click();
   const pedir = page.getByRole('dialog', { name: `Pedir leito — ${numero}` });
   await pedir.getByRole('combobox', { name: /Setor desejado/ }).selectOption('uti');
+  await escolherCid(pedir, 'I21.9'); // R-CID1: o pedido de leito é o desfecho "internação"
   await pedir.getByRole('button', { name: 'Pedir leito' }).click();
   await toast(page, /Leito solicitado/);
 

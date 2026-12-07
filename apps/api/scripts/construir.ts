@@ -30,6 +30,8 @@ await build({
     'primeiro-administrador': join(RAIZ, 'src', 'acesso', 'primeiro-administrador-cli.ts'),
     // Fase 30: a conferência do teste de restauração (docs/OPERACAO.md).
     'conferir-restauracao': join(RAIZ, 'src', 'seguranca', 'conferir-restauracao-cli.ts'),
+    // Fase 35: uma versão nova da CID-10 do DATASUS.
+    'cid10-importar': join(RAIZ, 'src', 'banco', 'cid10-importar-cli.ts'),
   },
   outdir: join(RAIZ, 'dist'),
   bundle: true,

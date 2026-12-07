@@ -45,3 +45,4 @@ export * from './internacao';
 export * from './emergencia';
 export * from './farmacia';
 export * from './resumo';
+export * from './cid10';

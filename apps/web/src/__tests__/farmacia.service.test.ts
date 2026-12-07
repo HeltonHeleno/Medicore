@@ -416,7 +416,11 @@ describe('F3 — dispensar', () => {
     const int = (await import('../services/colecoes-operacoes')).repoInternacoes
       .todos()
       .find((i) => i.pacienteId === p.id && i.status === 'ativa')!;
-    await darAlta(int.id, { tipo: 'melhorada', em: agoraIso() }, int.versao);
+    await darAlta(
+      int.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: agoraIso() },
+      int.versao,
+    );
     expect(
       await erroDe(dispensar(pedido(p.id, [{ medicamentoId: PARACETAMOL, quantidade: 1 }]))),
     ).toMatchObject({ codigo: 'destino_inativo' });

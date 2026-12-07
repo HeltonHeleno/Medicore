@@ -56,7 +56,10 @@ describe('esquemas da Gestão de leitos', () => {
   });
 
   it('alta: transferência sem hospital; alta no futuro', () => {
-    expect(esquemaAlta.safeParse({ tipo: 'melhorada', em: AGORA }).success).toBe(true);
+    expect(
+      esquemaAlta.safeParse({ tipo: 'melhorada', em: AGORA, diagnostico: { principal: 'J18.9' } })
+        .success,
+    ).toBe(true);
     expect(erros(esquemaAlta.safeParse({ tipo: 'transferencia', em: AGORA }))).toHaveProperty(
       'hospitalDestino',
     );

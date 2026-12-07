@@ -95,7 +95,7 @@ describe('ComboboxPaciente', () => {
     await screen.findByRole('option', { name: new RegExp(paciente.nomeSocial ?? paciente.nome) });
     await darAlta(
       internacao.id,
-      { tipo: 'melhorada', em: new Date().toISOString() },
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: new Date().toISOString() },
       internacao.versao,
     );
     await user.type(campo, ' ');

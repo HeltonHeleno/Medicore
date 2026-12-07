@@ -78,6 +78,13 @@
       "when": 1796478713914,
       "tag": "0010_estrutura_hospitalar",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796647791664,
+      "tag": "0011_cid10",
+      "breakpoints": true
     }
   ]
 }

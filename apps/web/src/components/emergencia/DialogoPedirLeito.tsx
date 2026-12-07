@@ -6,7 +6,9 @@ import { PRECAUCOES } from '@medicore/dominio/schemas/internacao';
 import { useOpcoesSetores } from '../../hooks/useDadosOperacoes';
 import { ErroConflito, ErroValidacao } from '@medicore/dominio/erros';
 import { solicitarLeito } from '../../services/emergencia';
-import type { AtendimentoDetalhado, Precaucao } from '@medicore/dominio/types';
+import { entradaDoDiagnostico } from '@medicore/dominio/utils/cid10';
+import { CampoDiagnostico } from '../cid10/CampoDiagnostico';
+import type { AtendimentoDetalhado, EntradaDiagnostico, Precaucao } from '@medicore/dominio/types';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/feedback/Modal';
 import { Campo } from '../ui/form/Campo';
@@ -36,6 +38,8 @@ export function DialogoPedirLeito({
   const [setor, setSetor] = useState<string>('enfermaria');
   const [precaucao, setPrecaucao] = useState<Precaucao>('padrao');
   const [motivo, setMotivo] = useState('');
+  // Fase 35 (R-CID1): o pedido de leito é o desfecho "internação": CID principal obrigatório.
+  const [diagnostico, setDiagnostico] = useState<EntradaDiagnostico>({});
   const [erros, setErros] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
 
@@ -45,6 +49,7 @@ export function DialogoPedirLeito({
     setSetor('enfermaria');
     setPrecaucao('padrao');
     setMotivo(atendimento?.queixa ?? '');
+    setDiagnostico(entradaDoDiagnostico(atendimento?.diagnostico));
     setErros({});
     setEnviando(false);
   }
@@ -57,7 +62,7 @@ export function DialogoPedirLeito({
     try {
       await solicitarLeito(
         atendimento.id,
-        { setorDesejado: setor, precaucao, motivo },
+        { setorDesejado: setor, precaucao, motivo, diagnostico },
         atendimento.versao,
       );
       aoPedido();
@@ -114,6 +119,13 @@ export function DialogoPedirLeito({
               {erros.pacienteId}
             </p>
           )}
+          <CampoDiagnostico
+            key={atendimento?.id}
+            inicial={atendimento?.diagnostico}
+            aoMudar={setDiagnostico}
+            obrigatorio
+            erros={erros}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo rotulo={d.setor} nome="setorDesejado" obrigatorio erro={erros.setorDesejado}>
               <Select

@@ -15934,6 +15934,51 @@
                       "motivo": {
                         "type": "string"
                       },
+                      "diagnostico": {
+                        "type": "object",
+                        "properties": {
+                          "principal": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "secundarios": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "codigo": {
+                                  "type": "string"
+                                },
+                                "descricao": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "codigo",
+                                "descricao"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "principal",
+                          "secundarios"
+                        ],
+                        "additionalProperties": false
+                      },
                       "precaucao": {
                         "type": "string",
                         "enum": [
@@ -16006,6 +16051,7 @@
                                 "previsao_alterada",
                                 "precaucao_alterada",
                                 "motivo_alterado",
+                                "diagnostico_alterado",
                                 "alta",
                                 "alta_desfeita"
                               ]
@@ -17047,6 +17093,51 @@
                           "motivo": {
                             "type": "string"
                           },
+                          "diagnostico": {
+                            "type": "object",
+                            "properties": {
+                              "principal": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "secundarios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "codigo": {
+                                      "type": "string"
+                                    },
+                                    "descricao": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "codigo",
+                                    "descricao"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "principal",
+                              "secundarios"
+                            ],
+                            "additionalProperties": false
+                          },
                           "precaucao": {
                             "type": "string",
                             "enum": [
@@ -17119,6 +17210,7 @@
                                     "previsao_alterada",
                                     "precaucao_alterada",
                                     "motivo_alterado",
+                                    "diagnostico_alterado",
                                     "alta",
                                     "alta_desfeita"
                                   ]
@@ -17305,6 +17397,21 @@
                   "motivo": {
                     "type": "string"
                   },
+                  "diagnostico": {
+                    "type": "object",
+                    "properties": {
+                      "principal": {
+                        "type": "string"
+                      },
+                      "secundarios": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
                   "inicio": {
                     "type": "string"
                   },
@@ -17385,6 +17492,51 @@
                     "motivo": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "precaucao": {
                       "type": "string",
                       "enum": [
@@ -17457,6 +17609,7 @@
                               "previsao_alterada",
                               "precaucao_alterada",
                               "motivo_alterado",
+                              "diagnostico_alterado",
                               "alta",
                               "alta_desfeita"
                             ]
@@ -17587,6 +17740,51 @@
                     "motivo": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "precaucao": {
                       "type": "string",
                       "enum": [
@@ -17659,6 +17857,7 @@
                               "previsao_alterada",
                               "precaucao_alterada",
                               "motivo_alterado",
+                              "diagnostico_alterado",
                               "alta",
                               "alta_desfeita"
                             ]
@@ -17798,6 +17997,21 @@
                   "motivo": {
                     "type": "string"
                   },
+                  "diagnostico": {
+                    "type": "object",
+                    "properties": {
+                      "principal": {
+                        "type": "string"
+                      },
+                      "secundarios": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
                   "justificativa": {
                     "type": "string"
                   }
@@ -17877,6 +18091,51 @@
                     "motivo": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "precaucao": {
                       "type": "string",
                       "enum": [
@@ -17949,6 +18208,7 @@
                               "previsao_alterada",
                               "precaucao_alterada",
                               "motivo_alterado",
+                              "diagnostico_alterado",
                               "alta",
                               "alta_desfeita"
                             ]
@@ -18246,6 +18506,51 @@
                     "motivo": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "precaucao": {
                       "type": "string",
                       "enum": [
@@ -18318,6 +18623,7 @@
                               "previsao_alterada",
                               "precaucao_alterada",
                               "motivo_alterado",
+                              "diagnostico_alterado",
                               "alta",
                               "alta_desfeita"
                             ]
@@ -18407,6 +18713,21 @@
                   },
                   "observacao": {
                     "type": "string"
+                  },
+                  "diagnostico": {
+                    "type": "object",
+                    "properties": {
+                      "principal": {
+                        "type": "string"
+                      },
+                      "secundarios": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
                   }
                 },
                 "required": [
@@ -18486,6 +18807,51 @@
                         "motivo": {
                           "type": "string"
                         },
+                        "diagnostico": {
+                          "type": "object",
+                          "properties": {
+                            "principal": {
+                              "type": "object",
+                              "properties": {
+                                "codigo": {
+                                  "type": "string"
+                                },
+                                "descricao": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "codigo",
+                                "descricao"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "secundarios": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "principal",
+                            "secundarios"
+                          ],
+                          "additionalProperties": false
+                        },
                         "precaucao": {
                           "type": "string",
                           "enum": [
@@ -18558,6 +18924,7 @@
                                   "previsao_alterada",
                                   "precaucao_alterada",
                                   "motivo_alterado",
+                                  "diagnostico_alterado",
                                   "alta",
                                   "alta_desfeita"
                                 ]
@@ -18726,6 +19093,51 @@
                         "motivo": {
                           "type": "string"
                         },
+                        "diagnostico": {
+                          "type": "object",
+                          "properties": {
+                            "principal": {
+                              "type": "object",
+                              "properties": {
+                                "codigo": {
+                                  "type": "string"
+                                },
+                                "descricao": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "codigo",
+                                "descricao"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "secundarios": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "principal",
+                            "secundarios"
+                          ],
+                          "additionalProperties": false
+                        },
                         "precaucao": {
                           "type": "string",
                           "enum": [
@@ -18798,6 +19210,7 @@
                                   "previsao_alterada",
                                   "precaucao_alterada",
                                   "motivo_alterado",
+                                  "diagnostico_alterado",
                                   "alta",
                                   "alta_desfeita"
                                 ]
@@ -18930,6 +19343,51 @@
                       "motivo": {
                         "type": "string"
                       },
+                      "diagnostico": {
+                        "type": "object",
+                        "properties": {
+                          "principal": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "secundarios": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "codigo": {
+                                  "type": "string"
+                                },
+                                "descricao": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "codigo",
+                                "descricao"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "principal",
+                          "secundarios"
+                        ],
+                        "additionalProperties": false
+                      },
                       "dataPrevista": {
                         "type": "string",
                         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
@@ -19060,6 +19518,21 @@
                   "motivo": {
                     "type": "string"
                   },
+                  "diagnostico": {
+                    "type": "object",
+                    "properties": {
+                      "principal": {
+                        "type": "string"
+                      },
+                      "secundarios": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
                   "prioridade": {
                     "default": "verde",
                     "type": "string",
@@ -19137,6 +19610,51 @@
                     },
                     "motivo": {
                       "type": "string"
+                    },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
                     },
                     "dataPrevista": {
                       "type": "string",
@@ -19279,6 +19797,51 @@
                     },
                     "motivo": {
                       "type": "string"
+                    },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
                     },
                     "dataPrevista": {
                       "type": "string",
@@ -19463,6 +20026,51 @@
                     "motivo": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "dataPrevista": {
                       "type": "string",
                       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
@@ -19605,6 +20213,51 @@
                     },
                     "motivo": {
                       "type": "string"
+                    },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
                     },
                     "dataPrevista": {
                       "type": "string",
@@ -19766,6 +20419,51 @@
                     },
                     "motivo": {
                       "type": "string"
+                    },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
                     },
                     "dataPrevista": {
                       "type": "string",
@@ -21190,6 +21888,107 @@
         }
       }
     },
+    "/api/v1/cid10": {
+      "get": {
+        "summary": "BL-23.2: até 20 códigos que podem ser escolhidos, por código (J18, j189) ou descrição sem acento",
+        "tags": [
+          "cid10"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "busca",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "codigo": {
+                        "type": "string"
+                      },
+                      "descricao": {
+                        "type": "string"
+                      },
+                      "escolhivel": {
+                        "type": "boolean"
+                      },
+                      "sexo": {
+                        "type": "string",
+                        "enum": [
+                          "F",
+                          "M"
+                        ]
+                      },
+                      "asterisco": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "codigo",
+                      "descricao",
+                      "escolhivel"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cid10/versao": {
+      "get": {
+        "summary": "BL-23.1: a versão da tabela em uso (a importada por último)",
+        "tags": [
+          "cid10"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "versao": {
+                      "type": "string"
+                    },
+                    "codigos": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "importadaEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    }
+                  },
+                  "required": [
+                    "versao",
+                    "codigos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/emergencia/fila": {
       "get": {
         "summary": "A7: fila por cor e prazo, separada por etapa",
@@ -21277,6 +22076,51 @@
                           },
                           "queixa": {
                             "type": "string"
+                          },
+                          "diagnostico": {
+                            "type": "object",
+                            "properties": {
+                              "principal": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "secundarios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "codigo": {
+                                      "type": "string"
+                                    },
+                                    "descricao": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "codigo",
+                                    "descricao"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "principal",
+                              "secundarios"
+                            ],
+                            "additionalProperties": false
                           },
                           "risco": {
                             "type": "string",
@@ -21719,6 +22563,51 @@
                           "queixa": {
                             "type": "string"
                           },
+                          "diagnostico": {
+                            "type": "object",
+                            "properties": {
+                              "principal": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "secundarios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "codigo": {
+                                      "type": "string"
+                                    },
+                                    "descricao": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "codigo",
+                                    "descricao"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "principal",
+                              "secundarios"
+                            ],
+                            "additionalProperties": false
+                          },
                           "risco": {
                             "type": "string",
                             "enum": [
@@ -22159,6 +23048,51 @@
                           },
                           "queixa": {
                             "type": "string"
+                          },
+                          "diagnostico": {
+                            "type": "object",
+                            "properties": {
+                              "principal": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "secundarios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "codigo": {
+                                      "type": "string"
+                                    },
+                                    "descricao": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "codigo",
+                                    "descricao"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "principal",
+                              "secundarios"
+                            ],
+                            "additionalProperties": false
                           },
                           "risco": {
                             "type": "string",
@@ -22601,6 +23535,51 @@
                           "queixa": {
                             "type": "string"
                           },
+                          "diagnostico": {
+                            "type": "object",
+                            "properties": {
+                              "principal": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "secundarios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "codigo": {
+                                      "type": "string"
+                                    },
+                                    "descricao": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "codigo",
+                                    "descricao"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "principal",
+                              "secundarios"
+                            ],
+                            "additionalProperties": false
+                          },
                           "risco": {
                             "type": "string",
                             "enum": [
@@ -23041,6 +24020,51 @@
                           },
                           "queixa": {
                             "type": "string"
+                          },
+                          "diagnostico": {
+                            "type": "object",
+                            "properties": {
+                              "principal": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "secundarios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "codigo": {
+                                      "type": "string"
+                                    },
+                                    "descricao": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "codigo",
+                                    "descricao"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "principal",
+                              "secundarios"
+                            ],
+                            "additionalProperties": false
                           },
                           "risco": {
                             "type": "string",
@@ -23716,6 +24740,51 @@
                           "queixa": {
                             "type": "string"
                           },
+                          "diagnostico": {
+                            "type": "object",
+                            "properties": {
+                              "principal": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "secundarios": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "codigo": {
+                                      "type": "string"
+                                    },
+                                    "descricao": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "codigo",
+                                    "descricao"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "principal",
+                              "secundarios"
+                            ],
+                            "additionalProperties": false
+                          },
                           "risco": {
                             "type": "string",
                             "enum": [
@@ -24260,6 +25329,51 @@
                     "queixa": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "risco": {
                       "type": "string",
                       "enum": [
@@ -24656,6 +25770,51 @@
                     },
                     "queixa": {
                       "type": "string"
+                    },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
                     },
                     "risco": {
                       "type": "string",
@@ -25413,6 +26572,51 @@
                     "queixa": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "risco": {
                       "type": "string",
                       "enum": [
@@ -25874,6 +27078,51 @@
                     "queixa": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "risco": {
                       "type": "string",
                       "enum": [
@@ -26291,6 +27540,51 @@
                     "queixa": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "risco": {
                       "type": "string",
                       "enum": [
@@ -26707,6 +28001,51 @@
                     "queixa": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "risco": {
                       "type": "string",
                       "enum": [
@@ -27105,6 +28444,51 @@
                     "queixa": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "risco": {
                       "type": "string",
                       "enum": [
@@ -27438,6 +28822,21 @@
                   },
                   "motivo": {
                     "type": "string"
+                  },
+                  "diagnostico": {
+                    "type": "object",
+                    "properties": {
+                      "principal": {
+                        "type": "string"
+                      },
+                      "secundarios": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
                   }
                 },
                 "required": [
@@ -27535,6 +28934,51 @@
                     },
                     "queixa": {
                       "type": "string"
+                    },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
                     },
                     "risco": {
                       "type": "string",
@@ -27871,6 +29315,21 @@
                   },
                   "observacao": {
                     "type": "string"
+                  },
+                  "diagnostico": {
+                    "type": "object",
+                    "properties": {
+                      "principal": {
+                        "type": "string"
+                      },
+                      "secundarios": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
                   }
                 },
                 "required": [
@@ -27970,6 +29429,51 @@
                         },
                         "queixa": {
                           "type": "string"
+                        },
+                        "diagnostico": {
+                          "type": "object",
+                          "properties": {
+                            "principal": {
+                              "type": "object",
+                              "properties": {
+                                "codigo": {
+                                  "type": "string"
+                                },
+                                "descricao": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "codigo",
+                                "descricao"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "secundarios": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "principal",
+                            "secundarios"
+                          ],
+                          "additionalProperties": false
                         },
                         "risco": {
                           "type": "string",
@@ -28405,6 +29909,51 @@
                         "queixa": {
                           "type": "string"
                         },
+                        "diagnostico": {
+                          "type": "object",
+                          "properties": {
+                            "principal": {
+                              "type": "object",
+                              "properties": {
+                                "codigo": {
+                                  "type": "string"
+                                },
+                                "descricao": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "codigo",
+                                "descricao"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "secundarios": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "principal",
+                            "secundarios"
+                          ],
+                          "additionalProperties": false
+                        },
                         "risco": {
                           "type": "string",
                           "enum": [
@@ -28831,6 +30380,51 @@
                     "queixa": {
                       "type": "string"
                     },
+                    "diagnostico": {
+                      "type": "object",
+                      "properties": {
+                        "principal": {
+                          "type": "object",
+                          "properties": {
+                            "codigo": {
+                              "type": "string"
+                            },
+                            "descricao": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "codigo",
+                            "descricao"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "secundarios": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "codigo": {
+                                "type": "string"
+                              },
+                              "descricao": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "codigo",
+                              "descricao"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "principal",
+                        "secundarios"
+                      ],
+                      "additionalProperties": false
+                    },
                     "risco": {
                       "type": "string",
                       "enum": [
@@ -29242,6 +30836,51 @@
                         },
                         "queixa": {
                           "type": "string"
+                        },
+                        "diagnostico": {
+                          "type": "object",
+                          "properties": {
+                            "principal": {
+                              "type": "object",
+                              "properties": {
+                                "codigo": {
+                                  "type": "string"
+                                },
+                                "descricao": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "codigo",
+                                "descricao"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "secundarios": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "codigo": {
+                                    "type": "string"
+                                  },
+                                  "descricao": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "codigo",
+                                  "descricao"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "principal",
+                            "secundarios"
+                          ],
+                          "additionalProperties": false
                         },
                         "risco": {
                           "type": "string",

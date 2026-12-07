@@ -126,6 +126,21 @@ for (const tema of ['claro', 'escuro'] as const) {
       await semViolacoes(page);
     });
 
+    test('axe: CID-10 no diálogo de alta — busca aberta e secundário (35.T)', async ({ page }) => {
+      await page.goto('/leitos/internacoes/int-1');
+      await page.getByRole('button', { name: 'Dar alta' }).click();
+      const alta = page.getByRole('dialog', { name: /^Dar alta a/ });
+      await alta.getByRole('button', { name: 'Registrar alta' }).click();
+      await expect(alta.getByText('Informe o CID principal.')).toBeVisible();
+      await alta.getByRole('combobox', { name: /^CID principal/ }).fill('pneumo');
+      await expect(alta.getByRole('option').first()).toBeVisible();
+      await semViolacoes(page);
+      await alta.getByRole('option', { name: /^J18\.9/ }).click();
+      await alta.getByRole('button', { name: 'Adicionar CID secundário' }).click();
+      await expect(alta.getByRole('combobox', { name: /^CID secundário 1/ })).toBeVisible();
+      await semViolacoes(page);
+    });
+
     test('axe: diálogo de desfecho e triagem com alerta (18.9.3)', async ({ page }) => {
       await page.goto('/');
       await expect(page.locator('main h1').first()).toBeVisible();

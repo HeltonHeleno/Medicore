@@ -77,7 +77,7 @@
 | 8 | BL-13 | Pacientes sem CPF (recém-nascido, estrangeiro, CNS) — Fase 32 com o código pronto (documento principal, recém-nascido, não identificado, duplicados e união) | Próximo | M | — | 🟨 |
 | 9 | BL-18 | Cadastro estruturado de alergias — Fase 33 com o código pronto (lista codificada, "sem alergias conhecidas", revisão do texto antigo, A18 por código) | Próximo | M | — | 🟨 |
 | 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) — Fase 34 com o código pronto (setores cadastrados, novo quarto, desativar e reativar) | Próximo | M | Plano de operações | 🟨 |
-| 11 | BL-23 | CID-10 na internação e no desfecho da emergência | Próximo | M | Plano de operações | 🟨 |
+| 11 | BL-23 | CID-10 na internação e no desfecho da emergência — Fase 35 com o código pronto (tabela do DATASUS versionada, busca, principal e secundários, CID na alta, transferência e pedido de leito) | Próximo | M | Plano de operações | 🟨 |
 | 12 | BL-40 | Relatórios gerenciais com exportação | Próximo | M | Plano de operações | 🟨 |
 | 13 | BL-44 | Notificações no sino do cabeçalho | Próximo | M | Plano de operações | 🟨 |
 | 14 | BL-50 | Tela de Configurações | Próximo | M | — | 🟨 |
@@ -290,6 +290,7 @@ flowchart LR
 | **Por quê** | Permite relatórios por diagnóstico (BL-40) |
 | **Esforço / horizonte** | M · Próximo |
 | **Origem** | Operações |
+| **Situação** | 🟨 Fase 35 com o código pronto (D40): tabela CID-10 do DATASUS (2008) embutida e versionada no banco com a CLI `cid10:importar`, busca por código ou descrição, principal obrigatório na alta, na transferência e no pedido de leito da emergência (R-CID1), secundários, regras de asterisco e sexo; 👤 falta confirmar a versão da tabela e o merge |
 
 ### BL-24 — Protocolo de classificação de risco com fluxogramas
 | | |

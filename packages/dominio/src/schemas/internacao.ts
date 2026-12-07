@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { ELETIVA_MAX_DIAS, INTERNACAO_RETROATIVA_H } from '../config/limites';
 import { t } from '../i18n/pt-BR';
 import { tl } from '../i18n/pt-BR/leitos';
+import { diagnosticoOpcional, exigirCidPrincipal } from './cid10';
 import { dataDoInstante, dataValida, hojeNoFuso, somarDias } from '../utils/datas';
 import { agora } from '../utils/relogio';
 import {
@@ -51,6 +52,8 @@ export const esquemaInternacao = z
     leitoId: idSelecionado,
     medicoResponsavelId: idSelecionado,
     motivo: textoObrigatorio(3, 300),
+    /** Fase 35: a hipótese (CID), opcional na entrada; o pedido de leito já pode trazer. */
+    diagnostico: diagnosticoOpcional,
     inicio: instanteIso,
     previsaoAlta: opcional(dataIso),
     justificativa: justificativaOpcional,
@@ -109,12 +112,15 @@ export const esquemaAlta = z
     em: instanteIso,
     hospitalDestino: hospital,
     observacao: textoOpcional(500),
+    /** Fase 35 (R-CID1): o CID principal é obrigatório em toda alta (óbito inclusive). */
+    diagnostico: diagnosticoOpcional,
   })
   .superRefine(
     (d, ctx) => {
       if (d.tipo === 'transferencia' && (!d.hospitalDestino || d.hospitalDestino.length < 3)) {
         ctx.addIssue({ code: 'custom', message: v.hospitalObrigatorio, path: ['hospitalDestino'] });
       }
+      exigirCidPrincipal(d.diagnostico, ctx);
       if (instanteOk(d.em) && ehFuturo(d.em)) {
         ctx.addIssue({ code: 'custom', message: tl.regras.altaFutura, path: ['em'] });
       }
@@ -128,6 +134,8 @@ export const esquemaEdicaoInternacao = z.object({
   previsaoAlta: opcional(dataIso),
   precaucao,
   motivo: textoObrigatorio(3, 300),
+  /** Fase 35: a hipótese (CID) pode ser corrigida; sem ela, continua a que estava. */
+  diagnostico: diagnosticoOpcional,
   justificativa: justificativaOpcional,
 });
 
@@ -148,6 +156,7 @@ export const esquemaSolicitacaoEletiva = z
     precaucao,
     dataPrevista: dataIso,
     motivo: textoObrigatorio(3, 300),
+    diagnostico: diagnosticoOpcional,
     prioridade: z.enum(['verde', 'amarelo']).default('verde'),
     justificativaPrioridade: justificativaOpcional,
   })

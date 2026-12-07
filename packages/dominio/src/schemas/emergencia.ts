@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { CHEGADA_RETROATIVA_H } from '../config/limites';
 import { FAIXA_PESO, FAIXAS_VALIDAS } from '../config/sinais-vitais';
 import { t } from '../i18n/pt-BR';
+import { diagnosticoOpcional, exigirCidPrincipal } from './cid10';
 import { te } from '../i18n/pt-BR/emergencia';
 import type { CampoSinal, CorRisco } from '../types';
 import { CORES_RISCO } from '../types/emergencia';
@@ -152,12 +153,15 @@ export const esquemaDesfecho = z
     em: instanteIso,
     hospitalDestino: textoOpcional(120),
     observacao: textoOpcional(500),
+    /** Fase 35 (R-CID1): obrigatório na transferência; opcional na alta e no óbito. */
+    diagnostico: diagnosticoOpcional,
   })
   .superRefine(
     (d, ctx) => {
       if (d.tipo === 'transferencia' && (!d.hospitalDestino || d.hospitalDestino.length < 3)) {
         ctx.addIssue({ code: 'custom', message: v.hospitalObrigatorio, path: ['hospitalDestino'] });
       }
+      if (d.tipo === 'transferencia') exigirCidPrincipal(d.diagnostico, ctx);
       if (instanteOk(d.em) && new Date(d.em).getTime() > agora().getTime() + 60_000) {
         ctx.addIssue({ code: 'custom', message: te.regras.chegadaFutura, path: ['em'] });
       }
@@ -165,12 +169,15 @@ export const esquemaDesfecho = z
     { when: () => true },
   );
 
-/** E6 */
-export const esquemaPedirLeito = z.object({
-  setorDesejado: setorInternacao,
-  precaucao: z.enum(PRECAUCOES, { error: v.selecione }),
-  motivo: textoObrigatorio(3, 300),
-});
+/** E6 — Fase 35 (R-CID1): o pedido de leito é o desfecho "internação": o CID principal é obrigatório. */
+export const esquemaPedirLeito = z
+  .object({
+    setorDesejado: setorInternacao,
+    precaucao: z.enum(PRECAUCOES, { error: v.selecione }),
+    motivo: textoObrigatorio(3, 300),
+    diagnostico: diagnosticoOpcional,
+  })
+  .superRefine((d, ctx) => exigirCidPrincipal(d.diagnostico, ctx), { when: () => true });
 
 /** E9 */
 export const esquemaReabrir = z.object({ motivo });

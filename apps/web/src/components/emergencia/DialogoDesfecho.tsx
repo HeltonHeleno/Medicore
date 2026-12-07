@@ -8,7 +8,13 @@ import {
   encerrar,
   type ResultadoEncerramento,
 } from '../../services/emergencia';
-import type { AtendimentoDetalhado, TipoDesfecho } from '@medicore/dominio/types';
+import type {
+  AtendimentoDetalhado,
+  EntradaDiagnostico,
+  TipoDesfecho,
+} from '@medicore/dominio/types';
+import { entradaDoDiagnostico } from '@medicore/dominio/utils/cid10';
+import { CampoDiagnostico } from '../cid10/CampoDiagnostico';
 import { deCampoDataHora, paraCampoDataHora } from '@medicore/dominio/utils/datas';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { Button } from '../ui/Button';
@@ -44,6 +50,10 @@ export function DialogoDesfecho({
   const [em, setEm] = useState(() => paraCampoDataHora(agora()));
   const [hospital, setHospital] = useState('');
   const [observacao, setObservacao] = useState('');
+  // Fase 35 (R-CID1): obrigatório na transferência; opcional na alta e no óbito; a evasão não leva.
+  const [diagnostico, setDiagnostico] = useState<EntradaDiagnostico>(() =>
+    entradaDoDiagnostico(atendimento?.diagnostico),
+  );
   const [confirmando, setConfirmando] = useState(false);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
@@ -57,6 +67,7 @@ export function DialogoDesfecho({
     setEm(paraCampoDataHora(agora()));
     setHospital('');
     setObservacao('');
+    setDiagnostico(entradaDoDiagnostico(atendimento?.diagnostico));
     setConfirmando(false);
     setErros({});
     setEnviando(false);
@@ -77,6 +88,7 @@ export function DialogoDesfecho({
           em: deCampoDataHora(em),
           hospitalDestino: tipo === 'transferencia' ? hospital.trim() : undefined,
           observacao: observacao.trim() || undefined,
+          ...(tipo !== 'evasao' ? { diagnostico } : {}),
         },
         atendimento.versao,
       );
@@ -218,6 +230,15 @@ export function DialogoDesfecho({
                 maxLength={120}
               />
             </Campo>
+          )}
+          {tipo && tipo !== 'evasao' && (
+            <CampoDiagnostico
+              key={atendimento?.id}
+              inicial={atendimento?.diagnostico}
+              aoMudar={setDiagnostico}
+              obrigatorio={tipo === 'transferencia'}
+              erros={erros}
+            />
           )}
           <Campo rotulo={d.observacao} nome="observacao" erro={erros.observacao}>
             <Textarea

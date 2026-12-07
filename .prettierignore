@@ -12,3 +12,5 @@ PLANO_EXECUCAO_MELHORIAS.md
 coverage
 apps/api/drizzle/meta
 docs/backend/openapi.json
+# Fase 35: tabela CID-10 gerada (scripts/gerar-cid10.ts)
+packages/dominio/src/dados/cid10.json

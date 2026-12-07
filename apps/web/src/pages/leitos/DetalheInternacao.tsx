@@ -1,3 +1,4 @@
+import { linhasDiagnostico } from '../../components/cid10/linhas-diagnostico';
 import { SePode } from '../../components/acesso/SePode';
 import { BotaoRegistrarAlergia } from '../../components/alergias/BotaoRegistrarAlergia';
 import { ArrowLeft, Info } from 'lucide-react';
@@ -54,6 +55,7 @@ function itemDoEvento(ev: EventoInternacao): ItemLinhaDoTempo {
       break;
     case 'responsavel_alterado':
     case 'motivo_alterado':
+    case 'diagnostico_alterado':
       detalhe = ed.dePara(ev.de ?? '—', ev.para ?? '—');
       break;
     case 'previsao_alterada':
@@ -153,6 +155,8 @@ function dados(i: InternacaoDetalhada): ItemDescricao[] {
         ]
       : []),
     { termo: ca.motivo, descricao: i.motivo, largo: true },
+    // Fase 35 (BL-23.3): o CID principal e os secundários.
+    ...linhasDiagnostico(i.diagnostico),
   ];
 }
 

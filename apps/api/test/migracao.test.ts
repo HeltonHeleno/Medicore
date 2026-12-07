@@ -28,6 +28,10 @@ describe('migrações', () => {
       'auditoria',
       'auditoria_selos',
       'bloqueios_agenda',
+      'cid10',
+      'cid10_capitulos',
+      'cid10_grupos',
+      'cid10_versoes',
       'codigos_recuperacao',
       'consultas',
       'convites',
@@ -56,7 +60,7 @@ describe('migrações', () => {
     await migrar(b.urlDono);
     const depois = await linhas(sql`select count(*)::int as n from drizzle.__drizzle_migrations`);
     expect(depois).toEqual(antes);
-    expect(antes[0]!.n).toBe(11); // 0000 a 0010 (… documentos, alergias, estrutura hospitalar)
+    expect(antes[0]!.n).toBe(12); // 0000 a 0011 (… alergias, estrutura hospitalar, CID-10)
   });
 
   it('a migração 0001 cria o EXCLUDE, o papel da aplicação e a colação pt-BR', async () => {

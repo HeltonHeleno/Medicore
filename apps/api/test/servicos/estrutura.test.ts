@@ -195,7 +195,11 @@ describe('Estrutura hospitalar (BL-30)', () => {
       motivo: 'Angina',
       inicio: agoraIso(),
     });
-    await darAlta(int.id, { tipo: 'melhorada', em: agoraIso() }, int.versao);
+    await darAlta(
+      int.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: agoraIso() },
+      int.versao,
+    );
     const usado = repoLeitos.obter(b!.id)!;
     const estrutura = await obterEstrutura();
     expect(estrutura.leitos.find((l) => l.id === b!.id)!.usado).toBe(true);
