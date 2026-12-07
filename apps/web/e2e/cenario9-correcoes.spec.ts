@@ -1,4 +1,4 @@
-import { AGORA, abrir, expect, ler, novaAba, test, toast } from './fixtures.ts';
+import { AGORA, abrir, expect, ler, novaAba, test, toast, escolherCid } from './fixtures.ts';
 
 interface Internacao {
   id: string;
@@ -30,10 +30,9 @@ test('correções dentro da janela e depois do prazo', async ({ page, context })
   const darAlta = async (id: string) => {
     await abrir(page, `/leitos/internacoes/${id}`);
     await page.getByRole('button', { name: 'Dar alta' }).click();
-    await page
-      .getByRole('dialog', { name: /^Dar alta a/ })
-      .getByRole('button', { name: 'Registrar alta' })
-      .click();
+    const alta = page.getByRole('dialog', { name: /^Dar alta a/ });
+    await escolherCid(alta, 'J18.9'); // R-CID1
+    await alta.getByRole('button', { name: 'Registrar alta' }).click();
     await toast(page, /Alta registrada\. Leito .* em higienização/);
   };
   const encerrar = async (a: Atendimento) => {

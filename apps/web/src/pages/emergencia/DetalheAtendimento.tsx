@@ -6,6 +6,8 @@ import {
   PERMISSAO_ACAO_ATENDIMENTO,
   type AcaoAtendimento,
 } from '../../components/emergencia/acoes-atendimento';
+import { linhasDiagnostico } from '../../components/cid10/linhas-diagnostico';
+import { tcid } from '@medicore/dominio/i18n/pt-BR/cid10';
 import { SePode } from '../../components/acesso/SePode';
 import { usePode } from '../../hooks/useSessao';
 import { BadgeRisco } from '../../components/emergencia/BadgeRisco';
@@ -95,13 +97,14 @@ function itemDoEvento(
       detalhe = ev.para;
       break;
     case 'leito_solicitado':
-      detalhe = ev.para ? nomeSetor(ev.para) : undefined;
+      // Fase 35: o CID do pedido fica no evento.
+      detalhe = juntar(ev.para ? nomeSetor(ev.para) : undefined, ev.detalhe);
       break;
     case 'vinculado':
       detalhe = ed.dePara(ev.detalhe ?? '—', ev.para ?? '—');
       break;
     case 'desfecho':
-      detalhe = ev.para ? te.desfechos[ev.para as TipoDesfecho] : undefined;
+      detalhe = juntar(ev.para ? te.desfechos[ev.para as TipoDesfecho] : undefined, ev.detalhe);
       break;
     case 'reaberto':
       detalhe = ev.detalhe ? ed.motivo(ev.detalhe) : undefined;
@@ -122,6 +125,10 @@ function itemDoEvento(
           : 'bg-primary',
   };
 }
+
+/** O texto do evento com o CID (`Enfermaria · CID J18.9 — …`). */
+const juntar = (base: string | undefined, cid: string | undefined) =>
+  [base, cid ? tcid.linhaDoTempo(cid) : undefined].filter(Boolean).join(' · ') || undefined;
 
 function dados(a: AtendimentoDetalhado): ItemDescricao[] {
   const chamado = ultimoEvento(a, 'chamado');
@@ -186,6 +193,8 @@ function dados(a: AtendimentoDetalhado): ItemDescricao[] {
             : []),
         ]
       : []),
+    // Fase 35 (BL-23.3): o CID do desfecho ou do pedido de leito.
+    ...linhasDiagnostico(a.diagnostico),
   ];
 }
 

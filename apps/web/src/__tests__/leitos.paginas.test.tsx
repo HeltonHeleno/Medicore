@@ -13,6 +13,7 @@ import {
 } from '../services/colecoes-operacoes';
 import { darAlta } from '../services/leitos';
 import type { Internacao, Leito } from '@medicore/dominio/types';
+import { escolherCid } from './utils/cid';
 import { renderizarComRotas } from './utils/renderizarComRotas';
 import {
   esperarConsistente,
@@ -431,6 +432,10 @@ describe('Internações e detalhe (17.6–17.9)', { timeout: 30_000 }, () => {
     renderizarComRotas(`/leitos/internacoes/${i.id}`);
     await user.click(await screen.findByRole('button', { name: 'Dar alta' }));
     const dialogo = await screen.findByRole('dialog', { name: /^Dar alta a/ });
+    // R-CID1: a alta exige o CID principal.
+    await user.click(within(dialogo).getByRole('button', { name: 'Registrar alta' }));
+    expect(await within(dialogo).findByText('Informe o CID principal.')).toBeInTheDocument();
+    await escolherCid(user, dialogo, 'J18.9');
     await user.click(within(dialogo).getByRole('button', { name: 'Registrar alta' }));
     expect(await toast(/Alta registrada\. Leito .* em higienização/)).toBeInTheDocument();
     expect(repoLeitos.obter(i.leitoId)!.status).toBe('higienizacao');
@@ -452,7 +457,11 @@ describe('Internações e detalhe (17.6–17.9)', { timeout: 30_000 }, () => {
   it('janela vencida (E-18): o botão some, o aviso explica e "Internar novamente" copia os dados', async () => {
     const user = usuario();
     const i = ativa();
-    await darAlta(i.id, { tipo: 'melhorada', em: new Date().toISOString() }, i.versao);
+    await darAlta(
+      i.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: new Date().toISOString() },
+      i.versao,
+    );
     ajustarRelogio('2026-11-10T17:00:00-03:00');
     const { router } = renderizarComRotas(`/leitos/internacoes/${i.id}`);
     expect(
@@ -471,6 +480,7 @@ describe('Internações e detalhe (17.6–17.9)', { timeout: 30_000 }, () => {
     await user.click(await screen.findByRole('button', { name: 'Dar alta' }));
     const dialogo = await screen.findByRole('dialog', { name: /^Dar alta a/ });
     await user.click(within(dialogo).getByRole('radio', { name: 'Óbito' }));
+    await escolherCid(user, dialogo, 'I21.9');
     await user.click(within(dialogo).getByRole('button', { name: 'Registrar alta' }));
     const confirmacao = await screen.findByRole('alertdialog', { name: /Registrar óbito de/ });
     expect(confirmacao).toHaveTextContent(/cadastro do paciente será inativado/);

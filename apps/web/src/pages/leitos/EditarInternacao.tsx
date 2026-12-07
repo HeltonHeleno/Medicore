@@ -19,6 +19,9 @@ import { useAcoesLeito } from '../../hooks/useAcoesLeito';
 import { useColecao } from '../../hooks/useColecao';
 import { useInternacao, useLeito } from '../../hooks/useDadosOperacoes';
 import { useConfirmar } from '../../hooks/useConfirmar';
+import { CampoDiagnostico } from '../../components/cid10/CampoDiagnostico';
+import { errosDoDiagnostico } from '../../components/cid10/erros-diagnostico';
+import { entradaDoDiagnostico } from '@medicore/dominio/utils/cid10';
 import { useFormularioEntidade } from '../../hooks/useFormularioEntidade';
 import { useToast } from '../../hooks/useToast';
 import { t } from '@medicore/dominio/i18n/pt-BR';
@@ -47,6 +50,7 @@ const valoresDe = (i: InternacaoDetalhada): EntradaEdicaoInternacao => ({
   previsaoAlta: i.previsaoAlta ?? '',
   precaucao: i.precaucao,
   motivo: i.motivo,
+  diagnostico: entradaDoDiagnostico(i.diagnostico),
   justificativa: '',
 });
 
@@ -214,6 +218,19 @@ function FormEditar({
         >
           <Textarea {...register('motivo')} maxLength={300} rows={2} />
         </Campo>
+        <div className="sm:col-span-2">
+          <Controller
+            control={control}
+            name="diagnostico"
+            render={({ field }) => (
+              <CampoDiagnostico
+                inicial={base.diagnostico}
+                aoMudar={field.onChange}
+                erros={errosDoDiagnostico(errors.diagnostico)}
+              />
+            )}
+          />
+        </div>
       </SecaoFormulario>
       <BarraAcoesFormulario>
         <Button variante="contorno" onClick={() => navigate(`/leitos/internacoes/${base.id}`)}>

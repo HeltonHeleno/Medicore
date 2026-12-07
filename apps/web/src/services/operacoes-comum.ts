@@ -31,6 +31,10 @@ import {
 } from './colecoes-operacoes';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import { ehSetorInternacaoAtivo } from '@medicore/dominio/utils/estrutura';
+import { resolverDiagnostico, rotuloCid } from '@medicore/dominio/utils/cid10';
+import { erroDoDiagnostico } from '@medicore/dominio/utils/cid10-erros';
+import { tabelaCid } from '@medicore/dominio/utils/cid10-registro';
+import type { Diagnostico, EntradaDiagnostico, Sexo } from '@medicore/dominio/types';
 import {
   ErroConcorrencia,
   ErroConflito,
@@ -304,3 +308,26 @@ export function conferirSetorDesejado(setorId: string | undefined): void {
   if (setorId && !ehSetorInternacaoAtivo(repoSetores.todos(), setorId))
     throw erroCampo('setorDesejado', tl.regras.setorNaoInternacao);
 }
+
+/**
+ * Fase 35 (R-CID1): confere o diagnóstico na tabela CID-10 (já carregada pelo serviço) e guarda
+ * a descrição; a falha vira o erro do campo (E-01).
+ */
+export function diagnosticoDe(
+  entrada: EntradaDiagnostico | undefined,
+  sexo: Sexo | undefined,
+  exigir = false,
+): Diagnostico | undefined {
+  try {
+    // Sem CID, nem precisa da tabela.
+    if (!entrada?.principal)
+      return resolverDiagnostico(entrada, { porCodigo: new Map() }, { exigir });
+    return resolverDiagnostico(entrada, tabelaCid(), { sexo, exigir });
+  } catch (e) {
+    throw erroDoDiagnostico(e);
+  }
+}
+
+/** Fase 35: o rótulo do diagnóstico para o histórico (`J18.9 — Pneumonia…; + E11.9`). */
+export const rotuloDiagnostico = (d?: Diagnostico): string | undefined =>
+  d ? [rotuloCid(d.principal), ...d.secundarios.map((s) => `+ ${s.codigo}`)].join('; ') : undefined;

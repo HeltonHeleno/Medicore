@@ -29,6 +29,9 @@ import { SkeletonLinhas } from '../../components/ui/Skeleton';
 import { useColecao } from '../../hooks/useColecao';
 import { useSituacaoHospitalar, useOpcoesSetores } from '../../hooks/useDadosOperacoes';
 import { useFormularioEntidade } from '../../hooks/useFormularioEntidade';
+import { CampoDiagnostico } from '../../components/cid10/CampoDiagnostico';
+import { errosDoDiagnostico } from '../../components/cid10/erros-diagnostico';
+import { entradaDoDiagnostico } from '@medicore/dominio/utils/cid10';
 import { useToast } from '../../hooks/useToast';
 import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import {
@@ -123,6 +126,8 @@ async function carregarInicial(params: URLSearchParams): Promise<Inicial> {
           leitoId: s.leitoReservadoId ?? '',
           medicoResponsavelId: medicoId,
           motivo: s.motivo,
+          // Fase 35: o CID do pedido (hipótese da emergência) vem preenchido.
+          diagnostico: entradaDoDiagnostico(s.diagnostico),
         },
       };
     } catch {
@@ -516,6 +521,19 @@ function FormInternar({ inicial }: { inicial: Inicial }) {
         >
           <Textarea {...register('motivo')} maxLength={300} rows={2} />
         </Campo>
+        <div className="sm:col-span-2">
+          <Controller
+            control={control}
+            name="diagnostico"
+            render={({ field }) => (
+              <CampoDiagnostico
+                inicial={sol?.diagnostico}
+                aoMudar={field.onChange}
+                erros={errosDoDiagnostico(errors.diagnostico)}
+              />
+            )}
+          />
+        </div>
         <Campo
           rotulo={c.inicio}
           nome="inicio"

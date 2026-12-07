@@ -236,3 +236,14 @@ export async function triar(page: Page, id: string, cor: RegExp): Promise<void> 
   await page.getByRole('button', { name: 'Registrar triagem' }).click();
   await toast(page, /Triagem registrada/);
 }
+
+/** Fase 35 (R-CID1): escolhe um CID pela busca do campo (o principal, por padrão). */
+export async function escolherCid(
+  escopo: Locator,
+  codigo: string,
+  campo: RegExp = /^CID principal/,
+): Promise<void> {
+  const caixa = escopo.getByRole('combobox', { name: campo });
+  await caixa.fill(codigo);
+  await escopo.getByRole('option', { name: new RegExp(`^${codigo.replace('.', '\\.')} `) }).click();
+}

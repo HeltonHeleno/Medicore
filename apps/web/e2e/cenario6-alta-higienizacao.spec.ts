@@ -1,4 +1,4 @@
-import { abrir, expect, ler, test, toast, valorKpi } from './fixtures.ts';
+import { abrir, expect, ler, test, toast, valorKpi, escolherCid } from './fixtures.ts';
 
 /** 21.1.3 — alta → higienização → concluir → livre → "Leitos disponíveis" sobe 1. */
 test('alta, higienização e o leito volta a contar como disponível', async ({ page }) => {
@@ -15,6 +15,7 @@ test('alta, higienização e o leito volta a contar como disponível', async ({ 
   await abrir(page, `/leitos/internacoes/${internacao.id}`);
   await page.getByRole('button', { name: 'Dar alta' }).click();
   const alta = page.getByRole('dialog', { name: /^Dar alta a/ });
+  await escolherCid(alta, 'J18.9'); // R-CID1
   await alta.getByRole('button', { name: 'Registrar alta' }).click();
   await toast(page, `Alta registrada. Leito ${leito.codigo} em higienização`);
 

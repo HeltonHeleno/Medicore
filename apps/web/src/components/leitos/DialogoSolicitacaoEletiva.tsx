@@ -4,7 +4,8 @@ import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import { PRECAUCOES } from '@medicore/dominio/schemas/internacao';
 import { ErroConflito, ErroValidacao } from '@medicore/dominio/erros';
 import { solicitarLeitoEletivo } from '../../services/leitos';
-import type { Precaucao, SetorInternacaoId } from '@medicore/dominio/types';
+import type { EntradaDiagnostico, Precaucao, SetorInternacaoId } from '@medicore/dominio/types';
+import { CampoDiagnostico } from '../cid10/CampoDiagnostico';
 import { hojeNoFuso } from '@medicore/dominio/utils/datas';
 import { ComboboxPaciente, type OpcaoPaciente } from '../pacientes/ComboboxPaciente';
 import { Button } from '../ui/Button';
@@ -41,6 +42,9 @@ export function DialogoSolicitacaoEletiva({ aberto, inicial = {}, aoFechar, aoPe
   const [motivo, setMotivo] = useState('');
   const [prioridade, setPrioridade] = useState<'verde' | 'amarelo'>('verde');
   const [justificativa, setJustificativa] = useState('');
+  // Fase 35: o CID é opcional no pedido eletivo (vai para a internação).
+  const [diagnostico, setDiagnostico] = useState<EntradaDiagnostico>({});
+  const [vez, setVez] = useState(0);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
 
@@ -55,6 +59,8 @@ export function DialogoSolicitacaoEletiva({ aberto, inicial = {}, aoFechar, aoPe
       setMotivo(inicial.motivo ?? '');
       setPrioridade('verde');
       setJustificativa('');
+      setDiagnostico({});
+      setVez((v) => v + 1);
       setErros({});
       setEnviando(false);
     }
@@ -70,6 +76,7 @@ export function DialogoSolicitacaoEletiva({ aberto, inicial = {}, aoFechar, aoPe
         precaucao,
         dataPrevista: data,
         motivo: motivo.trim(),
+        diagnostico,
         prioridade,
         justificativaPrioridade: prioridade === 'amarelo' ? justificativa.trim() : undefined,
       });
@@ -175,6 +182,9 @@ export function DialogoSolicitacaoEletiva({ aberto, inicial = {}, aoFechar, aoPe
             rows={2}
           />
         </Campo>
+        <div className="sm:col-span-2">
+          <CampoDiagnostico key={vez} aoMudar={setDiagnostico} erros={erros} />
+        </div>
       </form>
     </Modal>
   );

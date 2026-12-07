@@ -13,6 +13,7 @@ import {
 } from '../services/colecoes-operacoes';
 import { chamar, encerrar, registrarChegada, triar } from '../services/emergencia';
 import type { Atendimento } from '@medicore/dominio/types';
+import { escolherCid } from './utils/cid';
 import { renderizarComRotas } from './utils/renderizarComRotas';
 import {
   agoraIso,
@@ -396,8 +397,13 @@ describe('Detalhe e ações do atendimento (18.5–18.6)', { timeout: 30_000 }, 
     const d = await dialogo(`Pedir leito — ${a.numero}`);
     expect(within(d).getByRole('textbox', { name: /Motivo/ })).toHaveValue('Dor abdominal');
     await user.selectOptions(within(d).getByRole('combobox', { name: /Setor desejado/ }), 'uti');
+    // R-CID1: o pedido de leito exige o CID principal.
+    await user.click(within(d).getByRole('button', { name: 'Pedir leito' }));
+    expect(await within(d).findByText('Informe o CID principal.')).toBeInTheDocument();
+    await escolherCid(user, d, 'R10.4');
     await user.click(within(d).getByRole('button', { name: 'Pedir leito' }));
     expect(await toast(/Leito solicitado/)).toBeInTheDocument();
+    expect(repoAtendimentos.obter(a.id)!.diagnostico!.principal.codigo).toBe('R10.4');
     const s = repoSolicitacoes.todos().find((x) => x.atendimentoId === a.id)!;
     expect(s).toMatchObject({ status: 'pendente', setorDesejado: 'uti', prioridade: 'amarelo' });
     expect(await screen.findByText('Aguardando leito', { selector: 'p, p *' })).toBeInTheDocument();

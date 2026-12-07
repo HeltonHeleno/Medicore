@@ -4,7 +4,9 @@ import { tl } from '@medicore/dominio/i18n/pt-BR/leitos';
 import { TIPOS_ALTA } from '@medicore/dominio/schemas/internacao';
 import { ErroValidacao } from '@medicore/dominio/erros';
 import { darAlta, type ResultadoAlta } from '../../services/leitos';
-import type { InternacaoDetalhada, TipoAlta } from '@medicore/dominio/types';
+import type { EntradaDiagnostico, InternacaoDetalhada, TipoAlta } from '@medicore/dominio/types';
+import { entradaDoDiagnostico } from '@medicore/dominio/utils/cid10';
+import { CampoDiagnostico } from '../cid10/CampoDiagnostico';
 import { deCampoDataHora, paraCampoDataHora } from '@medicore/dominio/utils/datas';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { Button } from '../ui/Button';
@@ -31,6 +33,10 @@ export function DialogoAlta({ internacao, aoFechar, aoRegistrar, aoErro }: Dialo
   const [em, setEm] = useState(() => paraCampoDataHora(agora()));
   const [hospital, setHospital] = useState('');
   const [observacao, setObservacao] = useState('');
+  // Fase 35 (R-CID1): o CID principal é obrigatório; começa com o da internação.
+  const [diagnostico, setDiagnostico] = useState<EntradaDiagnostico>(() =>
+    entradaDoDiagnostico(internacao?.diagnostico),
+  );
   const [confirmandoObito, setConfirmandoObito] = useState(false);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
@@ -42,6 +48,7 @@ export function DialogoAlta({ internacao, aoFechar, aoRegistrar, aoErro }: Dialo
     setEm(paraCampoDataHora(agora()));
     setHospital('');
     setObservacao('');
+    setDiagnostico(entradaDoDiagnostico(internacao?.diagnostico));
     setConfirmandoObito(false);
     setErros({});
     setEnviando(false);
@@ -59,6 +66,7 @@ export function DialogoAlta({ internacao, aoFechar, aoRegistrar, aoErro }: Dialo
           em: deCampoDataHora(em),
           hospitalDestino: tipo === 'transferencia' ? hospital.trim() : undefined,
           observacao: observacao.trim() || undefined,
+          diagnostico,
         },
         internacao.versao,
       );
@@ -133,6 +141,13 @@ export function DialogoAlta({ internacao, aoFechar, aoRegistrar, aoErro }: Dialo
             valor={tipo}
             aoMudar={setTipo}
             erro={erros.tipo}
+          />
+          <CampoDiagnostico
+            key={internacao?.id}
+            inicial={internacao?.diagnostico}
+            aoMudar={setDiagnostico}
+            obrigatorio
+            erros={erros}
           />
           <Campo rotulo={d.dataHora} nome="em" obrigatorio erro={erros.em}>
             <Input type="datetime-local" value={em} onChange={(e) => setEm(e.target.value)} />

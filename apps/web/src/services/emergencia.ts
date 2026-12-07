@@ -69,6 +69,7 @@ import {
   codigoLeito,
   conferirJanela,
   conferirSetorDesejado,
+  diagnosticoDe,
   conferirVersao,
   conflito,
   desfazerObito,
@@ -87,6 +88,8 @@ import {
   transicaoInvalida,
   validarCom,
 } from './operacoes-comum';
+import { garantirTabelaCid } from './cid10';
+import { rotuloCid } from '@medicore/dominio/utils/cid10';
 import { nomeExibicaoPaciente } from './pacientes';
 import { transacao } from './repositorio';
 
@@ -417,6 +420,7 @@ export const solicitarLeito = async (
 ): Promise<Atendimento> => {
   const { esquemaPedirLeito } = await esquemas();
   const dados = validarCom(esquemaPedirLeito, entrada);
+  await garantirTabelaCid();
   return executar(() =>
     transacao(() => {
       const a = atendimentoEm(id, versao, ['em_atendimento', 'em_observacao']);
@@ -426,6 +430,8 @@ export const solicitarLeito = async (
       const sit = situacaoDoPaciente(paciente.id);
       const erro = erroSituacao(paciente, sit, { internacao: true, solicitacao: true });
       if (erro) throw erro;
+      // R-CID1: o pedido de leito é o desfecho "internação" — o CID principal é obrigatório.
+      const diagnostico = diagnosticoDe(dados.diagnostico, paciente.sexo, true)!;
       const momento = momentoAtual();
       const sol = repoSolicitacoes.inserir({
         id: gerarId(),
@@ -438,6 +444,7 @@ export const solicitarLeito = async (
         setorDesejado: dados.setorDesejado,
         precaucao: dados.precaucao,
         motivo: dados.motivo,
+        diagnostico,
         prioridade: a.risco ?? 'amarelo',
         status: 'pendente',
         autor: autorAtual(),
@@ -446,7 +453,15 @@ export const solicitarLeito = async (
         status: 'aguardando_leito',
         statusAntesDoLeito: a.status,
         solicitacaoId: sol.id,
-        eventos: [...a.eventos, evento('leito_solicitado', { para: dados.setorDesejado })],
+        diagnostico,
+        eventos: [
+          ...a.eventos,
+          // Fase 35: o CID fica no histórico (o diagnóstico do atendimento pode mudar depois).
+          evento('leito_solicitado', {
+            para: dados.setorDesejado,
+            detalhe: rotuloCid(diagnostico.principal),
+          }),
+        ],
       });
     }),
   );
@@ -468,9 +483,14 @@ export const encerrar = async (
 ): Promise<ResultadoEncerramento> => {
   const { esquemaDesfecho } = await esquemas();
   const dados = validarCom(esquemaDesfecho, entrada);
+  // Fase 35: a evasão não leva CID.
+  const comCid = dados.tipo !== 'evasao' && !!dados.diagnostico?.principal;
+  if (comCid) await garantirTabelaCid();
   return executar(() =>
     transacao(() => {
       const a = atendimentoEm(id, versao);
+      const sexo = a.pacienteId ? repoPacientes.obter(a.pacienteId)?.sexo : a.provisorio?.sexo;
+      const diagnostico = comCid ? diagnosticoDe(dados.diagnostico, sexo) : undefined;
       if (!DESFECHO_PERMITIDO[dados.tipo].includes(a.status))
         throw transicaoInvalida(te.regras.desfechoNaoPermitido);
       if (dados.tipo === 'evasao' && minutosDesde(a.chegadaEm) < EVASAO_MIN) {
@@ -496,6 +516,7 @@ export const encerrar = async (
         status: 'encerrado',
         solicitacaoId: undefined,
         statusAntesDoLeito: undefined,
+        ...(diagnostico ? { diagnostico } : {}),
         desfecho: {
           tipo: dados.tipo,
           em: dados.em,
@@ -507,7 +528,13 @@ export const encerrar = async (
             : {}),
           ...(dados.observacao ? { observacao: dados.observacao } : {}),
         },
-        eventos: [...a.eventos, evento('desfecho', { para: dados.tipo })],
+        eventos: [
+          ...a.eventos,
+          evento('desfecho', {
+            para: dados.tipo,
+            ...(diagnostico ? { detalhe: rotuloCid(diagnostico.principal) } : {}),
+          }),
+        ],
       });
       registrarAtividade(
         'emergencia_desfecho',

@@ -1,4 +1,4 @@
-import { abrir, expect, ler, nomeExibido, test, toast } from './fixtures.ts';
+import { abrir, expect, ler, nomeExibido, test, toast, escolherCid } from './fixtures.ts';
 
 interface Paciente {
   id: string;
@@ -42,6 +42,7 @@ test('óbito na alta inativa o cadastro e cancela as consultas futuras', async (
   await page.getByRole('button', { name: 'Dar alta' }).click();
   const alta = page.getByRole('dialog', { name: /^Dar alta a/ });
   await alta.getByRole('radio', { name: 'Óbito' }).check();
+  await escolherCid(alta, 'I21.9'); // R-CID1
   await alta.getByRole('button', { name: 'Registrar alta' }).click();
   const confirmacao = page.getByRole('alertdialog', { name: /Registrar óbito de/ });
   await expect(confirmacao).toContainText(/cadastro do paciente será inativado/);

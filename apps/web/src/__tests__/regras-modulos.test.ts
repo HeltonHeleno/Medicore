@@ -158,7 +158,11 @@ describe('R-X7 — óbito', () => {
     ajustarRelogio('2026-11-24T10:00:00-03:00');
     await concluirConsulta(passada.id);
     const int = await internarNovo(p.id);
-    const r = await darAlta(int.id, { tipo: 'obito', em: agoraIso() }, int.versao);
+    const r = await darAlta(
+      int.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'obito', em: agoraIso() },
+      int.versao,
+    );
     expect(r.consultasCanceladas).toBe(1);
     expect(repoPacientes.obter(p.id)).toMatchObject({
       ativo: false,

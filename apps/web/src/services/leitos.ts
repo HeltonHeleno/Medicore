@@ -29,6 +29,8 @@ import type {
   EntradaTransferencia,
 } from '@medicore/dominio/schemas/internacao';
 import type {
+  Diagnostico,
+  EventoInternacao,
   Consulta,
   FiltrosInternacoes,
   FiltrosLeitos,
@@ -79,11 +81,13 @@ import {
   codigoLeito,
   conferirJanela,
   conferirSetorDesejado,
+  diagnosticoDe,
   conferirVersao,
   conflito,
   desfazerObito,
   erroCampo,
   erroSituacao,
+  rotuloDiagnostico,
   liberarParaHigienizacao,
   medicoAtivo,
   medicosAtivosPorDepartamento,
@@ -98,6 +102,7 @@ import {
   transicaoInvalida,
   validarCom,
 } from './operacoes-comum';
+import { garantirTabelaCid } from './cid10';
 import { nomeExibicaoPaciente } from './pacientes';
 import { transacao } from './repositorio';
 
@@ -416,10 +421,12 @@ function conferirLeito(
 export const internar = async (entrada: EntradaInternacao): Promise<Internacao> => {
   const { esquemaInternacao } = await esquemas();
   const dados = validarCom(esquemaInternacao, entrada);
+  if (dados.diagnostico?.principal) await garantirTabelaCid();
   return executar(() =>
     transacao(() => {
       const paciente = pacienteAtivo(dados.pacienteId);
       medicoAtivo(dados.medicoResponsavelId, 'medicoResponsavelId');
+      const diagnosticoInformado = diagnosticoDe(dados.diagnostico, paciente.sexo);
       const sol = dados.solicitacaoId ? repoSolicitacoes.obter(dados.solicitacaoId) : undefined;
       if (
         dados.solicitacaoId &&
@@ -448,6 +455,8 @@ export const internar = async (entrada: EntradaInternacao): Promise<Internacao> 
       const momento = momentoAtual();
       const autor = autorAtual();
       const origem = sol?.atendimentoId ? 'emergencia' : dados.origem;
+      // Fase 35: sem CID na internação, vale o do pedido de leito (a hipótese da emergência).
+      const diagnostico = diagnosticoInformado ?? sol?.diagnostico;
       const internacao = repoInternacoes.inserir({
         id: gerarId(),
         criadoEm: momento,
@@ -463,6 +472,7 @@ export const internar = async (entrada: EntradaInternacao): Promise<Internacao> 
         ...(sol ? { solicitacaoId: sol.id } : {}),
         ...(sol?.atendimentoId ? { atendimentoId: sol.atendimentoId } : {}),
         motivo: dados.motivo,
+        ...(diagnostico ? { diagnostico } : {}),
         precaucao: dados.precaucao,
         inicio: dados.inicio,
         ...(dados.previsaoAlta ? { previsaoAlta: dados.previsaoAlta } : {}),
@@ -610,9 +620,12 @@ export const darAlta = async (
 ): Promise<ResultadoAlta> => {
   const { esquemaAlta } = await esquemas();
   const dados = validarCom(esquemaAlta, entrada);
+  await garantirTabelaCid();
   return executar(() =>
     transacao(() => {
       const int = internacaoAtiva(id, versao);
+      // R-CID1: o CID principal é obrigatório na alta.
+      const diagnostico = diagnosticoDe(dados.diagnostico, sexoDoPaciente(int.pacienteId), true)!;
       // Os campos de data e hora têm precisão de minuto: compara no mesmo nível, para que uma
       // alta registrada no mesmo minuto da internação (início com segundos) seja aceita.
       const minuto = (iso: string) => Math.floor(new Date(iso).getTime() / 60_000);
@@ -623,6 +636,7 @@ export const darAlta = async (
       const leito = liberarParaHigienizacao(int.leitoId, int.precaucao);
       const internacao = repoInternacoes.atualizar(int.id, {
         status: 'encerrada',
+        diagnostico,
         alta: {
           tipo: dados.tipo,
           em: dados.em,
@@ -634,6 +648,7 @@ export const darAlta = async (
         },
         eventos: [
           ...int.eventos,
+          ...eventoDiagnostico(int.diagnostico, diagnostico, momento),
           { tipo: 'alta', em: momento, autor: autorAtual(), para: dados.tipo },
         ],
       });
@@ -805,9 +820,13 @@ export const editarInternacao = async (
 ): Promise<Internacao> => {
   const { esquemaEdicaoInternacao } = await esquemas();
   const dados = validarCom(esquemaEdicaoInternacao, entrada);
+  if (dados.diagnostico?.principal) await garantirTabelaCid();
   return executar(() =>
     transacao(() => {
       const int = internacaoAtiva(id, versao);
+      // Fase 35: sem CID na edição, continua o que estava.
+      const diagnostico =
+        diagnosticoDe(dados.diagnostico, sexoDoPaciente(int.pacienteId)) ?? int.diagnostico;
       if (dados.medicoResponsavelId !== int.medicoResponsavelId) {
         medicoAtivo(dados.medicoResponsavelId, 'medicoResponsavelId');
       }
@@ -857,16 +876,33 @@ export const editarInternacao = async (
       if (dados.motivo !== int.motivo) {
         eventos.push({ tipo: 'motivo_alterado', em, autor, de: int.motivo, para: dados.motivo });
       }
+      eventos.push(...eventoDiagnostico(int.diagnostico, diagnostico, em));
       return repoInternacoes.atualizar(id, {
         medicoResponsavelId: dados.medicoResponsavelId,
         previsaoAlta: dados.previsaoAlta,
         precaucao: dados.precaucao,
         motivo: dados.motivo,
+        diagnostico,
         eventos,
       });
     }),
   );
 };
+
+/** Fase 35: o paciente da internação (para a restrição de sexo do CID). */
+const sexoDoPaciente = (pacienteId: string) => repoPacientes.obter(pacienteId)?.sexo;
+
+/** Fase 35: o evento "CID alterado" quando o diagnóstico muda (de/para = os rótulos). */
+function eventoDiagnostico(
+  antes: Diagnostico | undefined,
+  depois: Diagnostico | undefined,
+  em: string,
+): EventoInternacao[] {
+  const de = rotuloDiagnostico(antes);
+  const para = rotuloDiagnostico(depois);
+  if (de === para || !para) return [];
+  return [{ tipo: 'diagnostico_alterado', em, autor: autorAtual(), ...(de ? { de } : {}), para }];
+}
 
 /** L9: pedido de leito para internação eletiva (prioridade verde; amarelo com justificativa). */
 export const solicitarLeitoEletivo = async (
@@ -874,10 +910,12 @@ export const solicitarLeitoEletivo = async (
 ): Promise<SolicitacaoLeito> => {
   const { esquemaSolicitacaoEletiva } = await esquemas();
   const dados = validarCom(esquemaSolicitacaoEletiva, entrada);
+  if (dados.diagnostico?.principal) await garantirTabelaCid();
   return executar(() =>
     transacao(() => {
       conferirSetorDesejado(dados.setorDesejado);
       const paciente = pacienteAtivo(dados.pacienteId);
+      const diagnostico = diagnosticoDe(dados.diagnostico, paciente.sexo);
       const erro = erroSituacao(paciente, situacaoDoPaciente(paciente.id), {
         internacao: true,
         atendimento: true,
@@ -895,6 +933,7 @@ export const solicitarLeitoEletivo = async (
         setorDesejado: dados.setorDesejado,
         precaucao: dados.precaucao,
         motivo: dados.motivo,
+        ...(diagnostico ? { diagnostico } : {}),
         dataPrevista: dados.dataPrevista,
         prioridade: dados.prioridade ?? 'verde',
         ...(dados.justificativaPrioridade

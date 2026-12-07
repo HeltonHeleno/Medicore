@@ -441,7 +441,11 @@ describe('Painel em tempo real (20.9.2)', { timeout: 30_000 }, () => {
     const ativa = repoInternacoes
       .todos()
       .find((i) => i.status === 'ativa' && i.pacienteId !== internado)!;
-    await darAlta(ativa.id, { tipo: 'melhorada', em: new Date().toISOString() }, ativa.versao);
+    await darAlta(
+      ativa.id,
+      { diagnostico: { principal: 'J18.9' }, tipo: 'melhorada', em: new Date().toISOString() },
+      ativa.versao,
+    );
     expect(repoLeitos.obter(ativa.leitoId)!.status).toBe('higienizacao');
     const alta = await within(linhaDoTempo).findByText(/^Alta de .*\(melhorada\)/);
     expect(alta.parentElement!.querySelector('[data-tipo]')).toHaveClass('bg-primary');
