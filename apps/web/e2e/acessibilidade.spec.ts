@@ -19,6 +19,8 @@ const ROTAS = [
   '/relatorios',
   '/relatorios/leitos',
   '/relatorios/farmacia',
+  // Fase 37: notificações.
+  '/notificacoes',
   '/pacientes/pac-ana-silva/unir',
   '/pacientes/pac-ana-silva/unir?outro=pac-joao-pereira',
   '/medicos',
@@ -96,6 +98,14 @@ for (const tema of ['claro', 'escuro'] as const) {
         await semViolacoes(page);
       });
     }
+
+    test('axe: painel do sino aberto (37.T.1)', async ({ page }) => {
+      await page.goto('/');
+      const sino = page.getByRole('button', { name: /^Notificações, \d+ não lidas?$/ });
+      await sino.click();
+      await expect(page.getByRole('region', { name: 'Notificações recentes' })).toBeVisible();
+      await semViolacoes(page);
+    });
 
     test('axe: formulário com erros (resumo aberto)', async ({ page }) => {
       await page.goto('/pacientes/novo');

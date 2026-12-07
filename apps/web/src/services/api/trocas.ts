@@ -16,6 +16,8 @@ export const SERVICOS_DO_MODO_API = [
   'cid10',
   // Fase 36: relatórios gerenciais.
   'relatorios',
+  // Fase 37: notificações do sino.
+  'notificacoes',
   'atividades',
   'painel',
   'leitos',

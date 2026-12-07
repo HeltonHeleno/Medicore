@@ -406,6 +406,12 @@ export function criarRotas(rotasExtras: RouteObject[] = []): RouteObject[] {
                 handle: handle(item.rotulo),
               })),
             {
+              // Fase 37 (BL-44): "Ver todas" do sino e as preferências.
+              path: 'notificacoes',
+              lazy: pagina(() => import('./pages/Notificacoes')),
+              handle: handle(t.header.notificacoes),
+            },
+            {
               path: 'configuracoes',
               lazy: pagina(() => import('./pages/Configuracoes')),
               handle: handle(t.menu.configuracoes),

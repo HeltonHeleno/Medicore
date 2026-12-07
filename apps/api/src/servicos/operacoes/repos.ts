@@ -4,6 +4,7 @@
  * (`unidade.ts`). Assim o código das regras é o mesmo do navegador, linha a linha.
  */
 import type {
+  BloqueioAgenda,
   Atendimento,
   Atividade,
   Consulta,
@@ -49,6 +50,8 @@ export const repoMedicos = repo<Medico>('medicos');
 export const repoConsultas = repo<Consulta>('consultas');
 export const repoAtividades = repo<Atividade>('atividades');
 export const repoSetores = repo<Setor>('setores');
+/** Fase 37: as notificações da agenda leem os bloqueios (os módulos não gravam). */
+export const repoBloqueios = repo<BloqueioAgenda>('bloqueios');
 export const repoLeitos = repo<Leito>('leitos');
 export const repoInternacoes = repo<Internacao>('internacoes');
 export const repoSolicitacoes = repo<SolicitacaoLeito>('solicitacoes');

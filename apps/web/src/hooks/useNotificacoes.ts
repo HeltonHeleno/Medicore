@@ -1,0 +1,80 @@
+/**
+ * Fase 37 (BL-44.2) — As notificações do usuário, recarregadas quando as coleções de que elas
+ * dependem mudam (nesta aba, e a cada 30 s no modo API, D26) e a cada 30 s no navegador (os
+ * prazos andam com o relógio). Marcar como lida em um lugar (sino ou página) atualiza o outro.
+ *
+ * Não usa `useColecao` de propósito: o sino carrega à parte do pacote inicial, e importar daqui
+ * os módulos do pacote inicial os separaria em arquivos próprios (o pacote cresceria).
+ */
+import type { ListaNotificacoes } from '@medicore/dominio/types';
+import { useCallback, useEffect, useState } from 'react';
+import { NOMES_OPERACOES } from '../services/nomes-colecoes-operacoes';
+import { listarNotificacoes } from '../services/notificacoes';
+import { assinar } from '../services/repositorio';
+
+const COLECOES = new Set<string>([
+  ...Object.values(NOMES_OPERACOES),
+  'consultas',
+  'bloqueios',
+  'medicos',
+]);
+export const INTERVALO_SINO_MS = 30_000;
+/** No modo API, o repositório já avisa a cada 30 s (D26); no navegador, o relógio daqui. */
+const NO_NAVEGADOR = !import.meta.env.VITE_API_URL;
+
+const recargas = new Set<() => void>();
+
+/** Depois de marcar como lida ou mudar as preferências: todos os que mostram notificações. */
+export const avisarMudancaNotificacoes = () => {
+  for (const f of recargas) f();
+};
+
+export interface EstadoNotificacoes {
+  data: ListaNotificacoes | null;
+  carregando: boolean;
+  erro: Error | null;
+  recarregar: () => void;
+}
+
+export function useNotificacoes(): EstadoNotificacoes {
+  const [data, setData] = useState<ListaNotificacoes | null>(null);
+  const [erro, setErro] = useState<Error | null>(null);
+  const [rodada, setRodada] = useState(0);
+  const recarregar = useCallback(() => setRodada((n) => n + 1), []);
+
+  useEffect(() => {
+    let ativo = true;
+    listarNotificacoes().then(
+      (r) => {
+        if (!ativo) return;
+        setData(r);
+        setErro(null);
+      },
+      (e: unknown) => {
+        if (ativo) setErro(e instanceof Error ? e : new Error(String(e)));
+      },
+    );
+    return () => {
+      ativo = false;
+    };
+  }, [rodada]);
+
+  useEffect(() => {
+    recargas.add(recarregar);
+    const parar = assinar((alteradas) => {
+      if ([...alteradas].some((c) => COLECOES.has(c))) recarregar();
+    });
+    const relogio = NO_NAVEGADOR
+      ? setInterval(() => {
+          if (document.visibilityState !== 'hidden') recarregar();
+        }, INTERVALO_SINO_MS)
+      : undefined;
+    return () => {
+      recargas.delete(recarregar);
+      parar();
+      if (relogio) clearInterval(relogio);
+    };
+  }, [recarregar]);
+
+  return { data, carregando: data === null && erro === null, erro, recarregar };
+}

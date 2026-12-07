@@ -39747,6 +39747,336 @@
           }
         }
       }
+    },
+    "/api/v1/notificacoes": {
+      "get": {
+        "summary": "BL-44.2: as notificações de agora dos grupos do perfil, com as não lidas",
+        "tags": [
+          "notificações"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "chave": {
+                            "type": "string"
+                          },
+                          "grupo": {
+                            "type": "string",
+                            "enum": [
+                              "emergencia",
+                              "leitos",
+                              "pedidos_leito",
+                              "estoque",
+                              "agenda"
+                            ]
+                          },
+                          "prioridade": {
+                            "type": "string",
+                            "enum": [
+                              "alta",
+                              "media",
+                              "baixa"
+                            ]
+                          },
+                          "titulo": {
+                            "type": "string"
+                          },
+                          "local": {
+                            "type": "string"
+                          },
+                          "desde": {
+                            "type": "string"
+                          },
+                          "link": {
+                            "type": "string"
+                          },
+                          "obrigatoria": {
+                            "type": "boolean"
+                          },
+                          "lida": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "chave",
+                          "grupo",
+                          "prioridade",
+                          "titulo",
+                          "desde",
+                          "link",
+                          "obrigatoria",
+                          "lida"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "naoLidas": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "itens",
+                    "naoLidas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notificacoes/lidas": {
+      "post": {
+        "summary": "BL-44.3: marca como lidas as chaves abertas, ou todas (\"Marcar todas\")",
+        "tags": [
+          "notificações"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "chaves": {
+                        "minItems": 1,
+                        "maxItems": 200,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    },
+                    "required": [
+                      "chaves"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "todas": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "todas"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "chave": {
+                            "type": "string"
+                          },
+                          "grupo": {
+                            "type": "string",
+                            "enum": [
+                              "emergencia",
+                              "leitos",
+                              "pedidos_leito",
+                              "estoque",
+                              "agenda"
+                            ]
+                          },
+                          "prioridade": {
+                            "type": "string",
+                            "enum": [
+                              "alta",
+                              "media",
+                              "baixa"
+                            ]
+                          },
+                          "titulo": {
+                            "type": "string"
+                          },
+                          "local": {
+                            "type": "string"
+                          },
+                          "desde": {
+                            "type": "string"
+                          },
+                          "link": {
+                            "type": "string"
+                          },
+                          "obrigatoria": {
+                            "type": "boolean"
+                          },
+                          "lida": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "chave",
+                          "grupo",
+                          "prioridade",
+                          "titulo",
+                          "desde",
+                          "link",
+                          "obrigatoria",
+                          "lida"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "naoLidas": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "itens",
+                    "naoLidas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notificacoes/preferencias": {
+      "get": {
+        "summary": "BL-44.4: os grupos desligados pelo usuário",
+        "tags": [
+          "notificações"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "desligados": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "emergencia",
+                          "leitos",
+                          "pedidos_leito",
+                          "estoque",
+                          "agenda"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "desligados"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "BL-44.4: desliga grupos de aviso (os de alta prioridade continuam chegando; grupos fora do perfil são ignorados)",
+        "tags": [
+          "notificações"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "desligados": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "emergencia",
+                        "leitos",
+                        "pedidos_leito",
+                        "estoque",
+                        "agenda"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "desligados"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "desligados": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "emergencia",
+                          "leitos",
+                          "pedidos_leito",
+                          "estoque",
+                          "agenda"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "desligados"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "servers": [

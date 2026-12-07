@@ -29,6 +29,7 @@ import { rotasEmergencia } from './rotas/emergencia';
 import { rotasFarmacia } from './rotas/farmacia';
 import { rotasCid10 } from './rotas/cid10';
 import { rotasRelatorios } from './rotas/relatorios';
+import { rotasNotificacoes } from './rotas/notificacoes';
 import { carregarCid10 } from './banco/cid10';
 import { registrarTabelaCid, temTabelaCid } from '@medicore/dominio/utils/cid10-registro';
 import { rotasEstrutura } from './rotas/estrutura';
@@ -231,6 +232,7 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasFarmacia(dep.banco));
       await v1.register(rotasSituacao(dep.banco));
       await v1.register(rotasRelatorios(dep.banco));
+      await v1.register(rotasNotificacoes(dep.banco));
       if (dep.bancoDeTeste) await v1.register(rotasDeTeste(dep.bancoDeTeste));
       if (dep.rotinas) {
         await v1.register(

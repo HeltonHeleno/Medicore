@@ -300,6 +300,9 @@ describe('OpenAPI', () => {
       // Fase 36 (BL-40)
       '/api/v1/relatorios/leitos',
       '/api/v1/relatorios/diagnosticos/exportar',
+      // Fase 37 (BL-44)
+      '/api/v1/notificacoes',
+      '/api/v1/notificacoes/preferencias',
     ]) {
       expect(caminhos).toContain(esperado);
     }

@@ -162,6 +162,7 @@ describe('rotinas pelo Cloud Scheduler (27.2.4)', () => {
       retencao: 'ja_executada',
       invariantes: 'ja_executada',
       auditoria: 'ja_executada',
+      notificacoes: 'ja_executada',
     });
     expect(chaveConfere(undefined, CHAVE)).toBe(false);
   });

@@ -1,21 +1,21 @@
 import { Bell, Menu, MessageSquareText, Moon, Search, Sun } from 'lucide-react';
-import { forwardRef, useId, type ReactNode } from 'react';
+import { forwardRef, lazy, Suspense, useId, type ReactNode } from 'react';
 import { useTheme } from '../../hooks/useTheme';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { cn } from '../../utils/cn';
 import { UserMenu } from './UserMenu';
 
+/** Fase 37 (BL-44): o sino carrega depois da primeira pintura; até lá, o botão sem número. */
+const SinoNotificacoes = lazy(() => import('../notificacoes/SinoNotificacoes'));
+
 const classeBotaoIcone =
   'relative inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-text shadow-[var(--shadow-card)] transition-colors hover:bg-primary-light/50 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none';
 
-function Indicador({ cor }: { cor: 'primary' | 'info' }) {
+function Indicador() {
   return (
     <span
       aria-hidden
-      className={cn(
-        'absolute top-2 right-2 size-2 rounded-full ring-2 ring-card',
-        cor === 'primary' ? 'bg-primary' : 'bg-info',
-      )}
+      className="absolute top-2 right-2 size-2 rounded-full bg-info ring-2 ring-card"
     />
   );
 }
@@ -89,14 +89,19 @@ export const Header = forwardRef<HTMLButtonElement, HeaderProps>(function Header
         >
           {escuro ? <Sun size={19} aria-hidden /> : <Moon size={19} aria-hidden />}
         </button>
+        <Suspense
+          fallback={
+            <BotaoIcone rotulo={t.header.notificacoes}>
+              <Bell size={19} aria-hidden />
+            </BotaoIcone>
+          }
+        >
+          <SinoNotificacoes classeBotao={classeBotaoIcone} />
+        </Suspense>
         <div className="hidden items-center gap-2 sm:flex sm:gap-4">
-          <BotaoIcone rotulo={`${t.header.notificacoes} (${t.header.haNovidades})`}>
-            <Bell size={19} aria-hidden />
-            <Indicador cor="primary" />
-          </BotaoIcone>
           <BotaoIcone rotulo={`${t.header.mensagens} (${t.header.haNovidades})`}>
             <MessageSquareText size={19} aria-hidden />
-            <Indicador cor="info" />
+            <Indicador />
           </BotaoIcone>
         </div>
         <div className="ml-1 sm:ml-6">
