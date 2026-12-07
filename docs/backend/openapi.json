@@ -37687,6 +37687,2066 @@
           }
         }
       }
+    },
+    "/api/v1/relatorios/leitos": {
+      "get": {
+        "summary": "Relatório de leitos: Ocupação por setor e por dia, permanência média, giro, altas por tipo e higienização.",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "leitos",
+                        "emergencia",
+                        "farmacia",
+                        "agenda",
+                        "diagnosticos"
+                      ]
+                    },
+                    "titulo": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "ate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "filtros": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "geradoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "resumo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "texto",
+                              "inteiro",
+                              "decimal",
+                              "percentual",
+                              "minutos",
+                              "data"
+                            ]
+                          },
+                          "ajuda": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor",
+                          "tipo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "secoes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "titulo": {
+                            "type": "string"
+                          },
+                          "colunas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "rotulo": {
+                                  "type": "string"
+                                },
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "texto",
+                                    "inteiro",
+                                    "decimal",
+                                    "percentual",
+                                    "minutos",
+                                    "data"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "rotulo",
+                                "tipo"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "linhas": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "total": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "grafico": {
+                            "type": "object",
+                            "properties": {
+                              "rotulo": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "valor": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "rotulo",
+                              "valor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "nota": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "titulo",
+                          "colunas",
+                          "linhas"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "titulo",
+                    "de",
+                    "ate",
+                    "filtros",
+                    "geradoEm",
+                    "resumo",
+                    "secoes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/leitos/exportar": {
+      "get": {
+        "summary": "Relatório de leitos em CSV, XLSX ou PDF (a exportação é registrada na auditoria)",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ]
+            },
+            "in": "query",
+            "name": "formato",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/emergencia": {
+      "get": {
+        "summary": "Relatório de emergência: Atendimentos por cor e desfecho, tempo até o chamado, acima do prazo e evasões.",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "leitos",
+                        "emergencia",
+                        "farmacia",
+                        "agenda",
+                        "diagnosticos"
+                      ]
+                    },
+                    "titulo": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "ate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "filtros": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "geradoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "resumo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "texto",
+                              "inteiro",
+                              "decimal",
+                              "percentual",
+                              "minutos",
+                              "data"
+                            ]
+                          },
+                          "ajuda": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor",
+                          "tipo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "secoes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "titulo": {
+                            "type": "string"
+                          },
+                          "colunas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "rotulo": {
+                                  "type": "string"
+                                },
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "texto",
+                                    "inteiro",
+                                    "decimal",
+                                    "percentual",
+                                    "minutos",
+                                    "data"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "rotulo",
+                                "tipo"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "linhas": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "total": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "grafico": {
+                            "type": "object",
+                            "properties": {
+                              "rotulo": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "valor": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "rotulo",
+                              "valor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "nota": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "titulo",
+                          "colunas",
+                          "linhas"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "titulo",
+                    "de",
+                    "ate",
+                    "filtros",
+                    "geradoEm",
+                    "resumo",
+                    "secoes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/emergencia/exportar": {
+      "get": {
+        "summary": "Relatório de emergência em CSV, XLSX ou PDF (a exportação é registrada na auditoria)",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ]
+            },
+            "in": "query",
+            "name": "formato",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/farmacia": {
+      "get": {
+        "summary": "Relatório de farmácia: Consumo por medicamento, dispensações por setor, perdas, descartes e controlados.",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "leitos",
+                        "emergencia",
+                        "farmacia",
+                        "agenda",
+                        "diagnosticos"
+                      ]
+                    },
+                    "titulo": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "ate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "filtros": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "geradoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "resumo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "texto",
+                              "inteiro",
+                              "decimal",
+                              "percentual",
+                              "minutos",
+                              "data"
+                            ]
+                          },
+                          "ajuda": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor",
+                          "tipo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "secoes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "titulo": {
+                            "type": "string"
+                          },
+                          "colunas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "rotulo": {
+                                  "type": "string"
+                                },
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "texto",
+                                    "inteiro",
+                                    "decimal",
+                                    "percentual",
+                                    "minutos",
+                                    "data"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "rotulo",
+                                "tipo"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "linhas": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "total": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "grafico": {
+                            "type": "object",
+                            "properties": {
+                              "rotulo": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "valor": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "rotulo",
+                              "valor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "nota": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "titulo",
+                          "colunas",
+                          "linhas"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "titulo",
+                    "de",
+                    "ate",
+                    "filtros",
+                    "geradoEm",
+                    "resumo",
+                    "secoes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/farmacia/exportar": {
+      "get": {
+        "summary": "Relatório de farmácia em CSV, XLSX ou PDF (a exportação é registrada na auditoria)",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ]
+            },
+            "in": "query",
+            "name": "formato",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/agenda": {
+      "get": {
+        "summary": "Relatório de agenda: Consultas por médico e departamento, faltas e cancelamentos por motivo.",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "leitos",
+                        "emergencia",
+                        "farmacia",
+                        "agenda",
+                        "diagnosticos"
+                      ]
+                    },
+                    "titulo": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "ate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "filtros": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "geradoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "resumo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "texto",
+                              "inteiro",
+                              "decimal",
+                              "percentual",
+                              "minutos",
+                              "data"
+                            ]
+                          },
+                          "ajuda": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor",
+                          "tipo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "secoes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "titulo": {
+                            "type": "string"
+                          },
+                          "colunas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "rotulo": {
+                                  "type": "string"
+                                },
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "texto",
+                                    "inteiro",
+                                    "decimal",
+                                    "percentual",
+                                    "minutos",
+                                    "data"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "rotulo",
+                                "tipo"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "linhas": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "total": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "grafico": {
+                            "type": "object",
+                            "properties": {
+                              "rotulo": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "valor": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "rotulo",
+                              "valor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "nota": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "titulo",
+                          "colunas",
+                          "linhas"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "titulo",
+                    "de",
+                    "ate",
+                    "filtros",
+                    "geradoEm",
+                    "resumo",
+                    "secoes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/agenda/exportar": {
+      "get": {
+        "summary": "Relatório de agenda em CSV, XLSX ou PDF (a exportação é registrada na auditoria)",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ]
+            },
+            "in": "query",
+            "name": "formato",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/diagnosticos": {
+      "get": {
+        "summary": "Relatório de diagnósticos: Internações e atendimentos por capítulo e categoria do CID-10.",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "leitos",
+                        "emergencia",
+                        "farmacia",
+                        "agenda",
+                        "diagnosticos"
+                      ]
+                    },
+                    "titulo": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "ate": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "filtros": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "geradoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "resumo": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rotulo": {
+                            "type": "string"
+                          },
+                          "valor": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "texto",
+                              "inteiro",
+                              "decimal",
+                              "percentual",
+                              "minutos",
+                              "data"
+                            ]
+                          },
+                          "ajuda": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "rotulo",
+                          "valor",
+                          "tipo"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "secoes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "titulo": {
+                            "type": "string"
+                          },
+                          "colunas": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "rotulo": {
+                                  "type": "string"
+                                },
+                                "tipo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "texto",
+                                    "inteiro",
+                                    "decimal",
+                                    "percentual",
+                                    "minutos",
+                                    "data"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "rotulo",
+                                "tipo"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "linhas": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": [
+                                  "string",
+                                  "number",
+                                  "null"
+                                ]
+                              }
+                            }
+                          },
+                          "total": {
+                            "type": "array",
+                            "items": {
+                              "type": [
+                                "string",
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "grafico": {
+                            "type": "object",
+                            "properties": {
+                              "rotulo": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "valor": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "rotulo",
+                              "valor"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "nota": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "titulo",
+                          "colunas",
+                          "linhas"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "titulo",
+                    "de",
+                    "ate",
+                    "filtros",
+                    "geradoEm",
+                    "resumo",
+                    "secoes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/relatorios/diagnosticos/exportar": {
+      "get": {
+        "summary": "Relatório de diagnósticos em CSV, XLSX ou PDF (a exportação é registrada na auditoria)",
+        "tags": [
+          "relatórios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "setorId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "vermelho",
+                "laranja",
+                "amarelo",
+                "verde",
+                "azul"
+              ]
+            },
+            "in": "query",
+            "name": "cor",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A1",
+                "A2",
+                "A3",
+                "B1",
+                "B2",
+                "C1",
+                "C5",
+                "controlados"
+              ]
+            },
+            "in": "query",
+            "name": "lista",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "xlsx",
+                "pdf"
+              ]
+            },
+            "in": "query",
+            "name": "formato",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
     }
   },
   "servers": [

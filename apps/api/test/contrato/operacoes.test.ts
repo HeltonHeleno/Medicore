@@ -297,6 +297,9 @@ describe('OpenAPI', () => {
       '/api/v1/dispensacoes/{id}/itens/{indice}/devolucao',
       '/api/v1/indicadores/operacionais',
       '/api/v1/alertas',
+      // Fase 36 (BL-40)
+      '/api/v1/relatorios/leitos',
+      '/api/v1/relatorios/diagnosticos/exportar',
     ]) {
       expect(caminhos).toContain(esperado);
     }

@@ -19,6 +19,7 @@ export const t = {
     leitos: 'Gestão de leitos',
     emergencia: 'Emergência',
     farmacia: 'Farmácia',
+    relatorios: 'Relatórios',
     analises: 'Análises',
     configuracoes: 'Configurações',
     abrirMenu: 'Abrir menu',
@@ -1157,6 +1158,8 @@ export const t = {
   },
 
   /** Títulos e breadcrumbs das rotas da emergência (o roteador fica no pacote inicial). */
+  /** Fase 36: título da aba do relatório aberto. */
+  rotasRelatorios: { relatorio: 'Relatório' },
   rotasEmergencia: {
     chegada: 'Registrar chegada',
     historico: 'Histórico',

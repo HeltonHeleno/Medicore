@@ -15,6 +15,10 @@ const ROTAS = [
   '/pacientes/alergias-a-revisar',
   // Fase 34: estrutura hospitalar.
   '/leitos/estrutura',
+  // Fase 36: relatórios (catálogo, um com gráficos e o da farmácia com perdas).
+  '/relatorios',
+  '/relatorios/leitos',
+  '/relatorios/farmacia',
   '/pacientes/pac-ana-silva/unir',
   '/pacientes/pac-ana-silva/unir?outro=pac-joao-pereira',
   '/medicos',

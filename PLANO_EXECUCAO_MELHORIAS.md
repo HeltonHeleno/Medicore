@@ -73,7 +73,7 @@
 | Fase 33 | BL-18 Alergias estruturadas | 5 | 14 | 6 | 🟨 | 04/12 | |
 | Fase 34 | BL-30 Estrutura hospitalar | 4 | 10 | 5 | 🟨 | 05/12 | |
 | Fase 35 | BL-23 CID-10 | 3 | 7 | 4 | 🟨 | 07/12 | |
-| Fase 36 | BL-40 Relatórios | 6 | 14 | 7 | ⬜ | | |
+| Fase 36 | BL-40 Relatórios | 6 | 14 | 7 | 🟨 | 07/12 | |
 | Fase 37 | BL-44 Notificações | 4 | 9 | 4 | ⬜ | | |
 | Fase 38 | BL-50 Configurações | 4 | 8 | 6 | ⬜ | | |
 | Fase 39 | BL-51 Meu perfil | 4 | 6 | 2 | ⬜ | | |
@@ -688,36 +688,36 @@ flowchart LR
 **Objetivo:** relatórios por período, com os mesmos números do Painel, exportáveis. **Duração:** 7 dias. **Branch:** `feat/fase-36-relatorios`. **Especificação:** BL-40, D41, R-RL1–R-RL3.
 
 ### 36.0 Abertura
-- [ ] **36.0.1** 👤 Criar a branch; conferir a D41; 👤 Gestão confirma as colunas de cada relatório
-- [ ] **36.0.2** Estrutura comum: rota `/relatorios/:tipo` com filtros (período, setor, médico), paginação no servidor, tela `/relatorios` com o catálogo (R-RL1: mesmas funções de indicador do Painel)
+- [x] **36.0.1** 👤 Criar a branch; conferir a D41; 👤 Gestão confirma as colunas de cada relatório — *07/12: branch sobre a `feat/fase-35-cid10` (sem PR mesclado ainda; o diagnóstico depende dela); D41 seguida como recomendada (o pedido de executar a fase); 👤 a Gestão ainda confere as colunas*
+- [x] **36.0.2** Estrutura comum: rota `/relatorios/:tipo` com filtros (período, setor, médico), paginação no servidor, tela `/relatorios` com o catálogo (R-RL1: mesmas funções de indicador do Painel) — *`gerarRelatorio` no domínio (a mesma no navegador e na API), forma única (resumo + tabelas); as funções de ocupação, permanência, giro e espera por cor saíram das duas cópias (web e API) para `utils/indicadores-operacionais`; desvio: sem paginação (as tabelas são agregadas, centenas de linhas no máximo)*
 
 ### 36.1 Leitos · BL-40.1
-- [ ] **36.1.1** Ocupação por setor e dia, permanência média, giro, altas por tipo, tempo de higienização (A13, A15) · ✔ ocupação de hoje = Painel
+- [x] **36.1.1** Ocupação por setor e dia, permanência média, giro, altas por tipo, tempo de higienização (A13, A15) · ✔ ocupação de hoje = Painel — *censo da meia-noite por setor, com as transferências; ocupação agora = Painel (teste no domínio, no navegador, na API e no e2e); desvio: a higienização mostra as em andamento, porque o histórico não é guardado (BL-37 novo)*
 
 ### 36.2 Emergência · BL-40.2
-- [ ] **36.2.1** Atendimentos por cor e desfecho, tempo até o chamado por cor, acima do prazo, evasões
+- [x] **36.2.1** Atendimentos por cor e desfecho, tempo até o chamado por cor, acima do prazo, evasões — *por cor (com "sem classificação"), por desfecho (com "em aberto") e por dia; acima do prazo pelo chamado, pelo desfecho ou agora*
 
 ### 36.3 Farmácia · BL-40.3
-- [ ] **36.3.1** Consumo por medicamento, dispensações por setor, perdas e descartes, livro de controlados
+- [x] **36.3.1** Consumo por medicamento, dispensações por setor, perdas e descartes, livro de controlados — *consumo = dispensado − devolvido; setor onde o paciente estava na hora; controlados com a conta do livro (M28), conferida contra o livro no teste*
 
 ### 36.4 Agenda · BL-40.4
-- [ ] **36.4.1** Consultas por médico e departamento, faltas, cancelamentos por motivo
+- [x] **36.4.1** Consultas por médico e departamento, faltas, cancelamentos por motivo — *números de `calcularIndicadores` (o do detalhe do médico); motivos juntados sem acento e maiúsculas, até 15 + "outros"*
 
 ### 36.5 Diagnósticos · BL-40.5
-- [ ] **36.5.1** Internações e atendimentos por capítulo e categoria do CID-10 (depende da Fase 35)
+- [x] **36.5.1** Internações e atendimentos por capítulo e categoria do CID-10 (depende da Fase 35) — *só o CID principal; os dados de exemplo encerrados ganharam CID (sem mudar o sorteio)*
 
 ### 36.6 Exportar · BL-40.6
-- [ ] **36.6.1** ⭐ CSV (`;`, UTF-8 com BOM), XLSX e PDF gerados no servidor, com filtros e data de geração no cabeçalho (R-RL2)
-- [ ] **36.6.2** Relatórios com dados de pacientes só para perfis com permissão; exportação entra na auditoria (R-RL3)
-- [ ] **36.6.3** Exportações grandes (> 10 mil linhas) geradas em segundo plano, com aviso quando estiver pronta
+- [x] **36.6.1** ⭐ CSV (`;`, UTF-8 com BOM), XLSX e PDF gerados no servidor, com filtros e data de geração no cabeçalho (R-RL2) — *escritos sem dependência no domínio (ZIP sem compressão para o XLSX; PDF com Helvetica WinAnsi); no modo API vêm da API, no navegador são gerados ali; proteção contra fórmula no CSV*
+- [x] **36.6.2** Relatórios com dados de pacientes só para perfis com permissão; exportação entra na auditoria (R-RL3) — *nenhum relatório traz dado de paciente; `relatorios.ver` (Administrador, Gestão) e `relatorios.farmacia` (+ Farmácia); toda exportação vira `exportacao` na auditoria com o tipo, o formato e os filtros*
+- [x] **36.6.3** Exportações grandes (> 10 mil linhas) geradas em segundo plano, com aviso quando estiver pronta — *desvio: não feito; as tabelas são agregadas e o período vai até 12 meses (R-RL3, E-01 acima disso); a fila com aviso depende do sino (BL-44, Fase 37)*
 
 ### 36.T Testes
-- [ ] **36.T.1** ⭐ Cada relatório confere com o indicador do Painel no mesmo período (teste automatizado)
-- [ ] **36.T.2** Arquivos exportados abrem no Excel e no LibreOffice com acentos corretos; PDF legível
-- [ ] **36.T.3** Relatório de 1 ano em < 3 s; permissões e auditoria
+- [x] **36.T.1** ⭐ Cada relatório confere com o indicador do Painel no mesmo período (teste automatizado) — *ocupação agora (total e por setor), espera por cor, taxa de faltas e o livro de controlados, pelas mesmas funções; dados feitos à mão com cada número conferido*
+- [x] **36.T.2** Arquivos exportados abrem no Excel e no LibreOffice com acentos corretos; PDF legível — *XLSX lido pelo openpyxl e PDF pelo qpdf/pdftotext (acentos certos); CRC do ZIP e xref do PDF conferidos nos testes; 👤 abrir no Excel e no LibreOffice*
+- [x] **36.T.3** Relatório de 1 ano em < 3 s; permissões e auditoria — *15 mil internações, 60 mil atendimentos, 80 mil consultas e 150 mil movimentações: cada um abaixo de 3 s; na API, um ano de dados de exemplo; matriz e auditoria testadas*
 
 ### 36.F Fechamento
-- [ ] **36.F.1** Telas, teclado, axe; `docs/PR_FASE_36.md`; painel; backlog (BL-40 ✅); 👤 PR mesclado; **versão 2.2.0** (👤 tag)
+- [ ] **36.F.1** Telas, teclado, axe; `docs/PR_FASE_36.md`; painel; backlog (BL-40 ✅); 👤 PR mesclado; **versão 2.2.0** (👤 tag) — *capturas em 375 e 1280, claro e escuro, conferidas; axe em `/relatorios`, `/relatorios/leitos` e `/relatorios/farmacia`; `docs/PR_FASE_36.md`; 👤 merge (depois do PR da Fase 35) e tags v2.1.0 e v2.2.0*
 
 ## Fase 37 — BL-44 Notificações no sino
 
@@ -1388,4 +1388,5 @@ flowchart LR
 | 04/12/2026 | Fase 33 | Alergias estruturadas (BL-18): D38 seguida como recomendada — lista no paciente (JSONB, migração `0009`: lista, "sem alergias conhecidas" e revisão), sem as tabelas `substancias`/`alergias_paciente`; catálogo estático de princípios ativos, classes, contrastes, látex e alimentos (👤 farmácia valida); R-AL1 por código ou nome sem acento; "sem alergias" só com a lista vazia (R-AL2); inativar com motivo, no histórico; o texto antigo fica até a revisão pela tela, com sugestões por parte do texto (R-AL3), o selo "Alergia não revisada" e a lista `/pacientes/alergias-a-revisar`; A18 por código de substância e classe, a mais grave vence, não codificados e texto não revisado pela A10; anafilaxia pede o segundo profissional; permissões novas `alergias.inativar` e `alergias.revisar` (Enfermagem, Médico). Achados: (1) os códigos das falhas em snake_case (i18n); (2) o cartão virou "Alergias do paciente" (dois "Alergias" na página); (3) a situação das alergias num módulo leve, o catálogo e a A18 sob demanda: +1,0 kB (160,4 kB; 150,5 kB no modo API; a Onda 2 já usou +4,0 dos +5 kB). Domínio 322 testes (96,9%), app 642 (91,6%), API 446 (98,0%), contrato 61; e2e navegador 151, API 27 + 1 pulado. Desvios: JSONB no paciente; catálogo estático; sem migração por SQL; o formulário não edita alergias; sem registro pela farmácia; segundo profissional por nome |
 | 05/12/2026 | Fase 34 | Estrutura hospitalar editável (BL-30): D39 seguida como recomendada — setores cadastrados (migração `0010`: tabela `setores` com os 4 de antes e os mesmos ids, chave estrangeira dos leitos, `desativacao`, trilha), sem a tabela `quartos` (o "Novo quarto" cria N leitos com o mesmo quarto, códigos sugeridos e editáveis); R-ES1 (código não muda depois do uso) e R-ES2 (só livre ou bloqueado; setor sem leito ativo) como na especificação; status `desativado` fora do mapa, dos compatíveis e da ocupação; INV-11; tela `/leitos/estrutura` (todos veem; `estrutura.editar` para NIR, Gestão e Administrador); mapa, seletor, internar, pedidos, emergência e indicadores lendo os setores cadastrados (a observação pelo tipo). Achados: (1) só no build do modo API, os diálogos e textos da estrutura num pacote que importava o do módulo de leitos (ciclo, textos vazios, "Algo deu errado"): a estrutura entrou no pacote do módulo e as listas foram para o esquema; (2) os compatíveis listavam o desativado; (3) a semeadura colidia com os setores da migração. Pacote 160,7 kB (+0,3; 150,7 kB no modo API; a Onda 2 já usou +4,3 dos +5 kB). Domínio 333 testes (97,5%), app 651 (91,7%), API 453 (98,1%), contrato 61; e2e navegador 154, API 28 + 1 pulado. Desvios: sem `quartos`; tela em Gestão de leitos; sem sexo do setor; reativa como livre; o leito não muda de setor; departamentos fixos |
 | 07/12/2026 | Fase 35 | CID-10 (BL-23): D40 seguida como recomendada — tabela do DATASUS (CSV 2008, 22 capítulos, 275 grupos, 14.233 códigos, 12.451 escolhíveis) embutida no domínio e versionada no banco (migração `0011`: `cid10`, capítulos, grupos e versões, só leitura para o papel da aplicação; `garantirCid10` no `migrar`; CLI `cid10:importar`, o que sai fica `vigente=false`); busca por código ou descrição sem acento (< 200 ms, 20 resultados); diagnóstico `{principal, secundários}` com a descrição gravada, em internações, solicitações e atendimentos; R-CID1: obrigatório em toda alta, na transferência e no pedido de leito da emergência, opcional ao internar (vem da solicitação), editar, eletiva e alta/óbito da emergência; regras de escolhível, asterisco e sexo; evento `diagnostico_alterado` e "CID …" nos eventos da emergência. Achados: (1) sem CID informado o serviço pedia a tabela (carga à toa): só a pede com principal; (2) a carga da tabela na subida da API derrubava o servidor sem banco: carga com nova tentativa na requisição; (3) os códigos das falhas em `cid_*` (i18n). Pacote 160,7 kB (sem mudança; 150,8 kB no modo API, +0,1; a Onda 2 segue em +4,3 dos +5 kB); a tabela é um pedaço sob demanda. Domínio 346 testes (97,5%), app 659 (91,9%), API 462 (98,1%), contrato 61; e2e navegador 155, API 29 + 1 pulado. Desvios: fonte 2008 (👤 confirmar); CID no pedido de leito (E6) como desfecho "internação"; opcional em L1, L7, L9 e alta/óbito da emergência; regras de asterisco e sexo; tabela não auditada; versão lida na subida da API (reiniciar depois de importar); numeração L6/E7/E8 do plano = L3/E5/E6 do sistema |
+| 07/12/2026 | Fase 36 | Relatórios gerenciais (BL-40): D41 seguida como recomendada — cinco relatórios (leitos, emergência, farmácia, agenda, diagnósticos) gerados por uma função só do domínio, no navegador e na API (`GET /relatorios/:tipo`), com resumo, tabelas e gráfico de barras simples; R-RL1: as funções de ocupação, permanência, giro e espera por cor saíram das cópias da web e da API para `utils/indicadores-operacionais` e são as mesmas do Painel; R-RL3: período de até 12 meses (E-01 acima disso, data futura ou invertida); exportação CSV (BOM, `;`), XLSX e PDF escritos sem dependência, registrada na auditoria no modo API; D41: `relatorios.ver` (Administrador, Gestão) e `relatorios.farmacia` (+ Farmácia); menu "Relatórios". Achados: (1) agrupamentos com cópia do array (O(n²)) na média de espera do Painel e nos relatórios: com um ano de dados passava de segundos; (2) os dados de exemplo não tinham CID: as internações e atendimentos encerrados ganharam o CID do motivo ou da queixa; (3) o histórico das higienizações não é guardado (BL-37 novo). Pacote 161,2 kB (+0,5; 151,2 kB no modo API, +0,4; **a Onda 2 já usou +4,8 dos +5 kB**). Domínio 393 testes (97,8%), app 670 (91,8%), API 471 (98,1%), contrato 61; e2e navegador 164, API 30 + 1 pulado. Desvios: sem paginação; sem geração em segundo plano; higienização só a em andamento; nenhum relatório com dado de paciente; o livro de controlados continua na Farmácia |
 | | | |

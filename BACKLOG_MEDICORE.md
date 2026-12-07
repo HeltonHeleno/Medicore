@@ -78,7 +78,7 @@
 | 9 | BL-18 | Cadastro estruturado de alergias — Fase 33 com o código pronto (lista codificada, "sem alergias conhecidas", revisão do texto antigo, A18 por código) | Próximo | M | — | 🟨 |
 | 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) — Fase 34 com o código pronto (setores cadastrados, novo quarto, desativar e reativar) | Próximo | M | Plano de operações | 🟨 |
 | 11 | BL-23 | CID-10 na internação e no desfecho da emergência — Fase 35 com o código pronto (tabela do DATASUS versionada, busca, principal e secundários, CID na alta, transferência e pedido de leito) | Próximo | M | Plano de operações | 🟨 |
-| 12 | BL-40 | Relatórios gerenciais com exportação | Próximo | M | Plano de operações | 🟨 |
+| 12 | BL-40 | Relatórios gerenciais com exportação — Fase 36 com o código pronto (leitos, emergência, farmácia, agenda e diagnósticos; CSV, XLSX e PDF) | Próximo | M | Plano de operações | 🟨 |
 | 13 | BL-44 | Notificações no sino do cabeçalho | Próximo | M | Plano de operações | 🟨 |
 | 14 | BL-50 | Tela de Configurações | Próximo | M | — | 🟨 |
 | 15 | BL-51 | Tela "Meu perfil" | Próximo | P | BL-02 | 🟨 |
@@ -352,6 +352,14 @@ flowchart LR
 | **Esforço / horizonte** | P · Depois |
 | **Origem** | Operações (Fase 20) |
 
+### BL-37 — Histórico de higienização dos leitos
+| | |
+|---|---|
+| **O que é** | Guardar cada higienização (leito, tipo, início, fim, quem concluiu) e mostrar o tempo médio no relatório de leitos |
+| **Por quê** | Hoje o leito só guarda a situação atual: o relatório da Fase 36 mostra só as higienizações em andamento, e o BL-40.1 pede o tempo de higienização no período |
+| **Esforço / horizonte** | P · Depois |
+| **Origem** | Fase 36 (BL-40.1) |
+
 ### BL-34 — Inventário com código de barras
 | | |
 |---|---|
@@ -369,6 +377,7 @@ flowchart LR
 | **O que é** | Relatórios com exportação em CSV, PDF e Excel:<br/>• **Leitos:** permanência média e giro de leito<br/>• **Emergência:** tempo de espera por cor<br/>• **Farmácia:** consumo por medicamento<br/>• **Agenda:** taxa de faltas e cancelamentos |
 | **Esforço / horizonte** | M · Próximo |
 | **Origem** | Painel, Operações |
+| **Situação** | 🟨 Fase 36 com o código pronto (D41): cinco relatórios com as mesmas funções do Painel (R-RL1), até 12 meses (R-RL3), CSV/XLSX/PDF com a exportação na auditoria; 👤 falta a Gestão conferir as colunas, abrir os arquivos no Excel e no LibreOffice, e o merge |
 
 ### BL-41 — "Desempenho por departamento" com dados reais
 | | |
@@ -498,4 +507,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 12/11/2026 | **Encerramento da 1.2.0:** plano de operações concluído. Leitos, Emergência, Farmácia e os alertas e indicadores do Painel marcados como resolvidos. Novos itens: BL-35 (gráfico dos sinais vitais) e BL-36 (ícones na linha do tempo), que ficaram fora das Fases 18 e 20. BL-61 em andamento (PR por fase adotado). Ordem revista: BL-60 antes do BL-01, porque é pequeno e protege a `main`; o BL-01 ganhou urgência com o limite de armazenamento medido na Fase 21 | |
 | 12/11/2026 | **Plano das melhorias:** o backlog inteiro foi detalhado em `PLANO_MELHORIAS_MEDICORE.md` (decisões D21–D66, processos por item, regras, riscos RS-19 a RS-27) e `PLANO_EXECUCAO_MELHORIAS.md` (Etapa 0, Fases 22–64 em 4 ondas, ~231 dias). Itens marcados 🟨. Os da Onda 4 começam por "seguir ou não" | Usuário |
 | 04/12/2026 | **Encerramento 1 (2.0.0):** a Onda 1 (BL-60, BL-05, BL-01 a BL-04) fecha com o código pronto. Os itens continuam 🟨 até o que depende de configuração e do jurídico: Deployment Checks e Sentry (BL-60, BL-05), publicar a API (BL-01), ZAP (BL-02), prazo da auditoria (BL-03), KMS, bucket, restauração no Cloud SQL e aprovação das minutas (BL-04). Lição: antecipar o BL-61 antes da Onda 2 | |
+| 07/12/2026 | **Fase 36:** novo item BL-37 (histórico de higienização), porque o relatório de leitos só consegue mostrar as higienizações em andamento | |
 | | | |

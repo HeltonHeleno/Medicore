@@ -33,6 +33,7 @@ export const ta = {
     'auditoria.ver': 'consultar a auditoria',
     'titular.atender': 'atender pedidos do titular dos dados',
     'relatorios.ver': 'ver relatórios',
+    'relatorios.farmacia': 'ver o relatório da farmácia',
   } satisfies Record<Acao, string>,
 
   /** Ação de segurança das gravações (R-AU4). */
