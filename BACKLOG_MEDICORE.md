@@ -79,7 +79,7 @@
 | 10 | BL-30 | Cadastro da estrutura hospitalar (setores, quartos, leitos) — Fase 34 com o código pronto (setores cadastrados, novo quarto, desativar e reativar) | Próximo | M | Plano de operações | 🟨 |
 | 11 | BL-23 | CID-10 na internação e no desfecho da emergência — Fase 35 com o código pronto (tabela do DATASUS versionada, busca, principal e secundários, CID na alta, transferência e pedido de leito) | Próximo | M | Plano de operações | 🟨 |
 | 12 | BL-40 | Relatórios gerenciais com exportação — Fase 36 com o código pronto (leitos, emergência, farmácia, agenda e diagnósticos; CSV, XLSX e PDF) | Próximo | M | Plano de operações | 🟨 |
-| 13 | BL-44 | Notificações no sino do cabeçalho | Próximo | M | Plano de operações | 🟨 |
+| 13 | BL-44 | Notificações no sino do cabeçalho — Fase 37 com o código pronto (derivadas dos alertas, estoque, pedidos de leito e agenda; por perfil; lida por usuário; preferências) | Próximo | M | Plano de operações | 🟨 |
 | 14 | BL-50 | Tela de Configurações | Próximo | M | — | 🟨 |
 | 15 | BL-51 | Tela "Meu perfil" | Próximo | P | BL-02 | 🟨 |
 | 16 | BL-17 | Campo de data próprio (sempre `dd/mm/aaaa`) | Próximo | P | — | 🟨 |
@@ -409,6 +409,7 @@ flowchart LR
 | **O que é** | O sino (hoje só visual) lista os alertas operacionais (A12), estoque baixo e solicitações de leito, com marcar como lido |
 | **Esforço / horizonte** | M · Próximo (local) · tempo real com BL-06 |
 | **Origem** | Painel, Operações |
+| **Situação** | 🟨 Fase 37 com o código pronto (D42): notificações derivadas (alertas A12, pedidos de leito, estoque, agenda bloqueada), por perfil, sem dado clínico, lida por usuário, "Marcar todas", preferências por grupo (as de alta prioridade chegam sempre), a cada 30 s; 👤 falta o merge. Tempo real com o BL-06 |
 
 ### BL-45 — Busca global no cabeçalho
 | | |
