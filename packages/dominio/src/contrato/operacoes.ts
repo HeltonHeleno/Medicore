@@ -193,6 +193,7 @@ const eventoInternacao = z.object({
     'previsao_alterada',
     'precaucao_alterada',
     'motivo_alterado',
+    'diagnostico_alterado',
     'alta',
     'alta_desfeita',
   ]),
@@ -203,6 +204,26 @@ const eventoInternacao = z.object({
   para: z.string().optional(),
   motivo: z.string().optional(),
   justificativa: z.string().optional(),
+});
+
+// ───────────────────────── CID-10 (Fase 35, BL-23) ─────────────────────────
+
+const diagnosticoCid = z.object({ codigo: z.string(), descricao: z.string() });
+export const diagnostico = z.object({
+  principal: diagnosticoCid,
+  secundarios: z.array(diagnosticoCid),
+});
+export const resultadoCid = z.object({
+  codigo: z.string(),
+  descricao: z.string(),
+  escolhivel: z.boolean(),
+  sexo: z.enum(['F', 'M']).optional(),
+  asterisco: z.boolean().optional(),
+});
+export const versaoCid = z.object({
+  versao: z.string(),
+  codigos: inteiro,
+  importadaEm: instante.optional(),
 });
 
 export const internacao = z.object({
@@ -216,6 +237,7 @@ export const internacao = z.object({
   atendimentoId: z.string().optional(),
   solicitacaoId: z.string().optional(),
   motivo: z.string(),
+  diagnostico: diagnostico.optional(),
   precaucao,
   inicio: instante,
   previsaoAlta: data.optional(),
@@ -265,6 +287,7 @@ export const solicitacao = z.object({
   setorDesejado: setorInternacao,
   precaucao,
   motivo: z.string(),
+  diagnostico: diagnostico.optional(),
   dataPrevista: data.optional(),
   prioridade: corRisco,
   justificativaPrioridade: z.string().optional(),
@@ -340,6 +363,7 @@ export const atendimento = z.object({
   chegadaEm: instante,
   modoChegada: z.enum(['meios_proprios', 'ambulancia', 'samu', 'bombeiros', 'policia']),
   queixa: z.string(),
+  diagnostico: diagnostico.optional(),
   risco: corRisco.optional(),
   prazo: instante.optional(),
   triagens: z.array(

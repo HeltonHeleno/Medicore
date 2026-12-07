@@ -67,6 +67,8 @@ import type {
   Precaucao,
   ResumoEstoque,
   Estrutura,
+  ResultadoCid,
+  VersaoCid,
   Setor,
   SetorId,
   SolicitacaoDetalhada,
@@ -323,7 +325,13 @@ export function criarClienteOperacoes(transporte: TransporteApi) {
       post<Leito>(`/leitos/${enc(id)}/reativar`, undefined, versao),
   };
 
-  return { ...leitos, ...emergencia, ...farmacia, ...situacao, ...estrutura };
+  // ─────────── CID-10 (Fase 35, BL-23) ───────────
+  const cid10 = {
+    buscarCid: (termo: string) => get<ResultadoCid[]>(`/cid10?busca=${encodeURIComponent(termo)}`),
+    versaoCid: () => get<VersaoCid>('/cid10/versao'),
+  };
+
+  return { ...leitos, ...emergencia, ...farmacia, ...situacao, ...estrutura, ...cid10 };
 }
 
 export type ClienteOperacoes = ReturnType<typeof criarClienteOperacoes>;

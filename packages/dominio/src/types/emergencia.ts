@@ -1,3 +1,4 @@
+import type { Diagnostico } from './cid10';
 import type { EntidadeBase } from './comuns';
 import type { Arquivavel } from './internacao';
 import type { Sexo } from './paciente';
@@ -119,6 +120,8 @@ export interface Atendimento extends EntidadeBase, Arquivavel {
   solicitacaoId?: string;
   statusAntesDoLeito?: StatusAtendimento;
   desfecho?: Desfecho;
+  /** Fase 35 (BL-23.2): CID do desfecho (obrigatório na transferência e no pedido de leito). */
+  diagnostico?: Diagnostico;
   eventos: EventoAtendimento[];
 }
 

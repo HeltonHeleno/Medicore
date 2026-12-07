@@ -74,6 +74,7 @@ export const tl = {
     previsao_alterada: 'Previsão de alta alterada',
     precaucao_alterada: 'Precaução alterada',
     motivo_alterado: 'Motivo alterado',
+    diagnostico_alterado: 'CID alterado',
     alta: 'Alta',
     alta_desfeita: 'Alta desfeita',
   } satisfies Record<TipoEventoInternacao, string>,
