@@ -115,6 +115,18 @@ export const ROTAS: Record<string, Exigencia> = {
   'POST /api/v1/solicitacoes/:id/cancelar': 'leitos.bloqueio',
   'POST /api/v1/solicitacoes/:id/cancelar-reserva': 'leitos.bloqueio',
 
+  // Relatórios (BL-40, D41): Gestão e Administrador; a Farmácia, só o da farmácia.
+  'GET /api/v1/relatorios/leitos': 'relatorios.ver',
+  'GET /api/v1/relatorios/leitos/exportar': 'relatorios.ver',
+  'GET /api/v1/relatorios/emergencia': 'relatorios.ver',
+  'GET /api/v1/relatorios/emergencia/exportar': 'relatorios.ver',
+  'GET /api/v1/relatorios/farmacia': 'relatorios.farmacia',
+  'GET /api/v1/relatorios/farmacia/exportar': 'relatorios.farmacia',
+  'GET /api/v1/relatorios/agenda': 'relatorios.ver',
+  'GET /api/v1/relatorios/agenda/exportar': 'relatorios.ver',
+  'GET /api/v1/relatorios/diagnosticos': 'relatorios.ver',
+  'GET /api/v1/relatorios/diagnosticos/exportar': 'relatorios.ver',
+
   // Farmácia (F1–F9)
   'POST /api/v1/medicamentos': 'farmacia.estoque',
   'PUT /api/v1/medicamentos/:id': 'farmacia.estoque',
