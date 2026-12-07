@@ -94,6 +94,18 @@ export default defineConfig(({ mode }) => {
               },
               // Fase 20: um pacote por módulo operacional (páginas, componentes, serviço e
               // textos). Menos arquivos na lista de pré-carga do pacote inicial (RS-12).
+              // Fase 37: no modo navegador, as funções pequenas do domínio que a primeira tela já
+              // usa vão num arquivo só (cada arquivo a mais no pacote inicial custa os seus
+              // `import`/`export`). No modo API, várias delas nem entram no pacote inicial.
+              ...(usarApi
+                ? []
+                : [
+                    {
+                      name: 'dominio-base',
+                      priority: 8,
+                      test: /packages[\\/]dominio[\\/]src[\\/](utils[\\/](datas|agenda|busca|validacao|bloqueios|alergias-situacao|cadastros|identificacao)|erros|config[\\/]departamentos|types[\\/]consulta)\.ts$/,
+                    },
+                  ]),
               {
                 name: 'modulo-leitos',
                 priority: 5,
