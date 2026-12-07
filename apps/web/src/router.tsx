@@ -321,6 +321,24 @@ const rotasFarmacia: RouteObject = {
   ],
 };
 
+/** Relatórios gerenciais (Fase 36, BL-40): o catálogo e cada relatório. */
+const rotasRelatorios: RouteObject = {
+  path: 'relatorios',
+  handle: handle(t.menu.relatorios),
+  children: [
+    {
+      index: true,
+      lazy: pagina(() => import('./pages/relatorios/Catalogo')),
+      handle: { titulo: t.menu.relatorios },
+    },
+    {
+      path: ':tipo',
+      lazy: pagina(() => import('./pages/relatorios/Relatorio')),
+      handle: handle(t.rotasRelatorios.relatorio),
+    },
+  ],
+};
+
 /** Fase 28: telas de acesso, fora do layout (só no modo API, que tem login). */
 const rotasAcesso: RouteObject[] = COM_LOGIN
   ? [
@@ -345,6 +363,7 @@ const COM_TELA = new Set([
   '/leitos',
   '/emergencia',
   '/farmacia',
+  '/relatorios',
 ]);
 
 /**
@@ -378,6 +397,7 @@ export function criarRotas(rotasExtras: RouteObject[] = []): RouteObject[] {
             rotasLeitos,
             rotasEmergencia,
             rotasFarmacia,
+            rotasRelatorios,
             ...itensNavegacao
               .filter((item) => !COM_TELA.has(item.caminho))
               .map<RouteObject>((item) => ({

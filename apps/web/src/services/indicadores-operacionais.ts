@@ -7,21 +7,19 @@ import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import {
   AGUARDANDO_LEITO_ALERTA_H,
   HIGIENIZACAO_REF_MIN,
-  JANELA_ESPERA_MEDIA_H,
   OBSERVACAO_ALERTA_H,
   RESERVA_DESTAQUE_H,
   SEM_TRIAGEM_ALERTA_MIN,
   UTI_ALERTA_OCUPACAO,
 } from '@medicore/dominio/config/limites';
 import { SETORES_PADRAO } from '@medicore/dominio/config/setores';
-import { leitoAtivo, nomeSetor, setoresAtivos } from '@medicore/dominio/utils/estrutura';
+import { nomeSetor } from '@medicore/dominio/utils/estrutura';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import type {
   AlertaOperacional,
   Atendimento,
   CampoSinal,
-  CorRisco,
   Internacao,
   Leito,
   Lote,
@@ -33,10 +31,8 @@ import type {
   ResumoEstoque,
   ResumoMensal,
   Setor,
-  SetorInternacaoId,
   SolicitacaoLeito,
 } from '@medicore/dominio/types';
-import { CORES_RISCO } from '@medicore/dominio/types/emergencia';
 import {
   dataDoInstante,
   diaDaSemana,
@@ -53,7 +49,6 @@ import {
   estaVencido,
   formatarDuracao,
   minutosDesde,
-  permanencia,
 } from '@medicore/dominio/utils/tempos';
 import { repoPacientes } from './colecoes';
 import {
@@ -66,177 +61,26 @@ import {
   repoSetores,
   repoSolicitacoes,
 } from './colecoes-operacoes';
+import {
+  calcularIndicadoresEmergencia,
+  calcularIndicadoresLeitos,
+  type IndicadoresEmergencia,
+  type IndicadoresLeitos,
+} from '@medicore/dominio/utils/indicadores-operacionais';
 import { executar } from './infra';
 import { VENCENDO_DIAS } from '@medicore/dominio/config/limites';
 
 const o = to;
 
-// ───────────────────────── leitos (A13) ─────────────────────────
+// ─────────── leitos e emergência (A13, A14): no domínio desde a Fase 36 (R-RL1) ───────────
 
-export interface OcupacaoSetor {
-  setorId: SetorInternacaoId;
-  nome: string;
-  total: number;
-  operacionais: number;
-  ocupados: number;
-  livres: number;
-  higienizacao: number;
-  reservados: number;
-  bloqueados: number;
-  /** Ocupados ÷ operacionais, arredondado (0–100). */
-  percentual: number;
-}
-
-export interface IndicadoresLeitos {
-  setores: OcupacaoSetor[];
-  total: number;
-  operacionais: number;
-  ocupados: number;
-  /** KPI "Leitos disponíveis": leitos livres dos setores de internação. */
-  disponiveis: number;
-  higienizacao: number;
-  reservados: number;
-  bloqueados: number;
-  percentual: number;
-  /** "UTI tendendo a X%" */
-  previsaoUti: number;
-  altasPrevistasHoje: number;
-  /** Dias, internações encerradas nos últimos 30 dias (null sem base). */
-  permanenciaMedia: number | null;
-  /** M24: altas previstas para hoje e amanhã + leitos em higienização. */
-  liberacoesPrevistas24h: number;
-  /** Altas nos últimos 30 dias ÷ leitos operacionais. */
-  giroLeito: number;
-}
-
-const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
-
-export function calcularIndicadoresLeitos(
-  d: {
-    leitos: readonly Leito[];
-    internacoes: readonly Internacao[];
-    solicitacoes: readonly SolicitacaoLeito[];
-    /** Fase 34: os setores cadastrados (sem eles, os de partida). */
-    setores?: readonly Setor[];
-  },
-  momento: Date,
-): IndicadoresLeitos {
-  const hoje = dataDoInstante(momento);
-  // Fase 34 (R-ES2): só os setores de internação em uso e só os leitos ativos.
-  const setores: OcupacaoSetor[] = setoresAtivos(d.setores ?? SETORES_PADRAO, 'internacao').map(
-    ({ id, nome }) => {
-      const doSetor = d.leitos.filter((l) => l.setorId === id && leitoAtivo(l));
-      const conta = (s: Leito['status']) => doSetor.filter((l) => l.status === s).length;
-      const bloqueados = conta('bloqueado');
-      const operacionais = doSetor.length - bloqueados;
-      const ocupados = conta('ocupado');
-      return {
-        setorId: id,
-        nome,
-        total: doSetor.length,
-        operacionais,
-        ocupados,
-        livres: conta('livre'),
-        higienizacao: conta('higienizacao'),
-        reservados: conta('reservado'),
-        bloqueados,
-        percentual: pct(ocupados, operacionais),
-      };
-    },
-  );
-  const soma = (k: keyof OcupacaoSetor) => setores.reduce((s, x) => s + (x[k] as number), 0);
-  const uti = setores.find((s) => s.setorId === 'uti');
-  const pendentesUti = d.solicitacoes.filter(
-    (s) => s.status === 'pendente' && s.setorDesejado === 'uti',
-  ).length;
-  const ativas = d.internacoes.filter((i) => i.status === 'ativa' && !i.arquivado);
-  const limite30 = momento.getTime() - 30 * 86_400_000;
-  const encerradas30 = d.internacoes.filter(
-    (i) => i.status === 'encerrada' && i.alta && new Date(i.alta.em).getTime() >= limite30,
-  );
-  const amanha = somarDias(hoje, 1);
-  const operacionais = soma('operacionais');
-  return {
-    setores,
-    total: soma('total'),
-    operacionais,
-    ocupados: soma('ocupados'),
-    disponiveis: soma('livres'),
-    higienizacao: soma('higienizacao'),
-    reservados: soma('reservados'),
-    bloqueados: soma('bloqueados'),
-    percentual: pct(soma('ocupados'), operacionais),
-    previsaoUti: uti ? pct(uti.ocupados + uti.reservados + pendentesUti, uti.operacionais) : 0,
-    altasPrevistasHoje: ativas.filter((i) => i.previsaoAlta === hoje).length,
-    permanenciaMedia:
-      encerradas30.length > 0
-        ? Math.round(
-            (encerradas30.reduce((s, i) => s + permanencia(i.inicio, i.alta!.em), 0) /
-              encerradas30.length) *
-              10,
-          ) / 10
-        : null,
-    liberacoesPrevistas24h:
-      ativas.filter((i) => i.previsaoAlta === hoje || i.previsaoAlta === amanha).length +
-      soma('higienizacao'),
-    giroLeito: operacionais > 0 ? Math.round((encerradas30.length / operacionais) * 100) / 100 : 0,
-  };
-}
-
-// ───────────────────────── emergência (A13, E8) ─────────────────────────
-
-export interface IndicadoresEmergencia {
-  abertos: number;
-  /** Vermelho e laranja entre os abertos. */
-  altaPrioridade: number;
-  porCor: Record<CorRisco, { aguardando: number; acimaDoPrazo: number }>;
-  acimaDoPrazo: number;
-  /** Minutos da chegada ao chamado, por cor, nas últimas 24 h. */
-  esperaMediaPorCor: Partial<Record<CorRisco, number>>;
-  atendimentosHoje: number;
-}
-
-const chamado = (a: Atendimento) => a.eventos.find((e) => e.tipo === 'chamado')?.em;
-
-export function calcularIndicadoresEmergencia(
-  atendimentos: readonly Atendimento[],
-  momento: Date,
-): IndicadoresEmergencia {
-  const hoje = dataDoInstante(momento);
-  const abertos = atendimentos.filter((a) => a.status !== 'encerrado');
-  const porCor = Object.fromEntries(
-    CORES_RISCO.map((c) => [c, { aguardando: 0, acimaDoPrazo: 0 }]),
-  ) as IndicadoresEmergencia['porCor'];
-  let acima = 0;
-  for (const a of abertos) {
-    if (a.status !== 'aguardando_atendimento' || !a.risco) continue;
-    porCor[a.risco].aguardando++;
-    if (a.prazo && momento.getTime() > new Date(a.prazo).getTime()) {
-      porCor[a.risco].acimaDoPrazo++;
-      acima++;
-    }
-  }
-  const limite = momento.getTime() - JANELA_ESPERA_MEDIA_H * 3_600_000;
-  const esperas = new Map<CorRisco, number[]>();
-  for (const a of atendimentos) {
-    const em = chamado(a);
-    if (!em || !a.risco || new Date(em).getTime() < limite) continue;
-    esperas.set(a.risco, [...(esperas.get(a.risco) ?? []), minutosDesde(a.chegadaEm, em)]);
-  }
-  return {
-    abertos: abertos.length,
-    altaPrioridade: abertos.filter((a) => a.risco === 'vermelho' || a.risco === 'laranja').length,
-    porCor,
-    acimaDoPrazo: acima,
-    esperaMediaPorCor: Object.fromEntries(
-      [...esperas].map(([cor, lista]) => [
-        cor,
-        Math.round(lista.reduce((s, x) => s + x, 0) / lista.length),
-      ]),
-    ),
-    atendimentosHoje: atendimentos.filter((a) => dataDoInstante(a.chegadaEm) === hoje).length,
-  };
-}
+export {
+  calcularIndicadoresEmergencia,
+  calcularIndicadoresLeitos,
+  type IndicadoresEmergencia,
+  type IndicadoresLeitos,
+  type OcupacaoSetor,
+} from '@medicore/dominio/utils/indicadores-operacionais';
 
 // ───────────────────────── alertas (A12) ─────────────────────────
 

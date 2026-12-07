@@ -2,6 +2,7 @@ import {
   BarChart3,
   BedDouble,
   CalendarDays,
+  FileChartColumn,
   House,
   Pill,
   Settings,
@@ -27,6 +28,7 @@ export const itensNavegacao: ItemNavegacao[] = [
   { caminho: '/leitos', rotulo: t.menu.leitos, icone: BedDouble },
   { caminho: '/emergencia', rotulo: t.menu.emergencia, icone: Siren },
   { caminho: '/farmacia', rotulo: t.menu.farmacia, icone: Pill },
+  { caminho: '/relatorios', rotulo: t.menu.relatorios, icone: FileChartColumn },
   { caminho: '/analises', rotulo: t.menu.analises, icone: BarChart3 },
   { caminho: '/configuracoes', rotulo: t.menu.configuracoes, icone: Settings },
 ];
