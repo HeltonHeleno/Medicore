@@ -18,6 +18,8 @@ import {
   sessoes,
   TABELAS,
   tentativasLogin,
+  notificacoesLidas,
+  notificacoesPreferencias,
   usuarios,
 } from '../../src/banco/esquema';
 import { migrar } from '../../src/banco/migrar';
@@ -87,6 +89,8 @@ export async function criarBancoDeTeste(): Promise<BancoDeTeste> {
       const nomes = [
         ...Object.values(TABELAS),
         rotinas,
+        notificacoesLidas,
+        notificacoesPreferencias,
         usuarios,
         perfisUsuario,
         sessoes,

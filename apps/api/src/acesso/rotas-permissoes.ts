@@ -127,6 +127,10 @@ export const ROTAS: Record<string, Exigencia> = {
   'GET /api/v1/relatorios/diagnosticos': 'relatorios.ver',
   'GET /api/v1/relatorios/diagnosticos/exportar': 'relatorios.ver',
 
+  // Notificações (BL-44): cada um marca as suas e guarda as suas preferências.
+  'POST /api/v1/notificacoes/lidas': 'ver',
+  'PUT /api/v1/notificacoes/preferencias': 'ver',
+
   // Farmácia (F1–F9)
   'POST /api/v1/medicamentos': 'farmacia.estoque',
   'PUT /api/v1/medicamentos/:id': 'farmacia.estoque',

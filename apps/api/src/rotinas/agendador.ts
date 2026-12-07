@@ -15,6 +15,8 @@
  *   cada mês (e na primeira execução), confere a cadeia inteira; cada dia que não confere vira um
  *   evento de erro no monitoramento.
  *
+ * - **Notificações** (Fase 37): as leituras do sino com mais de 90 dias saem.
+ *
  * O relógio confere a cada 15 minutos (e logo ao subir): a primeira volta depois da meia-noite roda
  * as rotinas do dia, de madrugada.
  */
@@ -40,6 +42,7 @@ import {
 } from '../servicos/operacoes/repos';
 import { executarRetencao, type ResultadoRetencao } from '../servicos/operacoes/retencao';
 import { gravar, ler } from '../servicos/operacoes/unidade';
+import { limparLidasAntigas } from '../servicos/notificacoes';
 import { conferirIntegridade, selarDias } from '../auditoria/servico';
 import {
   ErroCopia,
@@ -48,8 +51,14 @@ import {
   type ResultadoCopia,
 } from '../seguranca/copia';
 
-export type NomeRotina = 'demonstracao' | 'retencao' | 'invariantes' | 'auditoria' | 'copia';
-export const ROTINAS: readonly NomeRotina[] = ['retencao', 'invariantes', 'auditoria'];
+export type NomeRotina =
+  'demonstracao' | 'retencao' | 'invariantes' | 'auditoria' | 'copia' | 'notificacoes';
+export const ROTINAS: readonly NomeRotina[] = [
+  'retencao',
+  'invariantes',
+  'auditoria',
+  'notificacoes',
+];
 export const INTERVALO_MS = 15 * 60_000;
 
 /** Uma invariante violada (A17), como erro para o monitoramento. */
@@ -165,6 +174,7 @@ export interface ResultadoRotinas {
   invariantes?: { violacoes: number } | 'ja_executada';
   auditoria?: Awaited<ReturnType<typeof executarAuditoria>> | 'ja_executada';
   copia?: ResultadoCopia | 'ja_executada';
+  notificacoes?: { removidas: number } | 'ja_executada';
 }
 
 export interface OpcoesRotinas {
@@ -221,6 +231,11 @@ export async function executarRotinasDoDia(
       } else if (nome === 'auditoria') {
         const r = await executarAuditoria(banco, registrarErro, !anterior || hoje.endsWith('-01'));
         resultado.auditoria = r;
+        await guardarResultado(banco, nome, r);
+      } else if (nome === 'notificacoes') {
+        // Fase 37 (37.0.2): as leituras de notificação com mais de 90 dias saem.
+        const r = await limparLidasAntigas(banco);
+        resultado.notificacoes = r;
         await guardarResultado(banco, nome, r);
       } else {
         const violacoes = await verificarInvariantes(banco, registrarErro);

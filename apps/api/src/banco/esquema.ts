@@ -746,3 +746,36 @@ export const cid10Versoes = pgTable('cid10_versoes', {
   codigos: integer().notNull(),
   origem: text().notNull(),
 });
+
+// ─────────── Fase 37 (BL-44, D42): notificações do sino ───────────
+// As notificações são derivadas da situação de agora (nada é gravado por notificação): estas
+// tabelas guardam só quem leu cada uma (pela chave) e o que cada usuário desligou. Fora de
+// `TABELAS` e sem auditoria (não há dado pessoal nem clínico).
+
+/** Quem leu o quê. Guardada por 90 dias (rotina `notificacoes`); sai quando a situação some. */
+export const notificacoesLidas = pgTable(
+  'notificacoes_lidas',
+  {
+    usuarioId: text()
+      .notNull()
+      .references(() => usuarios.id),
+    chave: text().notNull(),
+    lidaEm: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.usuarioId, t.chave] }),
+    index('notificacoes_lidas_em').on(t.lidaEm),
+  ],
+);
+
+/** BL-44.4: os grupos desligados por usuário. */
+export const notificacoesPreferencias = pgTable('notificacoes_preferencias', {
+  usuarioId: text()
+    .primaryKey()
+    .references(() => usuarios.id),
+  desligados: jsonb()
+    .$type<string[]>()
+    .notNull()
+    .default(sql`'[]'::jsonb`),
+  atualizadoEm: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+});
