@@ -3,7 +3,7 @@
  * ao gravar, mesmo que a tela só ofereça horários livres (R-C5).
  */
 import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
-import { ANTECEDENCIA_MAX_DIAS, TOLERANCIA_PASSADO_MIN } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { DadosAgendamento, EntradaAgendamento } from '@medicore/dominio/schemas/consulta';
 import type {
@@ -124,12 +124,19 @@ function validarAgenda(
   const momento = agora();
 
   // R-C1
-  if (new Date(inicio).getTime() < momento.getTime() - TOLERANCIA_PASSADO_MIN * 60000) {
+  if (
+    new Date(inicio).getTime() <
+    momento.getTime() - parametro('agenda.toleranciaPassadoMin') * 60000
+  ) {
     throw conflito('horario_passado', c.horarioPassado, 'hora');
   }
   // R-C8
-  if (dados.data > somarDias(hojeNoFuso(), ANTECEDENCIA_MAX_DIAS)) {
-    throw conflito('antecedencia_maxima', c.antecedenciaMaxima(ANTECEDENCIA_MAX_DIAS), 'data');
+  if (dados.data > somarDias(hojeNoFuso(), parametro('agenda.antecedenciaMaxDias'))) {
+    throw conflito(
+      'antecedencia_maxima',
+      c.antecedenciaMaxima(parametro('agenda.antecedenciaMaxDias')),
+      'data',
+    );
   }
   // R-C2 / R-AG1 / A19 (bloqueios)
   const fora = motivoForaDaDisponibilidade(
@@ -254,7 +261,7 @@ export const proximoDiaDisponivel = (
   ignorarConsultaId?: string,
 ): Promise<string | null> =>
   executar(() => {
-    const limite = somarDias(hojeNoFuso(), ANTECEDENCIA_MAX_DIAS);
+    const limite = somarDias(hojeNoFuso(), parametro('agenda.antecedenciaMaxDias'));
     return proximoDiaLivre(
       data,
       (dia) =>

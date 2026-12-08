@@ -3,13 +3,8 @@
  * Toda gravação revalida as regras dentro da transação, com releitura das coleções (M34).
  */
 import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
-import {
-  JANELAS_CORRECAO_H,
-  POR_PAGINA,
-  RESERVA_DESTAQUE_H,
-  HIGIENIZACAO_REF_MIN,
-  AGUARDANDO_LEITO_ALERTA_H,
-} from '@medicore/dominio/config/limites';
+import { JANELAS_CORRECAO_H, POR_PAGINA } from '@medicore/dominio/config/limites';
+import { higienizacaoRefMin, parametro } from '@medicore/dominio/config/parametros';
 import {
   departamentoDoSetor,
   ehSetorInternacao,
@@ -153,10 +148,10 @@ function detalharLeito(l: Leito): LeitoDetalhado {
         desde: s.reservadaEm ?? l.desde,
       };
     }
-    d.reservaLonga = minutosNoStatus > RESERVA_DESTAQUE_H * 60;
+    d.reservaLonga = minutosNoStatus > parametro('leitos.reservaDestaqueH') * 60;
   }
   if (l.status === 'higienizacao') {
-    const ref = HIGIENIZACAO_REF_MIN[l.higienizacao?.tipo ?? 'terminal'];
+    const ref = higienizacaoRefMin(l.higienizacao?.tipo ?? 'terminal');
     if (minutosNoStatus > 2 * ref) d.higienizacaoAtrasada = 'alerta';
     else if (minutosNoStatus > ref) d.higienizacaoAtrasada = 'destaque';
   }
@@ -358,8 +353,9 @@ function detalharSolicitacao(s: SolicitacaoLeito): SolicitacaoDetalhada {
     reservaLonga:
       s.status === 'reservada' &&
       !!s.reservadaEm &&
-      minutosDesde(s.reservadaEm) > RESERVA_DESTAQUE_H * 60,
-    esperaLonga: s.origem === 'emergencia' && esperaMin > AGUARDANDO_LEITO_ALERTA_H * 60,
+      minutosDesde(s.reservadaEm) > parametro('leitos.reservaDestaqueH') * 60,
+    esperaLonga:
+      s.origem === 'emergencia' && esperaMin > parametro('leitos.aguardandoLeitoAlertaH') * 60,
   };
 }
 

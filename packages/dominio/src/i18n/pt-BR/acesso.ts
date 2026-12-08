@@ -34,6 +34,8 @@ export const ta = {
     'titular.atender': 'atender pedidos do titular dos dados',
     'relatorios.ver': 'ver relatórios',
     'relatorios.farmacia': 'ver o relatório da farmácia',
+    'parametros.ver': 'ver os parâmetros do sistema',
+    'parametros.editar': 'alterar os parâmetros do sistema',
   } satisfies Record<Acao, string>,
 
   /** Ação de segurança das gravações (R-AU4). */

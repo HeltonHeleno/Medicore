@@ -62,6 +62,7 @@ export const tau = {
     perfis_usuario: 'Perfis do usuário',
     auditoria: 'Auditoria',
     relatorios: 'Relatório',
+    parametros: 'Parâmetro do sistema',
   } as Record<string, string>,
 
   /** O que foi visto (BL-03.2), pelos códigos gravados no `detalhe`. */

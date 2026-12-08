@@ -6,7 +6,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
-import { TEMPO_ALVO_MIN } from '@medicore/dominio/config/limites';
+import { tempoAlvoMin } from '@medicore/dominio/config/parametros';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import type { CorRisco } from '@medicore/dominio/types';
 import { cn } from '../../utils/cn';
@@ -47,7 +47,7 @@ export function BadgeRisco({ risco, variante = 'extenso', className }: BadgeRisc
     variante === 'curto'
       ? te.cores[risco]
       : variante === 'tempoAlvo'
-        ? te.comTempoAlvo(te.cores[risco], TEMPO_ALVO_MIN[risco])
+        ? te.comTempoAlvo(te.cores[risco], tempoAlvoMin(risco))
         : te.corPorExtenso(risco);
   return (
     <span

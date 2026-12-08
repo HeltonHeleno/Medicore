@@ -48,7 +48,7 @@ import {
 } from '@medicore/dominio/utils/indicadores-operacionais';
 import { calcularAlertas } from '@medicore/dominio/utils/alertas-operacionais';
 import { executar } from './repos';
-import { VENCENDO_DIAS } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/parametros';
 
 const o = to;
 
@@ -126,7 +126,9 @@ export function calcularResumoEstoque(
     baixo,
     zerado,
     vencendo: comSaldo.filter(
-      (l) => !estaVencido(l.validade, hoje) && diasParaVencer(l.validade, hoje) <= VENCENDO_DIAS,
+      (l) =>
+        !estaVencido(l.validade, hoje) &&
+        diasParaVencer(l.validade, hoje) <= parametro('farmacia.vencendoDias'),
     ).length,
     vencidos: comSaldo.filter((l) => estaVencido(l.validade, hoje)).length,
   };

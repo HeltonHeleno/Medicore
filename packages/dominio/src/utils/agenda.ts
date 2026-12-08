@@ -2,7 +2,8 @@
  * Algoritmos de agenda (A1, A2, A3, A5) e transições de status (R-S1–R-S3).
  * Funções puras: recebem tudo por parâmetro (inclusive "agora"), o que facilita testar.
  */
-import { BUSCA_PROXIMO_DIA_MAX, TOLERANCIA_PASSADO_MIN } from '../config/limites';
+import { BUSCA_PROXIMO_DIA_MAX } from '../config/limites';
+import { parametro } from '../config/parametros';
 import type {
   DiaSemana,
   Disponibilidade,
@@ -105,7 +106,7 @@ export interface ParametrosHorarios {
  */
 export function gerarHorarios(p: ParametrosHorarios): HorarioAgenda[] {
   const d = p.disponibilidade;
-  const limitePassado = p.agora.getTime() - TOLERANCIA_PASSADO_MIN * 60000;
+  const limitePassado = p.agora.getTime() - parametro('agenda.toleranciaPassadoMin') * 60000;
   const horarios: HorarioAgenda[] = [];
 
   for (const janela of janelasDoDia(d, p.data)) {

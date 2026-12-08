@@ -1,6 +1,6 @@
 import { AlertTriangle, Info } from 'lucide-react';
 import { useId, useState } from 'react';
-import { EVASAO_MIN } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/parametros';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import { ErroValidacao } from '@medicore/dominio/erros';
 import {
@@ -202,7 +202,7 @@ export function DialogoDesfecho({
                       {d.desfechosRotulo[x]}
                       {bloqueada && (
                         <span id={`${idOpcao}-dica`} className="block text-[12.5px]">
-                          {d.evasaoIndisponivel(EVASAO_MIN)}
+                          {d.evasaoIndisponivel(parametro('emergencia.evasaoMin'))}
                         </span>
                       )}
                     </label>
