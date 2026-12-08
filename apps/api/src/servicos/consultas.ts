@@ -10,7 +10,7 @@ import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
 import { nomeDepartamento } from '@medicore/dominio/config/departamentos';
 import type { filtrosAgenda } from '@medicore/dominio/contrato/cadastros';
 import { LIMITE_AGENDA } from '@medicore/dominio/contrato/cadastros';
-import { ANTECEDENCIA_MAX_DIAS, TOLERANCIA_PASSADO_MIN } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { ErroConflito, ErroNaoEncontrado, type CodigoConflito } from '@medicore/dominio/erros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { DadosAgendamento } from '@medicore/dominio/schemas/consulta';
@@ -209,11 +209,18 @@ async function validarAgenda(
   ignorarId?: string,
 ): Promise<string> {
   const inicio = instanteNoFuso(dados.data, dados.hora).toISOString();
-  if (new Date(inicio).getTime() < agora().getTime() - TOLERANCIA_PASSADO_MIN * 60000) {
+  if (
+    new Date(inicio).getTime() <
+    agora().getTime() - parametro('agenda.toleranciaPassadoMin') * 60000
+  ) {
     throw conflito('horario_passado', c.horarioPassado, 'hora');
   }
-  if (dados.data > somarDias(hojeNoFuso(), ANTECEDENCIA_MAX_DIAS)) {
-    throw conflito('antecedencia_maxima', c.antecedenciaMaxima(ANTECEDENCIA_MAX_DIAS), 'data');
+  if (dados.data > somarDias(hojeNoFuso(), parametro('agenda.antecedenciaMaxDias'))) {
+    throw conflito(
+      'antecedencia_maxima',
+      c.antecedenciaMaxima(parametro('agenda.antecedenciaMaxDias')),
+      'data',
+    );
   }
   const fora = motivoForaDaDisponibilidade(
     medico.disponibilidade,
@@ -348,7 +355,7 @@ export async function proximoDiaDisponivel(
   pacienteId?: string,
   ignorarConsultaId?: string,
 ): Promise<string | null> {
-  const limite = somarDias(hojeNoFuso(), ANTECEDENCIA_MAX_DIAS);
+  const limite = somarDias(hojeNoFuso(), parametro('agenda.antecedenciaMaxDias'));
   // O `proximoDiaLivre` do domínio é síncrono: carrega a grade de cada dia candidato antes.
   const livres = new Set<string>();
   for (let dia = somarDias(data, 1); dia <= limite; dia = somarDias(dia, 1)) {

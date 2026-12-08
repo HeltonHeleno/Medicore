@@ -38,7 +38,7 @@ describe('rotas e navegação', () => {
   it.each([
     ['/medicos', 'Médicos'],
     ['/leitos', 'Gestão de leitos'],
-    ['/configuracoes', 'Configurações'],
+    ['/configuracoes', 'Parâmetros'],
   ])('a rota %s mostra a página "%s"', async (rota, titulo) => {
     renderizar(rota);
     // Algumas telas são carregadas sob demanda.

@@ -18,6 +18,8 @@ export const SERVICOS_DO_MODO_API = [
   'relatorios',
   // Fase 37: notificações do sino.
   'notificacoes',
+  // Fase 38: parâmetros do sistema.
+  'parametros',
   'atividades',
   'painel',
   'leitos',

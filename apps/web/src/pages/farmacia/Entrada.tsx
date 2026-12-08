@@ -15,7 +15,7 @@ import { SecaoFormulario } from '../../components/ui/form/SecaoFormulario';
 import { Select } from '../../components/ui/form/Select';
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { SkeletonLinhas } from '../../components/ui/Skeleton';
-import { VALIDADE_CURTA_DIAS } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { useColecao } from '../../hooks/useColecao';
 import { useConfirmar } from '../../hooks/useConfirmar';
 import { useEstoque } from '../../hooks/useDadosOperacoes';
@@ -88,11 +88,11 @@ export default function Entrada() {
       // R-F2: validade a menos de 30 dias é aviso, com confirmação.
       if (
         typeof dados.validade === 'string' &&
-        dados.validade < somarDias(hojeNoFuso(), VALIDADE_CURTA_DIAS)
+        dados.validade < somarDias(hojeNoFuso(), parametro('farmacia.validadeCurtaDias'))
       ) {
         const ok = await confirmar({
           titulo: e.curtaTitulo,
-          mensagem: tf.regras.validadeCurta(VALIDADE_CURTA_DIAS),
+          mensagem: tf.regras.validadeCurta(parametro('farmacia.validadeCurtaDias')),
           rotuloConfirmar: e.curtaConfirmar,
           rotuloCancelar: tf.voltar,
         });

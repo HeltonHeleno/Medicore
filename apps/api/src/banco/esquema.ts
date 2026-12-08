@@ -779,3 +779,30 @@ export const notificacoesPreferencias = pgTable('notificacoes_preferencias', {
     .default(sql`'[]'::jsonb`),
   atualizadoEm: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
 });
+
+// ─────────── Fase 38 (BL-50, D43): parâmetros do sistema ───────────
+// Uma linha por parâmetro mudado (os que não têm linha valem o padrão de `limites.ts`). A coluna
+// se chama `id` (é a chave, ex.: `emergencia.tempoAlvo.laranja`) para a trilha da auditoria
+// (`medicore_auditar` usa `id` como o registro). Fora de `TABELAS`: não é coleção de operação.
+
+export const parametros = pgTable('parametros', {
+  id: text().primaryKey(),
+  valor: integer().notNull(),
+  atualizadoEm: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+  atualizadoPor: text().references(() => usuarios.id),
+});
+
+/** BL-50.3: quem mudou, de quanto para quanto e quando (o nome fica gravado como era). */
+export const parametrosHistorico = pgTable(
+  'parametros_historico',
+  {
+    id: text().primaryKey(),
+    chave: text().notNull(),
+    de: integer().notNull(),
+    para: integer().notNull(),
+    em: timestamp({ withTimezone: true, mode: 'string' }).notNull().defaultNow(),
+    usuarioId: text().references(() => usuarios.id),
+    usuarioNome: text().notNull(),
+  },
+  (t) => [index('parametros_historico_chave_em').on(t.chave, t.em)],
+);

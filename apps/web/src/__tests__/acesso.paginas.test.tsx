@@ -327,16 +327,25 @@ describe('o que cada perfil vê (BL-02.6)', () => {
     expect(await screen.findByRole('link', { name: 'Registrar chegada' })).toBeInTheDocument();
   });
 
-  it('Configurações: Usuários só para o Administrador (a Gestão vê a auditoria; o NIR, nada)', async () => {
+  it('Configurações: Usuários só para o Administrador (a Gestão vê parâmetros e auditoria; o NIR, nada)', async () => {
     m.usarSessao(sessao(['gestao']));
-    const { unmount } = renderizarComRotas('/configuracoes');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Auditoria' })).toBeInTheDocument();
+    const { unmount } = renderizarComRotas('/configuracoes?aba=usuarios');
+    // Aba sem permissão: abre a primeira permitida (Fase 38: Parâmetros, só leitura).
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Parâmetros' }),
+    ).toBeInTheDocument();
+    const abas = screen.getByRole('navigation', { name: 'Configurações' });
+    expect(within(abas).getByRole('link', { name: 'Auditoria' })).toBeInTheDocument();
+    expect(within(abas).queryByRole('link', { name: 'Usuários' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Convidar usuário' })).not.toBeInTheDocument();
     unmount();
     m.usarSessao(sessao(['nir']));
     renderizarComRotas('/configuracoes');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Configurações' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('O seu perfil não tem acesso às configurações do sistema.'),
     ).toBeInTheDocument();
   });
 });
@@ -381,7 +390,7 @@ describe('administração de usuários (BL-02.5)', () => {
       link: 'https://app/primeiro-acesso#abc',
     });
     m.editarUsuario.mockResolvedValue(usuario);
-    renderizarComRotas('/configuracoes');
+    renderizarComRotas('/configuracoes?aba=usuarios');
     expect(await screen.findByRole('heading', { level: 1, name: 'Usuários' })).toBeInTheDocument();
     expect(await screen.findByText('Beto Nunes')).toBeInTheDocument();
     expect(screen.getByText('Bloqueado por tentativas')).toBeInTheDocument();
@@ -425,7 +434,7 @@ describe('administração de usuários (BL-02.5)', () => {
         campo: 'email',
       }),
     );
-    renderizarComRotas('/configuracoes');
+    renderizarComRotas('/configuracoes?aba=usuarios');
     await user.click(await screen.findByRole('button', { name: 'Convidar usuário' }));
     const dialogo = await screen.findByRole('dialog', { name: 'Convidar usuário' });
     await user.type(within(dialogo).getByRole('textbox', { name: /Nome/ }), 'Beto Dois');
@@ -448,7 +457,7 @@ describe('administração de usuários (BL-02.5)', () => {
     });
     m.desativarUsuario.mockRejectedValue(new Error('Este é o último administrador ativo.'));
     m.reativarUsuario.mockResolvedValue(usuario);
-    renderizarComRotas('/configuracoes');
+    renderizarComRotas('/configuracoes?aba=usuarios');
     await screen.findByText('Beto Nunes');
     const menu = async (nome: string, acao: string) => {
       await user.click(screen.getByRole('button', { name: `Mais ações para ${nome}` }));

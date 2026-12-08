@@ -1,5 +1,5 @@
 import { ShieldAlert, Trash2 } from 'lucide-react';
-import { LIMITE_CONFIRMACAO_QUANTIDADE } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { useColecao } from '../../hooks/useColecao';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import { COLECOES } from '../../services/colecoes-operacoes';
@@ -180,10 +180,10 @@ export function ItemDispensacao({
         </div>
       )}
 
-      {qtd > LIMITE_CONFIRMACAO_QUANTIDADE && (
+      {qtd > parametro('farmacia.quantidadeAlta') && (
         <div className="space-y-2 rounded-lg border border-warning/40 p-3">
           <p className="text-[13.5px] font-medium">
-            {d.quantidadeAlta(LIMITE_CONFIRMACAO_QUANTIDADE)}
+            {d.quantidadeAlta(parametro('farmacia.quantidadeAlta'))}
           </p>
           <Checkbox
             name={`${prefixo}.confirmoQuantidade`}

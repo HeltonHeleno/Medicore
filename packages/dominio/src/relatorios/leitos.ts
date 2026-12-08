@@ -3,7 +3,7 @@
  * tipo e a higienização em andamento. A ocupação agora, a permanência e o giro saem das mesmas
  * funções do Painel (R-RL1).
  */
-import { HIGIENIZACAO_REF_MIN } from '../config/limites';
+import { higienizacaoRefMin } from '../config/registro-parametros';
 import { SETORES_PADRAO } from '../config/setores';
 import { trl } from '../i18n/pt-BR/relatorios';
 import type {
@@ -203,8 +203,8 @@ export function relatorioLeitos(
         nomeSetor(todosSetores, l.setorId),
         tl.tiposHigienizacao[tipo],
         minutos,
-        HIGIENIZACAO_REF_MIN[tipo],
-        minutos > HIGIENIZACAO_REF_MIN[tipo] ? trl.arquivo.sim : trl.arquivo.nao,
+        higienizacaoRefMin(tipo),
+        minutos > higienizacaoRefMin(tipo) ? trl.arquivo.sim : trl.arquivo.nao,
       ];
     }),
     nota: tl.higienizacaoNota,

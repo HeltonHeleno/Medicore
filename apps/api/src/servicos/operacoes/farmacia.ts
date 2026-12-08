@@ -12,14 +12,8 @@ import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import { nomeMedicamento, quantidadeComUnidade } from '@medicore/dominio/utils/operacoes';
 import { and, eq, sql, type SQL } from 'drizzle-orm';
 import { movimentacoes } from '../../banco/esquema';
-import {
-  FUSO_HOSPITAL,
-  JANELAS_CORRECAO_H,
-  LIMITE_CONFIRMACAO_QUANTIDADE,
-  POR_PAGINA,
-  VALIDADE_CURTA_DIAS,
-  VENCENDO_DIAS,
-} from '@medicore/dominio/config/limites';
+import { FUSO_HOSPITAL, JANELAS_CORRECAO_H, POR_PAGINA } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import type {
@@ -115,7 +109,9 @@ function estoqueDe(m: Medicamento, hoje = hojeNoFuso()): EstoqueMedicamento {
       .filter((l) => l.bloqueio && !estaVencido(l.validade, hoje))
       .reduce((s, l) => s + l.quantidadeAtual, 0),
     situacao: disponivel === 0 ? 'zerado' : disponivel <= m.estoqueMinimo ? 'baixo' : 'ok',
-    vencendo: validos.some((l) => diasParaVencer(l.validade, hoje) <= VENCENDO_DIAS),
+    vencendo: validos.some(
+      (l) => diasParaVencer(l.validade, hoje) <= parametro('farmacia.vencendoDias'),
+    ),
     ...(proximo ? { proximoVencimento: proximo } : {}),
   };
 }
@@ -125,7 +121,7 @@ const detalharLote = (l: Lote, hoje = hojeNoFuso()): LoteDetalhado => {
   return {
     ...l,
     vencido: dias < 0,
-    vencendo: dias >= 0 && dias <= VENCENDO_DIAS,
+    vencendo: dias >= 0 && dias <= parametro('farmacia.vencendoDias'),
     diasParaVencer: dias,
   };
 };
@@ -563,8 +559,14 @@ export const registrarEntrada = (entrada: EntradaLote): Lote => {
         quantidade = dados.quantidade * m.unidadesPorEmbalagem;
       }
       const hoje = hojeNoFuso();
-      if (dados.validade < somarDias(hoje, VALIDADE_CURTA_DIAS) && !dados.confirmarValidadeCurta) {
-        throw erroCampo('validade', tf.regras.validadeCurta(VALIDADE_CURTA_DIAS));
+      if (
+        dados.validade < somarDias(hoje, parametro('farmacia.validadeCurtaDias')) &&
+        !dados.confirmarValidadeCurta
+      ) {
+        throw erroCampo(
+          'validade',
+          tf.regras.validadeCurta(parametro('farmacia.validadeCurtaDias')),
+        );
       }
       const numero = dados.numero.toUpperCase();
       const existente = lotesDe(m.id).find((l) => l.numero.toUpperCase() === numero);
@@ -841,7 +843,7 @@ export const dispensar = (entrada: EntradaDispensacao): Dispensacao => {
             throw erroCampo(`itens.${i}.medicamentoId`, tf.regras.controladoSemConfirmacao);
           alertas.push({ tipo: 'controlado', medicamentoId: m.id });
         }
-        if (item.quantidade > LIMITE_CONFIRMACAO_QUANTIDADE) {
+        if (item.quantidade > parametro('farmacia.quantidadeAlta')) {
           if (!confirmou('quantidade_alta', m.id))
             throw erroCampo(`itens.${i}.quantidade`, tf.regras.quantidadeAltaSemConfirmacao);
           alertas.push({ tipo: 'quantidade_alta', medicamentoId: m.id });

@@ -1,7 +1,7 @@
 /**
  * A7 (prazo e ordem da fila) e A8 (número do atendimento).
  */
-import { TEMPO_ALVO_MIN } from '../config/limites';
+import { tempoAlvoMin } from '../config/registro-parametros';
 import type { CorRisco } from '../types';
 import { dataDoInstante } from './datas';
 
@@ -26,7 +26,7 @@ export function calcularPrazo(
   atual: { risco?: CorRisco; prazo?: string },
   nova: { risco: CorRisco; em: string },
 ): string {
-  const novoPrazo = somarMin(nova.em, TEMPO_ALVO_MIN[nova.risco]);
+  const novoPrazo = somarMin(nova.em, tempoAlvoMin(nova.risco));
   if (!atual.risco || !atual.prazo) return novoPrazo;
   if (maisGrave(nova.risco, atual.risco)) {
     return novoPrazo < atual.prazo ? novoPrazo : atual.prazo;

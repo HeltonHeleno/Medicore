@@ -303,10 +303,14 @@ describe('OpenAPI', () => {
       // Fase 37 (BL-44)
       '/api/v1/notificacoes',
       '/api/v1/notificacoes/preferencias',
+      // Fase 38 (BL-50)
+      '/api/v1/parametros',
+      '/api/v1/parametros/historico',
     ]) {
       expect(caminhos).toContain(esperado);
     }
     expect(corpo.paths['/api/v1/internacoes'].post.requestBody).toBeDefined();
     expect(corpo.paths['/api/v1/dispensacoes'].post.requestBody).toBeDefined();
+    expect(corpo.paths['/api/v1/parametros'].put.requestBody).toBeDefined();
   });
 });

@@ -2,7 +2,7 @@
  * BL-40.2 — Relatório da emergência: atendimentos por cor e desfecho, tempo até o chamado, acima do
  * prazo e evasões. O tempo médio por cor é a mesma função do Painel (R-RL1).
  */
-import { TEMPO_ALVO_MIN } from '../config/limites';
+import { tempoAlvoMin } from '../config/registro-parametros';
 import { trl } from '../i18n/pt-BR/relatorios';
 import type { Atendimento, CorRisco, SecaoRelatorio, TipoDesfecho, ValorCelula } from '../types';
 import { CORES_RISCO } from '../types/emergencia';
@@ -64,7 +64,7 @@ export function relatorioEmergencia(
       g.itens.length,
       g.itens.filter((a) => momentoDoChamado(a)).length,
       g.cor ? (espera[g.cor] ?? null) : null,
-      g.cor ? TEMPO_ALVO_MIN[g.cor] : null,
+      g.cor ? tempoAlvoMin(g.cor) : null,
       acima,
       g.cor ? porcento(acima, g.itens.length) : null,
       g.itens.filter(evasao).length,

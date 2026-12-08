@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useAnunciarRota } from '../../hooks/useAnunciarRota';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
@@ -18,6 +18,14 @@ export function AppLayout() {
   const { pathname } = useLocation();
   useDocumentTitle();
   const anuncioRota = useAnunciarRota();
+
+  // Fase 38 (BL-50, R-CF2): os parâmetros em vigor passam a valer nas telas depois da primeira
+  // pintura (carregados sob demanda, fora do pacote inicial). Sem eles, valem os padrões.
+  useEffect(() => {
+    void import('../../services/parametros')
+      .then((m) => m.carregarParametros())
+      .catch(() => undefined);
+  }, []);
 
   const fecharMenu = useCallback(() => {
     setMenuAberto(false);

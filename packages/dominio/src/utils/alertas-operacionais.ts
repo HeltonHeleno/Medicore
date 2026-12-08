@@ -3,14 +3,7 @@
  * pelas notificações do sino (D42: derivadas dos mesmos alertas). Até a Fase 36 ficava copiada em
  * `apps/web/src/services` e `apps/api/src/servicos/operacoes`.
  */
-import {
-  AGUARDANDO_LEITO_ALERTA_H,
-  HIGIENIZACAO_REF_MIN,
-  OBSERVACAO_ALERTA_H,
-  RESERVA_DESTAQUE_H,
-  SEM_TRIAGEM_ALERTA_MIN,
-  UTI_ALERTA_OCUPACAO,
-} from '../config/limites';
+import { higienizacaoRefMin, parametro } from '../config/registro-parametros';
 import { SETORES_PADRAO } from '../config/setores';
 import { te } from '../i18n/pt-BR/emergencia';
 import { to } from '../i18n/pt-BR/operacoes';
@@ -92,7 +85,10 @@ export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacion
         ...base,
       });
     }
-    if (a.status === 'aguardando_triagem' && minutos(a.chegadaEm) > SEM_TRIAGEM_ALERTA_MIN) {
+    if (
+      a.status === 'aguardando_triagem' &&
+      minutos(a.chegadaEm) > parametro('emergencia.semTriagemAlertaMin')
+    ) {
       add({
         chave: `triagem-${a.id}`,
         titulo: te.alertas.semTriagem(minutos(a.chegadaEm)),
@@ -104,7 +100,7 @@ export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacion
     if (a.status === 'em_observacao' && a.leitoObservacaoId) {
       const desde =
         [...a.eventos].reverse().find((e) => e.tipo === 'observacao')?.em ?? a.chegadaEm;
-      if (minutos(desde) > OBSERVACAO_ALERTA_H * 60) {
+      if (minutos(desde) > parametro('emergencia.observacaoAlertaH') * 60) {
         add({
           chave: `observacao-${a.id}`,
           titulo: te.alertas.observacaoLonga(codigo.get(a.leitoObservacaoId)?.codigo ?? '—'),
@@ -140,7 +136,7 @@ export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacion
     if (a.status === 'aguardando_leito') {
       const s = d.solicitacoes.find((x) => x.id === a.solicitacaoId);
       const desde = s?.criadoEm ?? a.chegadaEm;
-      if (minutos(desde) > AGUARDANDO_LEITO_ALERTA_H * 60) {
+      if (minutos(desde) > parametro('leitos.aguardandoLeitoAlertaH') * 60) {
         add({
           chave: `leito-${a.id}`,
           titulo: te.alertas.aguardandoLeito(formatarDuracao(minutos(desde))),
@@ -157,7 +153,7 @@ export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacion
     momento,
   );
   const uti = ind.setores.find((s) => s.setorId === 'uti');
-  if (uti && uti.percentual >= UTI_ALERTA_OCUPACAO) {
+  if (uti && uti.percentual >= parametro('leitos.utiAlertaOcupacao')) {
     add({
       chave: 'uti-ocupacao',
       titulo: te.alertas.utiOcupacao(uti.percentual),
@@ -172,7 +168,7 @@ export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacion
     const setor = nomeSetor(d.setores ?? SETORES_PADRAO, l.setorId);
     if (
       l.status === 'higienizacao' &&
-      minutos(l.desde) > 2 * HIGIENIZACAO_REF_MIN[l.higienizacao?.tipo ?? 'terminal']
+      minutos(l.desde) > 2 * higienizacaoRefMin(l.higienizacao?.tipo ?? 'terminal')
     ) {
       add({
         chave: `higienizacao-${l.id}`,
@@ -183,7 +179,7 @@ export function calcularAlertas(d: DadosAlertas, momento: Date): AlertaOperacion
         referencia: ref,
       });
     }
-    if (l.status === 'reservado' && minutos(l.desde) > RESERVA_DESTAQUE_H * 60) {
+    if (l.status === 'reservado' && minutos(l.desde) > parametro('leitos.reservaDestaqueH') * 60) {
       add({
         chave: `reserva-${l.id}`,
         titulo: te.alertas.reservaLonga(formatarDuracao(minutos(l.desde)), l.codigo),

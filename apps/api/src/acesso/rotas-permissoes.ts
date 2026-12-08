@@ -131,6 +131,11 @@ export const ROTAS: Record<string, Exigencia> = {
   'POST /api/v1/notificacoes/lidas': 'ver',
   'PUT /api/v1/notificacoes/preferencias': 'ver',
 
+  // Parâmetros (BL-50, D43): todos leem os valores em vigor (as telas usam os prazos); o
+  // histórico é de Administrador e Gestão; alterar, só do Administrador.
+  'GET /api/v1/parametros/historico': 'parametros.ver',
+  'PUT /api/v1/parametros': 'parametros.editar',
+
   // Farmácia (F1–F9)
   'POST /api/v1/medicamentos': 'farmacia.estoque',
   'PUT /api/v1/medicamentos/:id': 'farmacia.estoque',

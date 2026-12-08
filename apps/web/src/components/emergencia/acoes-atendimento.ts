@@ -1,4 +1,4 @@
-import { EVASAO_MIN } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import type { Acao } from '@medicore/dominio/permissoes';
 import type { AtendimentoDetalhado, StatusAtendimento } from '@medicore/dominio/types';
 import { minutosDesde } from '@medicore/dominio/utils/tempos';
@@ -71,4 +71,4 @@ export function acoesDoAtendimento(a: AtendimentoDetalhado): AcaoAtendimento[] {
 
 /** A evasão só vale depois de 30 min da chegada (R-E11). */
 export const evasaoLiberada = (chegadaEm: string, momento?: Date) =>
-  minutosDesde(chegadaEm, momento) >= EVASAO_MIN;
+  minutosDesde(chegadaEm, momento) >= parametro('emergencia.evasaoMin');

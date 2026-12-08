@@ -1,4 +1,4 @@
-import { LIMITE_CONFIRMACAO_QUANTIDADE } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { tal } from '@medicore/dominio/i18n/pt-BR/alergias';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import { t } from '@medicore/dominio/i18n/pt-BR';
@@ -72,7 +72,7 @@ export function validarDispensacao(x: Entrada): {
       if (!item.conferiReceita) erros[`${p}.conferiReceita`] = tf.regras.controladoSemConfirmacao;
       else alertas.push({ tipo: 'controlado', medicamentoId: item.medicamentoId });
     }
-    if (qtd > LIMITE_CONFIRMACAO_QUANTIDADE) {
+    if (qtd > parametro('farmacia.quantidadeAlta')) {
       if (!item.confirmoQuantidade)
         erros[`${p}.confirmoQuantidade`] = tf.regras.quantidadeAltaSemConfirmacao;
       else alertas.push({ tipo: 'quantidade_alta', medicamentoId: item.medicamentoId });

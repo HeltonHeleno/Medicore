@@ -92,6 +92,13 @@
       "when": 1796668505033,
       "tag": "0012_notificacoes",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796732948629,
+      "tag": "0013_parametros",
+      "breakpoints": true
     }
   ]
 }

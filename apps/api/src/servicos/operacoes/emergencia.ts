@@ -10,12 +10,8 @@ import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
 import * as esquemas from '@medicore/dominio/schemas/emergencia';
 import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import { DESFECHO_PERMITIDO, desfechosPermitidos } from '@medicore/dominio/utils/operacoes';
-import {
-  EVASAO_MIN,
-  JANELAS_CORRECAO_H,
-  POR_PAGINA,
-  RETENCAO_DIAS,
-} from '@medicore/dominio/config/limites';
+import { JANELAS_CORRECAO_H, POR_PAGINA, RETENCAO_DIAS } from '@medicore/dominio/config/limites';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import type {
@@ -485,8 +481,11 @@ export const encerrar = (
       const diagnostico = comCid ? diagnosticoDe(dados.diagnostico, sexo) : undefined;
       if (!DESFECHO_PERMITIDO[dados.tipo].includes(a.status))
         throw transicaoInvalida(te.regras.desfechoNaoPermitido);
-      if (dados.tipo === 'evasao' && minutosDesde(a.chegadaEm) < EVASAO_MIN) {
-        throw erroCampo('tipo', te.regras.evasaoCedo(EVASAO_MIN));
+      if (
+        dados.tipo === 'evasao' &&
+        minutosDesde(a.chegadaEm) < parametro('emergencia.evasaoMin')
+      ) {
+        throw erroCampo('tipo', te.regras.evasaoCedo(parametro('emergencia.evasaoMin')));
       }
       const momento = momentoAtual();
       if (a.solicitacaoId) {

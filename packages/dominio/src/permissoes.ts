@@ -68,6 +68,10 @@ export const ACOES = [
   'relatorios.ver',
   /** Fase 36 (D41): o relatório da farmácia (a Farmácia vê só este). */
   'relatorios.farmacia',
+  /** Fase 38 (BL-50.1, BL-50.3): ver os parâmetros em vigor e o histórico das mudanças. */
+  'parametros.ver',
+  /** Fase 38 (BL-50.2, D43): alterar os parâmetros do sistema (só o Administrador). */
+  'parametros.editar',
 ] as const;
 export type Acao = (typeof ACOES)[number];
 
@@ -99,6 +103,8 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'titular.atender': ['administrador'],
   'relatorios.ver': ['administrador', 'gestao'],
   'relatorios.farmacia': ['administrador', 'farmacia', 'gestao'],
+  'parametros.ver': ['administrador', 'gestao'],
+  'parametros.editar': ['administrador'],
 };
 
 /** O usuário (com estes perfis) pode fazer a ação? */

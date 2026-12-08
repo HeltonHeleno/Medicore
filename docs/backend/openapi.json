@@ -40077,6 +40077,252 @@
           }
         }
       }
+    },
+    "/api/v1/parametros": {
+      "get": {
+        "summary": "BL-50.1: os valores em vigor de todos os parâmetros (os não mudados, no padrão)",
+        "tags": [
+          "parâmetros"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "valores": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "atualizadoEm": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "valores",
+                    "atualizadoEm"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "BL-50.2: altera parâmetros (faixa e ordem dos tempos-alvo, R-CF1; 412 se outro mudou antes; vale a partir da próxima operação, R-CF2)",
+        "tags": [
+          "parâmetros"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mudancas": {
+                    "minItems": 1,
+                    "maxItems": 18,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "chave": {
+                          "type": "string",
+                          "enum": [
+                            "agenda.antecedenciaMaxDias",
+                            "agenda.toleranciaPassadoMin",
+                            "emergencia.tempoAlvo.vermelho",
+                            "emergencia.tempoAlvo.laranja",
+                            "emergencia.tempoAlvo.amarelo",
+                            "emergencia.tempoAlvo.verde",
+                            "emergencia.tempoAlvo.azul",
+                            "emergencia.semTriagemAlertaMin",
+                            "emergencia.evasaoMin",
+                            "emergencia.observacaoAlertaH",
+                            "leitos.higienizacaoTerminalMin",
+                            "leitos.higienizacaoIsolamentoMin",
+                            "leitos.reservaDestaqueH",
+                            "leitos.aguardandoLeitoAlertaH",
+                            "leitos.utiAlertaOcupacao",
+                            "farmacia.vencendoDias",
+                            "farmacia.validadeCurtaDias",
+                            "farmacia.quantidadeAlta"
+                          ]
+                        },
+                        "de": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        "para": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        }
+                      },
+                      "required": [
+                        "chave",
+                        "de",
+                        "para"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "mudancas"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "valores": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "atualizadoEm": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "valores",
+                    "atualizadoEm"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/parametros/historico": {
+      "get": {
+        "summary": "BL-50.3: quem mudou cada parâmetro, de quanto para quanto e quando",
+        "tags": [
+          "parâmetros"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agenda.antecedenciaMaxDias",
+                "agenda.toleranciaPassadoMin",
+                "emergencia.tempoAlvo.vermelho",
+                "emergencia.tempoAlvo.laranja",
+                "emergencia.tempoAlvo.amarelo",
+                "emergencia.tempoAlvo.verde",
+                "emergencia.tempoAlvo.azul",
+                "emergencia.semTriagemAlertaMin",
+                "emergencia.evasaoMin",
+                "emergencia.observacaoAlertaH",
+                "leitos.higienizacaoTerminalMin",
+                "leitos.higienizacaoIsolamentoMin",
+                "leitos.reservaDestaqueH",
+                "leitos.aguardandoLeitoAlertaH",
+                "leitos.utiAlertaOcupacao",
+                "farmacia.vencendoDias",
+                "farmacia.validadeCurtaDias",
+                "farmacia.quantidadeAlta"
+              ]
+            },
+            "in": "query",
+            "name": "chave",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "chave": {
+                            "type": "string"
+                          },
+                          "de": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "para": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "em": {
+                            "type": "string"
+                          },
+                          "usuarioNome": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "chave",
+                          "de",
+                          "para",
+                          "em",
+                          "usuarioNome"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "itens"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "servers": [

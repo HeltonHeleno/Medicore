@@ -88,12 +88,14 @@ beforeEach(() => {
 });
 
 describe('Configurações → Auditoria (BL-03.3)', () => {
-  it('Gestão vai direto para a auditoria; filtros vão para a URL; o antes → depois abre', async () => {
+  it('Gestão abre a aba da auditoria; filtros vão para a URL; o antes → depois abre', async () => {
     const user = userEvent.setup();
     m.usarSessao(sessao(['gestao']));
-    const { router } = renderizarComRotas('/configuracoes');
+    // Fase 38: a Gestão também tem Parâmetros e Histórico (só lê); Usuários não aparece.
+    const { router } = renderizarComRotas('/configuracoes?aba=auditoria');
     expect(await screen.findByRole('heading', { level: 1, name: 'Auditoria' })).toBeInTheDocument();
-    expect(screen.queryByRole('navigation', { name: 'Configurações' })).not.toBeInTheDocument();
+    const abas = screen.getByRole('navigation', { name: 'Configurações' });
+    expect(within(abas).queryByRole('link', { name: 'Usuários' })).not.toBeInTheDocument();
     expect(await screen.findByText('cadastro, CPF completo, alergias')).toBeInTheDocument();
     expect(screen.getByText('Rotina do sistema')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Ver o que mudou \(2 campos\)/ }));
@@ -122,7 +124,7 @@ describe('Configurações → Auditoria (BL-03.3)', () => {
       '/api/v1/auditoria/exportar?x=usuarioId,pacienteId,acao',
     );
     await user.click(screen.getByRole('button', { name: 'Limpar filtros' }));
-    await waitFor(() => expect(router.state.location.search).toBe(''));
+    await waitFor(() => expect(router.state.location.search).toBe('?aba=auditoria'));
   });
 
   it('Administrador tem as duas abas; a integridade confere e acusa', async () => {
@@ -155,7 +157,7 @@ describe('Configurações → Auditoria (BL-03.3)', () => {
     const user = userEvent.setup();
     m.usarSessao(sessao(['gestao']));
     au.listarAuditoria.mockResolvedValueOnce({ itens: [], total: 0, pagina: 1, porPagina: 50 });
-    const { unmount } = renderizarComRotas('/configuracoes?acao=exclusao');
+    const { unmount } = renderizarComRotas('/configuracoes?aba=auditoria&acao=exclusao');
     expect(await screen.findByText('Nenhum registro com estes filtros.')).toBeInTheDocument();
     unmount();
     au.listarAuditoria.mockResolvedValue({
@@ -164,7 +166,7 @@ describe('Configurações → Auditoria (BL-03.3)', () => {
       pagina: 1,
       porPagina: 50,
     });
-    const { router } = renderizarComRotas('/configuracoes');
+    const { router } = renderizarComRotas('/configuracoes?aba=auditoria');
     await user.click(await screen.findByRole('button', { name: 'Próxima página' }));
     await waitFor(() => expect(router.state.location.search).toContain('pagina=2'));
   });
