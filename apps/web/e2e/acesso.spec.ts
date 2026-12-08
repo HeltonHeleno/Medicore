@@ -32,7 +32,7 @@ test.describe('com o perfil Administrador', () => {
     const email = `gestora.${Date.now()}@hospital.com`;
     const senha = 'rio azul de outono comprido';
 
-    await abrir(page, '/configuracoes');
+    await abrir(page, '/configuracoes?aba=usuarios');
     await page.getByRole('button', { name: 'Convidar usuário' }).click();
     const dialogo = page.getByRole('dialog', { name: 'Convidar usuário' });
     await dialogo.getByRole('textbox', { name: /Nome/ }).fill('Gestora Exemplo');

@@ -3,7 +3,7 @@
  * pelas notificações do sino (D42: derivadas dos mesmos alertas). Até a Fase 36 ficava copiada em
  * `apps/web/src/services` e `apps/api/src/servicos/operacoes`.
  */
-import { higienizacaoRefMin, parametro } from '../config/parametros';
+import { higienizacaoRefMin, parametro } from '../config/registro-parametros';
 import { SETORES_PADRAO } from '../config/setores';
 import { te } from '../i18n/pt-BR/emergencia';
 import { to } from '../i18n/pt-BR/operacoes';

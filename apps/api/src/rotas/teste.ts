@@ -80,8 +80,11 @@ export function rotasDeTeste(dono: Banco): FastifyPluginAsyncZod {
       // teste anterior no mesmo minuto simulado empurrava a do teste seguinte para fora da 1ª
       // página do histórico (o modo API roda um teste por vez; só o dono apaga a trilha).
       await dono.execute(sql`truncate ${e.auditoria}, ${e.auditoriaSelos}`);
-      // Fase 38: cada teste começa com os parâmetros no padrão.
-      await dono.execute(sql`truncate ${e.parametros}, ${e.parametrosHistorico}`);
+      // Fase 38: cada teste começa com os parâmetros no padrão e sem notificações lidas (as chaves
+      // se repetem a cada semeadura no mesmo instante: a leitura de uma rodada passava à seguinte).
+      await dono.execute(
+        sql`truncate ${e.parametros}, ${e.parametrosHistorico}, ${e.notificacoesLidas}, ${e.notificacoesPreferencias}`,
+      );
       esquecerParametros();
       await renovarSessoes(dono);
       return { agora: agora().toISOString(), contagens: contagens.contagens };

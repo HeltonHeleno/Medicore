@@ -3,7 +3,7 @@
  * tipo e a higienização em andamento. A ocupação agora, a permanência e o giro saem das mesmas
  * funções do Painel (R-RL1).
  */
-import { higienizacaoRefMin } from '../config/parametros';
+import { higienizacaoRefMin } from '../config/registro-parametros';
 import { SETORES_PADRAO } from '../config/setores';
 import { trl } from '../i18n/pt-BR/relatorios';
 import type {

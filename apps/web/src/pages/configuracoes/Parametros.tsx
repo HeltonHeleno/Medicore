@@ -188,17 +188,19 @@ export default function Parametros() {
                       }
                     >
                       <div className="flex items-center gap-2">
-                        <Input
-                          type="number"
-                          inputMode="numeric"
-                          step={1}
-                          min={d.min}
-                          max={d.max}
-                          className="w-28 tabular-nums"
-                          readOnly={!podeEditar}
-                          value={texto(c)}
-                          onChange={(e) => setDigitados((x) => ({ ...x, [c]: e.target.value }))}
-                        />
+                        <div className="w-28 shrink-0">
+                          <Input
+                            type="number"
+                            inputMode="numeric"
+                            step={1}
+                            min={d.min}
+                            max={d.max}
+                            className="tabular-nums"
+                            readOnly={!podeEditar}
+                            value={texto(c)}
+                            onChange={(e) => setDigitados((x) => ({ ...x, [c]: e.target.value }))}
+                          />
+                        </div>
                         <span className="text-[13.5px] text-text-muted">
                           {tcf.sufixos[d.unidade]}
                         </span>

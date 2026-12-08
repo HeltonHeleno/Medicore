@@ -13,7 +13,7 @@ import { nomeMedicamento, quantidadeComUnidade } from '@medicore/dominio/utils/o
 import { and, eq, sql, type SQL } from 'drizzle-orm';
 import { movimentacoes } from '../../banco/esquema';
 import { FUSO_HOSPITAL, JANELAS_CORRECAO_H, POR_PAGINA } from '@medicore/dominio/config/limites';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import type {

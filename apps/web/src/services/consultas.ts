@@ -3,7 +3,7 @@
  * ao gravar, mesmo que a tela só ofereça horários livres (R-C5).
  */
 import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { DadosAgendamento, EntradaAgendamento } from '@medicore/dominio/schemas/consulta';
 import type {

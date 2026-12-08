@@ -66,6 +66,9 @@ const ROTAS = [
   '/farmacia',
   '/analises',
   '/configuracoes',
+  // Fase 38 (BL-50): as abas novas de Configurações.
+  '/configuracoes?aba=historico',
+  '/configuracoes?aba=feriados',
   '/pacientes/nao-existe',
   '/rota-que-nao-existe',
 ];

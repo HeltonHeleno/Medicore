@@ -11,7 +11,7 @@ import * as esquemas from '@medicore/dominio/schemas/emergencia';
 import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import { DESFECHO_PERMITIDO, desfechosPermitidos } from '@medicore/dominio/utils/operacoes';
 import { JANELAS_CORRECAO_H, POR_PAGINA, RETENCAO_DIAS } from '@medicore/dominio/config/limites';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import type {

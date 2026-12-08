@@ -1,4 +1,4 @@
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { tal } from '@medicore/dominio/i18n/pt-BR/alergias';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import { t } from '@medicore/dominio/i18n/pt-BR';

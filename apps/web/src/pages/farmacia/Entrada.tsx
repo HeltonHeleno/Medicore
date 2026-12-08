@@ -15,7 +15,7 @@ import { SecaoFormulario } from '../../components/ui/form/SecaoFormulario';
 import { Select } from '../../components/ui/form/Select';
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { SkeletonLinhas } from '../../components/ui/Skeleton';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { useColecao } from '../../hooks/useColecao';
 import { useConfirmar } from '../../hooks/useConfirmar';
 import { useEstoque } from '../../hooks/useDadosOperacoes';

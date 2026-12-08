@@ -6,7 +6,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react';
-import { tempoAlvoMin } from '@medicore/dominio/config/parametros';
+import { tempoAlvoMin } from '@medicore/dominio/config/registro-parametros';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import type { CorRisco } from '@medicore/dominio/types';
 import { cn } from '../../utils/cn';

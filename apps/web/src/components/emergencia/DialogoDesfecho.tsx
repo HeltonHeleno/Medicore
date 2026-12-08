@@ -1,6 +1,6 @@
 import { AlertTriangle, Info } from 'lucide-react';
 import { useId, useState } from 'react';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
 import { ErroValidacao } from '@medicore/dominio/erros';
 import {

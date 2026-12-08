@@ -1,4 +1,4 @@
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import type { Acao } from '@medicore/dominio/permissoes';
 import type { AtendimentoDetalhado, StatusAtendimento } from '@medicore/dominio/types';
 import { minutosDesde } from '@medicore/dominio/utils/tempos';

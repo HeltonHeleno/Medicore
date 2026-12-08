@@ -48,7 +48,7 @@ import {
 } from '@medicore/dominio/utils/indicadores-operacionais';
 import { calcularAlertas } from '@medicore/dominio/utils/alertas-operacionais';
 import { executar } from './repos';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 
 const o = to;
 

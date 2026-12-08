@@ -1,5 +1,5 @@
 import { ShieldAlert, Trash2 } from 'lucide-react';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { useColecao } from '../../hooks/useColecao';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import { COLECOES } from '../../services/colecoes-operacoes';

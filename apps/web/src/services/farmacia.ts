@@ -6,7 +6,7 @@
 import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import { nomeMedicamento, quantidadeComUnidade } from '@medicore/dominio/utils/operacoes';
 import { JANELAS_CORRECAO_H, POR_PAGINA } from '@medicore/dominio/config/limites';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import type {

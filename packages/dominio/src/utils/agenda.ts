@@ -3,7 +3,7 @@
  * Funções puras: recebem tudo por parâmetro (inclusive "agora"), o que facilita testar.
  */
 import { BUSCA_PROXIMO_DIA_MAX } from '../config/limites';
-import { parametro } from '../config/parametros';
+import { parametro } from '../config/registro-parametros';
 import type {
   DiaSemana,
   Disponibilidade,

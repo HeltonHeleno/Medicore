@@ -9,7 +9,7 @@
 import * as esquemas from '@medicore/dominio/schemas/internacao';
 import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import { JANELAS_CORRECAO_H, POR_PAGINA } from '@medicore/dominio/config/limites';
-import { higienizacaoRefMin, parametro } from '@medicore/dominio/config/parametros';
+import { higienizacaoRefMin, parametro } from '@medicore/dominio/config/registro-parametros';
 import {
   departamentoDoSetor,
   ehSetorInternacao,

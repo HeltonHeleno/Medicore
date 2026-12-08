@@ -1,7 +1,7 @@
 /**
  * A7 (prazo e ordem da fila) e A8 (número do atendimento).
  */
-import { tempoAlvoMin } from '../config/parametros';
+import { tempoAlvoMin } from '../config/registro-parametros';
 import type { CorRisco } from '../types';
 import { dataDoInstante } from './datas';
 

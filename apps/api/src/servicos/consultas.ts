@@ -10,7 +10,7 @@ import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
 import { nomeDepartamento } from '@medicore/dominio/config/departamentos';
 import type { filtrosAgenda } from '@medicore/dominio/contrato/cadastros';
 import { LIMITE_AGENDA } from '@medicore/dominio/contrato/cadastros';
-import { parametro } from '@medicore/dominio/config/parametros';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { ErroConflito, ErroNaoEncontrado, type CodigoConflito } from '@medicore/dominio/erros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { DadosAgendamento } from '@medicore/dominio/schemas/consulta';
