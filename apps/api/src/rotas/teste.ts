@@ -14,6 +14,7 @@ import { deLinha, paraGravar } from '../banco/conversao';
 import * as e from '../banco/esquema';
 import { linhaAtendimento, linhaConsulta, semear } from '../banco/semear';
 import { paraBanco } from '../servicos/comum';
+import { esquecerParametros } from '../servicos/parametros';
 
 /** Nome da coleção no navegador → tabela. */
 const COLECOES: Record<string, PgTable> = {
@@ -79,6 +80,9 @@ export function rotasDeTeste(dono: Banco): FastifyPluginAsyncZod {
       // teste anterior no mesmo minuto simulado empurrava a do teste seguinte para fora da 1ª
       // página do histórico (o modo API roda um teste por vez; só o dono apaga a trilha).
       await dono.execute(sql`truncate ${e.auditoria}, ${e.auditoriaSelos}`);
+      // Fase 38: cada teste começa com os parâmetros no padrão.
+      await dono.execute(sql`truncate ${e.parametros}, ${e.parametrosHistorico}`);
+      esquecerParametros();
       await renovarSessoes(dono);
       return { agora: agora().toISOString(), contagens: contagens.contagens };
     });

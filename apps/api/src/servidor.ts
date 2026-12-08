@@ -30,6 +30,8 @@ import { rotasFarmacia } from './rotas/farmacia';
 import { rotasCid10 } from './rotas/cid10';
 import { rotasRelatorios } from './rotas/relatorios';
 import { rotasNotificacoes } from './rotas/notificacoes';
+import { rotasParametros } from './rotas/parametros';
+import { garantirParametros } from './servicos/parametros';
 import { carregarCid10 } from './banco/cid10';
 import { registrarTabelaCid, temTabelaCid } from '@medicore/dominio/utils/cid10-registro';
 import { rotasEstrutura } from './rotas/estrutura';
@@ -136,6 +138,13 @@ export async function criarServidor(dep: DependenciasServidor) {
   app.addHook('onRequest', async () => {
     if (!temTabelaCid()) await carregarCid();
   });
+  // Fase 38 (BL-50, R-CF2): os parâmetros em vigor, lidos do banco com cache de 30 s. Sem banco,
+  // ficam os últimos valores (ou os padrões): um parâmetro não derruba a requisição.
+  app.addHook('onRequest', async () =>
+    garantirParametros(dep.banco, () =>
+      app.log.warn('Parâmetros não recarregados: o banco não respondeu.'),
+    ),
+  );
   registrarGuarda(app, dep.banco);
   // Fase 29: as leituras sensíveis entram na auditoria antes de a resposta sair.
   registrarLeiturasSensiveis(app, dep.banco);
@@ -233,6 +242,7 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasSituacao(dep.banco));
       await v1.register(rotasRelatorios(dep.banco));
       await v1.register(rotasNotificacoes(dep.banco));
+      await v1.register(rotasParametros(dep.banco));
       if (dep.bancoDeTeste) await v1.register(rotasDeTeste(dep.bancoDeTeste));
       if (dep.rotinas) {
         await v1.register(
