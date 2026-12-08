@@ -80,7 +80,7 @@
 | 11 | BL-23 | CID-10 na internação e no desfecho da emergência — Fase 35 com o código pronto (tabela do DATASUS versionada, busca, principal e secundários, CID na alta, transferência e pedido de leito) | Próximo | M | Plano de operações | 🟨 |
 | 12 | BL-40 | Relatórios gerenciais com exportação — Fase 36 com o código pronto (leitos, emergência, farmácia, agenda e diagnósticos; CSV, XLSX e PDF) | Próximo | M | Plano de operações | 🟨 |
 | 13 | BL-44 | Notificações no sino do cabeçalho — Fase 37 com o código pronto (derivadas dos alertas, estoque, pedidos de leito e agenda; por perfil; lida por usuário; preferências) | Próximo | M | Plano de operações | 🟨 |
-| 14 | BL-50 | Tela de Configurações | Próximo | M | — | 🟨 |
+| 14 | BL-50 | Tela de Configurações — Fase 38 com o código pronto (18 parâmetros por grupo, faixa e ordem conferidas, histórico e auditoria, vale a partir da próxima operação; feriados, usuários, auditoria e estrutura reunidos) | Próximo | M | — | 🟨 |
 | 15 | BL-51 | Tela "Meu perfil" | Próximo | P | BL-02 | 🟨 |
 | 16 | BL-17 | Campo de data próprio (sempre `dd/mm/aaaa`) | Próximo | P | — | 🟨 |
 | — | BL-11, BL-12, BL-14, BL-15, BL-16, BL-21, BL-24, BL-31, BL-32, BL-34, BL-35, BL-36, BL-41, BL-45, BL-06 | Ver as áreas | Depois | — | — | 🟨 |
@@ -360,6 +360,15 @@ flowchart LR
 | **Esforço / horizonte** | P · Depois |
 | **Origem** | Fase 36 (BL-40.1) |
 
+### BL-38 — Retenção, segurança e duração nas Configurações
+| | |
+|---|---|
+| **O que é** | Levar para a tela de Configurações os parâmetros que ficaram de fora da Fase 38: os prazos de retenção (quando a rotina A15 for ligada em produção), um grupo "Segurança" (tempo da sessão, tentativas de login) e uma duração padrão de consulta para médicos novos |
+| **Por quê** | O BL-50.1 lista esses grupos, mas a retenção hoje não roda em produção, as regras de sessão e senha mudam com o BL-51 e a duração é de cada médico |
+| **Depende de** | BL-50, BL-51 |
+| **Esforço / horizonte** | P · Depois |
+| **Origem** | Fase 38 (BL-50.1) |
+
 ### BL-34 — Inventário com código de barras
 | | |
 |---|---|
@@ -509,4 +518,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 12/11/2026 | **Plano das melhorias:** o backlog inteiro foi detalhado em `PLANO_MELHORIAS_MEDICORE.md` (decisões D21–D66, processos por item, regras, riscos RS-19 a RS-27) e `PLANO_EXECUCAO_MELHORIAS.md` (Etapa 0, Fases 22–64 em 4 ondas, ~231 dias). Itens marcados 🟨. Os da Onda 4 começam por "seguir ou não" | Usuário |
 | 04/12/2026 | **Encerramento 1 (2.0.0):** a Onda 1 (BL-60, BL-05, BL-01 a BL-04) fecha com o código pronto. Os itens continuam 🟨 até o que depende de configuração e do jurídico: Deployment Checks e Sentry (BL-60, BL-05), publicar a API (BL-01), ZAP (BL-02), prazo da auditoria (BL-03), KMS, bucket, restauração no Cloud SQL e aprovação das minutas (BL-04). Lição: antecipar o BL-61 antes da Onda 2 | |
 | 07/12/2026 | **Fase 36:** novo item BL-37 (histórico de higienização), porque o relatório de leitos só consegue mostrar as higienizações em andamento | |
+| 08/12/2026 | **Fase 38:** novo item BL-38 (retenção, segurança e duração nas Configurações), o que do BL-50.1 ficou de fora | |
 | | | |
