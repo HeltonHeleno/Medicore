@@ -17,6 +17,7 @@ const b = tbl;
 export function useAcoesBloqueio(opcoes: {
   medicos?: readonly MedicoOpcao[];
   medicoFixo?: MedicoOpcao;
+  motivoPadrao?: string;
 }) {
   const perguntar = usePerguntar();
   const toast = useToast();
@@ -52,6 +53,7 @@ export function useAcoesBloqueio(opcoes: {
       medicos={opcoes.medicos}
       medicoFixo={doBloqueio || opcoes.medicoFixo}
       bloqueio={aberto?.bloqueio}
+      motivoPadrao={opcoes.motivoPadrao}
     />
   );
 

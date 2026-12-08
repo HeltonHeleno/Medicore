@@ -34,6 +34,8 @@ interface Props {
   /** Encurtar ou corrigir um bloqueio existente. */
   bloqueio?: BloqueioAgenda;
   aoSalvar?: () => void;
+  /** Fase 38 (BL-50.4): o motivo já escolhido num bloqueio novo (a aba Feriados usa "feriado"). */
+  motivoPadrao?: string;
 }
 
 interface Valores {
@@ -66,7 +68,7 @@ const iniciais = (props: Props): Valores => {
     horaDe: '',
     ate: hoje,
     horaAte: '',
-    motivo: 'ferias',
+    motivo: props.motivoPadrao ?? 'ferias',
     observacao: '',
   };
 };
