@@ -6,7 +6,7 @@ import { criarClienteAcesso } from '@medicore/dominio/cliente/acesso';
 import type { RespostaSessao } from '@medicore/dominio/contrato/acesso';
 import type * as L from '../acesso';
 import { transporte } from './cliente';
-import { aoTerminarSessao, definirCodigoSeguranca } from './rede';
+import { aoTerminarSessao, baseDaApi, definirCodigoSeguranca } from './rede';
 
 const c = criarClienteAcesso(transporte);
 
@@ -37,6 +37,10 @@ export const assinarSessao: typeof L.assinarSessao = (fn) => {
   ouvintes.add(fn);
   return () => void ouvintes.delete(fn);
 };
+
+/** A foto vem da API pelo mesmo endereço (cookie de primeira parte); `v` muda a cada troca. */
+export const urlDaFoto: typeof L.urlDaFoto = (fotoEm) =>
+  `${baseDaApi(import.meta.env.VITE_API_URL ?? '')}/perfil/foto?v=${encodeURIComponent(fotoEm)}`;
 
 export const carregarSessao: typeof L.carregarSessao = async () => {
   const s = await c.sessao();

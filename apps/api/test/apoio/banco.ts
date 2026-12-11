@@ -22,6 +22,8 @@ import {
   notificacoesPreferencias,
   parametros,
   parametrosHistorico,
+  mfaPendentes,
+  usuariosFotos,
   usuarios,
 } from '../../src/banco/esquema';
 import { migrar } from '../../src/banco/migrar';
@@ -95,6 +97,8 @@ export async function criarBancoDeTeste(): Promise<BancoDeTeste> {
         notificacoesPreferencias,
         parametros,
         parametrosHistorico,
+        mfaPendentes,
+        usuariosFotos,
         usuarios,
         perfisUsuario,
         sessoes,

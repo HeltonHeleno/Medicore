@@ -20,6 +20,8 @@ export const SERVICOS_DO_MODO_API = [
   'notificacoes',
   // Fase 38: parâmetros do sistema.
   'parametros',
+  // Fase 39: meu perfil.
+  'perfil',
   'atividades',
   'painel',
   'leitos',

@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 export type Tema = 'light' | 'dark';
 
 export const CHAVE_TEMA = 'medicore-tema';
+/** Fase 39 (BL-51.4): o tema salvo mudou fora do botão (preferência da conta ou "Meu perfil"). */
+export const EVENTO_TEMA = 'medicore-tema';
 
 function lerTemaSalvo(): Tema | null {
   try {
@@ -46,6 +48,13 @@ export function useTheme() {
     };
     mq.addEventListener('change', aoMudar);
     return () => mq.removeEventListener('change', aoMudar);
+  }, []);
+
+  // Fase 39: a preferência de tema mudou (outra tela gravou o tema salvo).
+  useEffect(() => {
+    const aoMudar = () => setTema(temaInicial());
+    window.addEventListener(EVENTO_TEMA, aoMudar);
+    return () => window.removeEventListener(EVENTO_TEMA, aoMudar);
   }, []);
 
   const alternarTema = useCallback(() => {

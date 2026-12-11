@@ -15,6 +15,7 @@ import { nomesPerfis } from '@medicore/dominio/i18n/pt-BR/perfis';
 import type { Usuario } from '@medicore/dominio/types';
 import { hojeNoFuso } from '@medicore/dominio/utils/datas';
 import { useAsync, type EstadoAsync } from './useAsync';
+import { urlDaFoto } from '../services/acesso';
 import { useSessao } from './useSessao';
 import { useColecao } from './useColecao';
 import { useAgenda } from './useDados';
@@ -27,9 +28,16 @@ export function useUsuario(): EstadoAsync<Usuario> {
   const sessao = useSessao();
   const simulado = useAsync(api.getUsuario);
   if (!sessao) return simulado;
-  const { nome, perfis } = sessao.usuario;
+  const { nome, perfis, nomeExibicao, fotoEm } = sessao.usuario;
+  // Fase 39 (BL-51.1): o nome de exibição e a foto escolhidos em "Meu perfil".
+  const tratamento = nomeExibicao ?? nome;
   return {
-    data: { nome, tratamento: nome, cargo: perfis.map((p) => nomesPerfis[p]).join(', ') },
+    data: {
+      nome,
+      tratamento,
+      cargo: perfis.map((p) => nomesPerfis[p]).join(', '),
+      ...(fotoEm ? { avatarUrl: urlDaFoto(fotoEm) } : {}),
+    },
     carregando: false,
     erro: null,
     recarregar: simulado.recarregar,

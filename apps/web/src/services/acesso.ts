@@ -23,6 +23,8 @@ export const assinarSessao =
   (_aoMudar: () => void): (() => void) =>
   () => {};
 export const carregarSessao = async (): Promise<RespostaSessao | null> => null;
+/** Fase 39 (BL-51.1): o endereço da foto da conta (sem login, não há foto). */
+export const urlDaFoto = (_fotoEm: string): string | undefined => undefined;
 
 const semLogin = async (): Promise<never> => {
   throw new Error('Sem login no modo navegador.');

@@ -187,6 +187,59 @@
                         },
                         "demonstracao": {
                           "type": "boolean"
+                        },
+                        "nomeExibicao": {
+                          "type": "string"
+                        },
+                        "fotoEm": {
+                          "type": "string"
+                        },
+                        "preferencias": {
+                          "type": "object",
+                          "properties": {
+                            "tema": {
+                              "type": "string",
+                              "enum": [
+                                "sistema",
+                                "claro",
+                                "escuro"
+                              ]
+                            },
+                            "paginaInicial": {
+                              "type": "string",
+                              "enum": [
+                                "/",
+                                "/pacientes",
+                                "/medicos",
+                                "/consultas",
+                                "/leitos",
+                                "/emergencia",
+                                "/farmacia",
+                                "/relatorios",
+                                "/notificacoes"
+                              ]
+                            },
+                            "densidade": {
+                              "type": "string",
+                              "enum": [
+                                "confortavel",
+                                "compacta"
+                              ]
+                            },
+                            "idioma": {
+                              "type": "string",
+                              "enum": [
+                                "pt-BR"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tema",
+                            "paginaInicial",
+                            "densidade",
+                            "idioma"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -299,6 +352,59 @@
                         },
                         "demonstracao": {
                           "type": "boolean"
+                        },
+                        "nomeExibicao": {
+                          "type": "string"
+                        },
+                        "fotoEm": {
+                          "type": "string"
+                        },
+                        "preferencias": {
+                          "type": "object",
+                          "properties": {
+                            "tema": {
+                              "type": "string",
+                              "enum": [
+                                "sistema",
+                                "claro",
+                                "escuro"
+                              ]
+                            },
+                            "paginaInicial": {
+                              "type": "string",
+                              "enum": [
+                                "/",
+                                "/pacientes",
+                                "/medicos",
+                                "/consultas",
+                                "/leitos",
+                                "/emergencia",
+                                "/farmacia",
+                                "/relatorios",
+                                "/notificacoes"
+                              ]
+                            },
+                            "densidade": {
+                              "type": "string",
+                              "enum": [
+                                "confortavel",
+                                "compacta"
+                              ]
+                            },
+                            "idioma": {
+                              "type": "string",
+                              "enum": [
+                                "pt-BR"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tema",
+                            "paginaInicial",
+                            "densidade",
+                            "idioma"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -413,6 +519,59 @@
                         },
                         "demonstracao": {
                           "type": "boolean"
+                        },
+                        "nomeExibicao": {
+                          "type": "string"
+                        },
+                        "fotoEm": {
+                          "type": "string"
+                        },
+                        "preferencias": {
+                          "type": "object",
+                          "properties": {
+                            "tema": {
+                              "type": "string",
+                              "enum": [
+                                "sistema",
+                                "claro",
+                                "escuro"
+                              ]
+                            },
+                            "paginaInicial": {
+                              "type": "string",
+                              "enum": [
+                                "/",
+                                "/pacientes",
+                                "/medicos",
+                                "/consultas",
+                                "/leitos",
+                                "/emergencia",
+                                "/farmacia",
+                                "/relatorios",
+                                "/notificacoes"
+                              ]
+                            },
+                            "densidade": {
+                              "type": "string",
+                              "enum": [
+                                "confortavel",
+                                "compacta"
+                              ]
+                            },
+                            "idioma": {
+                              "type": "string",
+                              "enum": [
+                                "pt-BR"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tema",
+                            "paginaInicial",
+                            "densidade",
+                            "idioma"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -519,6 +678,59 @@
                         },
                         "demonstracao": {
                           "type": "boolean"
+                        },
+                        "nomeExibicao": {
+                          "type": "string"
+                        },
+                        "fotoEm": {
+                          "type": "string"
+                        },
+                        "preferencias": {
+                          "type": "object",
+                          "properties": {
+                            "tema": {
+                              "type": "string",
+                              "enum": [
+                                "sistema",
+                                "claro",
+                                "escuro"
+                              ]
+                            },
+                            "paginaInicial": {
+                              "type": "string",
+                              "enum": [
+                                "/",
+                                "/pacientes",
+                                "/medicos",
+                                "/consultas",
+                                "/leitos",
+                                "/emergencia",
+                                "/farmacia",
+                                "/relatorios",
+                                "/notificacoes"
+                              ]
+                            },
+                            "densidade": {
+                              "type": "string",
+                              "enum": [
+                                "confortavel",
+                                "compacta"
+                              ]
+                            },
+                            "idioma": {
+                              "type": "string",
+                              "enum": [
+                                "pt-BR"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tema",
+                            "paginaInicial",
+                            "densidade",
+                            "idioma"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -658,6 +870,59 @@
                         },
                         "demonstracao": {
                           "type": "boolean"
+                        },
+                        "nomeExibicao": {
+                          "type": "string"
+                        },
+                        "fotoEm": {
+                          "type": "string"
+                        },
+                        "preferencias": {
+                          "type": "object",
+                          "properties": {
+                            "tema": {
+                              "type": "string",
+                              "enum": [
+                                "sistema",
+                                "claro",
+                                "escuro"
+                              ]
+                            },
+                            "paginaInicial": {
+                              "type": "string",
+                              "enum": [
+                                "/",
+                                "/pacientes",
+                                "/medicos",
+                                "/consultas",
+                                "/leitos",
+                                "/emergencia",
+                                "/farmacia",
+                                "/relatorios",
+                                "/notificacoes"
+                              ]
+                            },
+                            "densidade": {
+                              "type": "string",
+                              "enum": [
+                                "confortavel",
+                                "compacta"
+                              ]
+                            },
+                            "idioma": {
+                              "type": "string",
+                              "enum": [
+                                "pt-BR"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tema",
+                            "paginaInicial",
+                            "densidade",
+                            "idioma"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -830,6 +1095,59 @@
                         },
                         "demonstracao": {
                           "type": "boolean"
+                        },
+                        "nomeExibicao": {
+                          "type": "string"
+                        },
+                        "fotoEm": {
+                          "type": "string"
+                        },
+                        "preferencias": {
+                          "type": "object",
+                          "properties": {
+                            "tema": {
+                              "type": "string",
+                              "enum": [
+                                "sistema",
+                                "claro",
+                                "escuro"
+                              ]
+                            },
+                            "paginaInicial": {
+                              "type": "string",
+                              "enum": [
+                                "/",
+                                "/pacientes",
+                                "/medicos",
+                                "/consultas",
+                                "/leitos",
+                                "/emergencia",
+                                "/farmacia",
+                                "/relatorios",
+                                "/notificacoes"
+                              ]
+                            },
+                            "densidade": {
+                              "type": "string",
+                              "enum": [
+                                "confortavel",
+                                "compacta"
+                              ]
+                            },
+                            "idioma": {
+                              "type": "string",
+                              "enum": [
+                                "pt-BR"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "tema",
+                            "paginaInicial",
+                            "densidade",
+                            "idioma"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -40315,6 +40633,1178 @@
                   },
                   "required": [
                     "itens"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil": {
+      "get": {
+        "summary": "BL-51.1: o perfil da própria conta",
+        "tags": [
+          "perfil"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeExibicao": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "fotoEm": {
+                      "type": "string"
+                    },
+                    "perfis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "administrador",
+                          "recepcao",
+                          "enfermagem",
+                          "medico",
+                          "nir",
+                          "farmacia",
+                          "gestao"
+                        ]
+                      }
+                    },
+                    "mfaAtivo": {
+                      "type": "boolean"
+                    },
+                    "mfaExigido": {
+                      "type": "boolean"
+                    },
+                    "codigosRestantes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "demonstracao": {
+                      "type": "boolean"
+                    },
+                    "preferencias": {
+                      "type": "object",
+                      "properties": {
+                        "tema": {
+                          "type": "string",
+                          "enum": [
+                            "sistema",
+                            "claro",
+                            "escuro"
+                          ]
+                        },
+                        "paginaInicial": {
+                          "type": "string",
+                          "enum": [
+                            "/",
+                            "/pacientes",
+                            "/medicos",
+                            "/consultas",
+                            "/leitos",
+                            "/emergencia",
+                            "/farmacia",
+                            "/relatorios",
+                            "/notificacoes"
+                          ]
+                        },
+                        "densidade": {
+                          "type": "string",
+                          "enum": [
+                            "confortavel",
+                            "compacta"
+                          ]
+                        },
+                        "idioma": {
+                          "type": "string",
+                          "enum": [
+                            "pt-BR"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tema",
+                        "paginaInicial",
+                        "densidade",
+                        "idioma"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "perfis",
+                    "mfaAtivo",
+                    "mfaExigido",
+                    "codigosRestantes",
+                    "demonstracao",
+                    "preferencias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "BL-51.1: nome de exibição e telefone (nome do cadastro e e-mail, só o Administrador)",
+        "tags": [
+          "perfil"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nomeExibicao": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "telefone": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nomeExibicao",
+                  "telefone"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeExibicao": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "fotoEm": {
+                      "type": "string"
+                    },
+                    "perfis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "administrador",
+                          "recepcao",
+                          "enfermagem",
+                          "medico",
+                          "nir",
+                          "farmacia",
+                          "gestao"
+                        ]
+                      }
+                    },
+                    "mfaAtivo": {
+                      "type": "boolean"
+                    },
+                    "mfaExigido": {
+                      "type": "boolean"
+                    },
+                    "codigosRestantes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "demonstracao": {
+                      "type": "boolean"
+                    },
+                    "preferencias": {
+                      "type": "object",
+                      "properties": {
+                        "tema": {
+                          "type": "string",
+                          "enum": [
+                            "sistema",
+                            "claro",
+                            "escuro"
+                          ]
+                        },
+                        "paginaInicial": {
+                          "type": "string",
+                          "enum": [
+                            "/",
+                            "/pacientes",
+                            "/medicos",
+                            "/consultas",
+                            "/leitos",
+                            "/emergencia",
+                            "/farmacia",
+                            "/relatorios",
+                            "/notificacoes"
+                          ]
+                        },
+                        "densidade": {
+                          "type": "string",
+                          "enum": [
+                            "confortavel",
+                            "compacta"
+                          ]
+                        },
+                        "idioma": {
+                          "type": "string",
+                          "enum": [
+                            "pt-BR"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tema",
+                        "paginaInicial",
+                        "densidade",
+                        "idioma"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "perfis",
+                    "mfaAtivo",
+                    "mfaExigido",
+                    "codigosRestantes",
+                    "demonstracao",
+                    "preferencias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/foto": {
+      "get": {
+        "summary": "A foto da própria conta (imagem); 404 sem foto",
+        "tags": [
+          "perfil"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "v",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      },
+      "put": {
+        "summary": "BL-51.1: troca a foto (imagem já reduzida pelo navegador)",
+        "tags": [
+          "perfil"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "foto": {
+                    "type": "string",
+                    "maxLength": 300000,
+                    "pattern": "^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+                  }
+                },
+                "required": [
+                  "foto"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeExibicao": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "fotoEm": {
+                      "type": "string"
+                    },
+                    "perfis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "administrador",
+                          "recepcao",
+                          "enfermagem",
+                          "medico",
+                          "nir",
+                          "farmacia",
+                          "gestao"
+                        ]
+                      }
+                    },
+                    "mfaAtivo": {
+                      "type": "boolean"
+                    },
+                    "mfaExigido": {
+                      "type": "boolean"
+                    },
+                    "codigosRestantes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "demonstracao": {
+                      "type": "boolean"
+                    },
+                    "preferencias": {
+                      "type": "object",
+                      "properties": {
+                        "tema": {
+                          "type": "string",
+                          "enum": [
+                            "sistema",
+                            "claro",
+                            "escuro"
+                          ]
+                        },
+                        "paginaInicial": {
+                          "type": "string",
+                          "enum": [
+                            "/",
+                            "/pacientes",
+                            "/medicos",
+                            "/consultas",
+                            "/leitos",
+                            "/emergencia",
+                            "/farmacia",
+                            "/relatorios",
+                            "/notificacoes"
+                          ]
+                        },
+                        "densidade": {
+                          "type": "string",
+                          "enum": [
+                            "confortavel",
+                            "compacta"
+                          ]
+                        },
+                        "idioma": {
+                          "type": "string",
+                          "enum": [
+                            "pt-BR"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tema",
+                        "paginaInicial",
+                        "densidade",
+                        "idioma"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "perfis",
+                    "mfaAtivo",
+                    "mfaExigido",
+                    "codigosRestantes",
+                    "demonstracao",
+                    "preferencias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "BL-51.1: remove a foto",
+        "tags": [
+          "perfil"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeExibicao": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "fotoEm": {
+                      "type": "string"
+                    },
+                    "perfis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "administrador",
+                          "recepcao",
+                          "enfermagem",
+                          "medico",
+                          "nir",
+                          "farmacia",
+                          "gestao"
+                        ]
+                      }
+                    },
+                    "mfaAtivo": {
+                      "type": "boolean"
+                    },
+                    "mfaExigido": {
+                      "type": "boolean"
+                    },
+                    "codigosRestantes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "demonstracao": {
+                      "type": "boolean"
+                    },
+                    "preferencias": {
+                      "type": "object",
+                      "properties": {
+                        "tema": {
+                          "type": "string",
+                          "enum": [
+                            "sistema",
+                            "claro",
+                            "escuro"
+                          ]
+                        },
+                        "paginaInicial": {
+                          "type": "string",
+                          "enum": [
+                            "/",
+                            "/pacientes",
+                            "/medicos",
+                            "/consultas",
+                            "/leitos",
+                            "/emergencia",
+                            "/farmacia",
+                            "/relatorios",
+                            "/notificacoes"
+                          ]
+                        },
+                        "densidade": {
+                          "type": "string",
+                          "enum": [
+                            "confortavel",
+                            "compacta"
+                          ]
+                        },
+                        "idioma": {
+                          "type": "string",
+                          "enum": [
+                            "pt-BR"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tema",
+                        "paginaInicial",
+                        "densidade",
+                        "idioma"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "perfis",
+                    "mfaAtivo",
+                    "mfaExigido",
+                    "codigosRestantes",
+                    "demonstracao",
+                    "preferencias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/senha": {
+      "post": {
+        "summary": "BL-51.2: troca a senha (confere a atual; R-AU1) e encerra as outras sessões da conta",
+        "tags": [
+          "perfil"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "senhaAtual": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  },
+                  "senhaNova": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "senhaAtual",
+                  "senhaNova"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "encerradas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "encerradas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/mfa/iniciar": {
+      "post": {
+        "summary": "BL-51.3: segredo novo do MFA (pendente até o primeiro código); pede a senha",
+        "tags": [
+          "perfil"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "senhaAtual": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "senhaAtual"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "segredo": {
+                      "type": "string"
+                    },
+                    "qrSvg": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "segredo",
+                    "qrSvg"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/mfa/concluir": {
+      "post": {
+        "summary": "BL-51.3: o primeiro código liga o segredo novo e devolve os códigos de recuperação",
+        "tags": [
+          "perfil"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codigo": {
+                    "type": "string",
+                    "minLength": 6,
+                    "maxLength": 10
+                  }
+                },
+                "required": [
+                  "codigo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "codigos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/mfa/codigos": {
+      "post": {
+        "summary": "BL-51.3: códigos de recuperação novos (os anteriores deixam de valer)",
+        "tags": [
+          "perfil"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "senhaAtual": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "senhaAtual"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "codigos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/mfa/desligar": {
+      "post": {
+        "summary": "BL-51.3: desliga o MFA (só se o perfil não exigir, R-AU2)",
+        "tags": [
+          "perfil"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "senhaAtual": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "senhaAtual"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "nomeExibicao": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "telefone": {
+                      "type": "string"
+                    },
+                    "fotoEm": {
+                      "type": "string"
+                    },
+                    "perfis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "administrador",
+                          "recepcao",
+                          "enfermagem",
+                          "medico",
+                          "nir",
+                          "farmacia",
+                          "gestao"
+                        ]
+                      }
+                    },
+                    "mfaAtivo": {
+                      "type": "boolean"
+                    },
+                    "mfaExigido": {
+                      "type": "boolean"
+                    },
+                    "codigosRestantes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "demonstracao": {
+                      "type": "boolean"
+                    },
+                    "preferencias": {
+                      "type": "object",
+                      "properties": {
+                        "tema": {
+                          "type": "string",
+                          "enum": [
+                            "sistema",
+                            "claro",
+                            "escuro"
+                          ]
+                        },
+                        "paginaInicial": {
+                          "type": "string",
+                          "enum": [
+                            "/",
+                            "/pacientes",
+                            "/medicos",
+                            "/consultas",
+                            "/leitos",
+                            "/emergencia",
+                            "/farmacia",
+                            "/relatorios",
+                            "/notificacoes"
+                          ]
+                        },
+                        "densidade": {
+                          "type": "string",
+                          "enum": [
+                            "confortavel",
+                            "compacta"
+                          ]
+                        },
+                        "idioma": {
+                          "type": "string",
+                          "enum": [
+                            "pt-BR"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "tema",
+                        "paginaInicial",
+                        "densidade",
+                        "idioma"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "perfis",
+                    "mfaAtivo",
+                    "mfaExigido",
+                    "codigosRestantes",
+                    "demonstracao",
+                    "preferencias"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/sessoes": {
+      "get": {
+        "summary": "BL-51.3: as sessões abertas da conta, com o dispositivo e o último uso",
+        "tags": [
+          "perfil"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "dispositivo": {
+                            "type": "string"
+                          },
+                          "criadaEm": {
+                            "type": "string"
+                          },
+                          "ultimoUsoEm": {
+                            "type": "string"
+                          },
+                          "atual": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "dispositivo",
+                          "criadaEm",
+                          "ultimoUsoEm",
+                          "atual"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "itens"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/sessoes/{id}": {
+      "delete": {
+        "summary": "BL-51.3: encerra uma sessão da conta (a atual sai por \"Sair\")",
+        "tags": [
+          "perfil"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/sessoes/encerrar-outras": {
+      "post": {
+        "summary": "BL-51.3: encerra todas as outras sessões da conta",
+        "tags": [
+          "perfil"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "encerradas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "encerradas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/perfil/preferencias": {
+      "put": {
+        "summary": "BL-51.4: tema, página inicial, densidade e idioma (valem em outro navegador)",
+        "tags": [
+          "perfil"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tema": {
+                    "type": "string",
+                    "enum": [
+                      "sistema",
+                      "claro",
+                      "escuro"
+                    ]
+                  },
+                  "paginaInicial": {
+                    "type": "string",
+                    "enum": [
+                      "/",
+                      "/pacientes",
+                      "/medicos",
+                      "/consultas",
+                      "/leitos",
+                      "/emergencia",
+                      "/farmacia",
+                      "/relatorios",
+                      "/notificacoes"
+                    ]
+                  },
+                  "densidade": {
+                    "type": "string",
+                    "enum": [
+                      "confortavel",
+                      "compacta"
+                    ]
+                  },
+                  "idioma": {
+                    "type": "string",
+                    "enum": [
+                      "pt-BR"
+                    ]
+                  }
+                },
+                "required": [
+                  "tema",
+                  "paginaInicial",
+                  "densidade",
+                  "idioma"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tema": {
+                      "type": "string",
+                      "enum": [
+                        "sistema",
+                        "claro",
+                        "escuro"
+                      ]
+                    },
+                    "paginaInicial": {
+                      "type": "string",
+                      "enum": [
+                        "/",
+                        "/pacientes",
+                        "/medicos",
+                        "/consultas",
+                        "/leitos",
+                        "/emergencia",
+                        "/farmacia",
+                        "/relatorios",
+                        "/notificacoes"
+                      ]
+                    },
+                    "densidade": {
+                      "type": "string",
+                      "enum": [
+                        "confortavel",
+                        "compacta"
+                      ]
+                    },
+                    "idioma": {
+                      "type": "string",
+                      "enum": [
+                        "pt-BR"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "tema",
+                    "paginaInicial",
+                    "densidade",
+                    "idioma"
                   ],
                   "additionalProperties": false
                 }

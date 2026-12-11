@@ -11,7 +11,8 @@ function iniciais(nome: string) {
   const partes = nome
     .replace(/^(Dra?\.)\s+/i, '')
     .split(/\s+/)
-    .filter(Boolean);
+    // Fase 39: palavras sem letra no começo ("(demonstração)") não viram inicial.
+    .filter((p) => /^\p{L}/u.test(p));
   return partes
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())

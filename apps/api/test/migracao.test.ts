@@ -41,6 +41,7 @@ describe('migrações', () => {
       'lotes',
       'medicamentos',
       'medicos',
+      'mfa_pendentes',
       'movimentacoes',
       'notificacoes_lidas',
       'notificacoes_preferencias',
@@ -55,6 +56,7 @@ describe('migrações', () => {
       'solicitacoes',
       'tentativas_login',
       'usuarios',
+      'usuarios_fotos',
     ]);
   });
 
@@ -64,7 +66,7 @@ describe('migrações', () => {
     await migrar(b.urlDono);
     const depois = await linhas(sql`select count(*)::int as n from drizzle.__drizzle_migrations`);
     expect(depois).toEqual(antes);
-    expect(antes[0]!.n).toBe(14); // 0000 a 0013 (… CID-10, notificações, parâmetros)
+    expect(antes[0]!.n).toBe(15); // 0000 a 0014 (… notificações, parâmetros, perfil)
   });
 
   it('a migração 0001 cria o EXCLUDE, o papel da aplicação e a colação pt-BR', async () => {

@@ -16,6 +16,7 @@ import {
   ErroNaoEncontrado,
   ErroValidacao,
 } from '@medicore/dominio/erros';
+import { normalizarPreferencias, type Preferencias } from '@medicore/dominio/config/preferencias';
 import { ta } from '@medicore/dominio/i18n/pt-BR/acesso';
 import { to } from '@medicore/dominio/i18n/pt-BR/operacoes';
 import { ehPerfil, exigeMfa, PERFIS, type Perfil } from '@medicore/dominio/permissoes';
@@ -73,6 +74,10 @@ export interface UsuarioSessao {
   medicoId?: string;
   mfaAtivo: boolean;
   demonstracao: boolean;
+  /** Fase 39 (BL-51): nome de exibição, versão da foto e preferências da conta. */
+  nomeExibicao?: string;
+  fotoEm?: string;
+  preferencias?: Preferencias;
 }
 
 export interface Sessao {
@@ -92,11 +97,11 @@ export interface RespostaSessao {
 
 const momento = () => agora().toISOString();
 const ms = (iso: string | null | undefined) => (iso ? new Date(iso).getTime() : 0);
-const emailNormal = (email: string) => email.trim().toLowerCase();
+export const emailNormal = (email: string) => email.trim().toLowerCase();
 
-type LinhaUsuario = typeof usuarios.$inferSelect;
+export type LinhaUsuario = typeof usuarios.$inferSelect;
 
-async function perfisDe(banco: Banco, ids: string[]): Promise<Map<string, Perfil[]>> {
+export async function perfisDe(banco: Banco, ids: string[]): Promise<Map<string, Perfil[]>> {
   const mapa = new Map<string, Perfil[]>(ids.map((id) => [id, []]));
   if (!ids.length) return mapa;
   const linhas = await banco
@@ -108,7 +113,7 @@ async function perfisDe(banco: Banco, ids: string[]): Promise<Map<string, Perfil
   return mapa;
 }
 
-const paraUsuarioSessao = (u: LinhaUsuario, perfis: Perfil[]): UsuarioSessao => ({
+export const paraUsuarioSessao = (u: LinhaUsuario, perfis: Perfil[]): UsuarioSessao => ({
   id: u.id,
   nome: u.nome,
   email: u.email,
@@ -116,6 +121,9 @@ const paraUsuarioSessao = (u: LinhaUsuario, perfis: Perfil[]): UsuarioSessao => 
   ...(u.medicoId ? { medicoId: u.medicoId } : {}),
   mfaAtivo: u.mfaAtivo,
   demonstracao: u.demonstracao,
+  ...(u.nomeExibicao ? { nomeExibicao: u.nomeExibicao } : {}),
+  ...(u.fotoEm ? { fotoEm: new Date(u.fotoEm).toISOString() } : {}),
+  preferencias: normalizarPreferencias(u.preferencias),
 });
 
 export function respostaDaSessao(s: Sessao, expiraEm: string): RespostaSessao {
@@ -129,6 +137,11 @@ export function respostaDaSessao(s: Sessao, expiraEm: string): RespostaSessao {
 }
 
 // ─────────── sessões ───────────
+
+/** Fase 39 (BL-51.3): o dispositivo da sessão recém-criada ("Chrome no Windows"). */
+export async function marcarDispositivo(banco: Banco, sessaoId: string, dispositivo: string) {
+  await banco.update(sessoes).set({ dispositivo }).where(eq(sessoes.id, sessaoId));
+}
 
 async function criarSessao(
   banco: Banco,
@@ -209,14 +222,14 @@ export async function encerrarSessoesDoUsuario(banco: Banco, usuarioId: string):
 
 // ─────────── entrar (BL-02.1) ───────────
 
-async function conferirBloqueio(banco: Banco, email: string): Promise<void> {
+export async function conferirBloqueio(banco: Banco, email: string): Promise<void> {
   const [t] = await banco.select().from(tentativasLogin).where(eq(tentativasLogin.email, email));
   const ate = ms(t?.bloqueadoAte ? new Date(t.bloqueadoAte).toISOString() : null);
   const falta = ate - agora().getTime();
   if (falta > 0) throw new ErroLimite(Math.ceil(falta / 1000));
 }
 
-async function registrarFalha(banco: Banco, email: string): Promise<void> {
+export async function registrarFalha(banco: Banco, email: string): Promise<void> {
   const [t] = await banco.select().from(tentativasLogin).where(eq(tentativasLogin.email, email));
   const falhas = (t?.falhas ?? 0) + 1;
   const regra = BLOQUEIOS.find((b) => falhas >= b.falhas);
@@ -233,7 +246,7 @@ async function registrarFalha(banco: Banco, email: string): Promise<void> {
   if (bloqueadoAte) throw new ErroLimite(Math.ceil(regra!.ms / 1000));
 }
 
-const limparFalhas = (banco: Banco, email: string) =>
+export const limparFalhas = (banco: Banco, email: string) =>
   banco.delete(tentativasLogin).where(eq(tentativasLogin.email, email));
 
 async function usuarioPorEmail(banco: Banco, email: string) {
@@ -264,7 +277,8 @@ export async function entrar(banco: Banco, emailDigitado: string, senha: string)
   }
   await limparFalhas(banco, email);
   const u = paraUsuarioSessao(achado.linha, achado.perfis);
-  return criarSessao(banco, u, exigeMfa(u.perfis) ? 'mfa' : 'ativa');
+  // Fase 39 (BL-51.3): quem ligou o MFA por conta própria também passa pelo código.
+  return criarSessao(banco, u, exigeMfa(u.perfis) || u.mfaAtivo ? 'mfa' : 'ativa');
 }
 
 /** Contas de demonstração: um usuário por perfil e a "equipe completa" (todos os perfis). */

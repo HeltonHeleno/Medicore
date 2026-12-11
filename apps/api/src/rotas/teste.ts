@@ -76,6 +76,13 @@ export function rotasDeTeste(dono: Banco): FastifyPluginAsyncZod {
       acertarRelogio(req.body.agora);
       const contagens = await semear(dono, { substituir: true, momento: agora() });
       await dono.execute(sql`truncate ${e.rotinas}`);
+      // Fase 39 (antes de limpar a trilha): as contas de demonstração voltam sem foto, nome de
+      // exibição e preferências.
+      await dono.execute(sql`truncate ${e.usuariosFotos}, ${e.mfaPendentes}`);
+      await dono
+        .update(e.usuarios)
+        .set({ nomeExibicao: null, telefone: null, fotoEm: null, preferencias: {} })
+        .where(sql`${e.usuarios.demonstracao}`);
       // Fase 31: cada teste começa com a trilha vazia. A semeadura não grava trilha, mas a de um
       // teste anterior no mesmo minuto simulado empurrava a do teste seguinte para fora da 1ª
       // página do histórico (o modo API roda um teste por vez; só o dono apaga a trilha).
@@ -86,7 +93,12 @@ export function rotasDeTeste(dono: Banco): FastifyPluginAsyncZod {
         sql`truncate ${e.parametros}, ${e.parametrosHistorico}, ${e.notificacoesLidas}, ${e.notificacoesPreferencias}`,
       );
       esquecerParametros();
-      await renovarSessoes(dono);
+      // Fase 39: o teste entra depois do reinício; as sessões dos testes anteriores (as mesmas
+      // contas de demonstração) não aparecem na lista de "Meu perfil" deste.
+      await dono
+        .update(e.sessoes)
+        .set({ encerradaEm: agora().toISOString() })
+        .where(sql`${e.sessoes.encerradaEm} is null`);
       return { agora: agora().toISOString(), contagens: contagens.contagens };
     });
 

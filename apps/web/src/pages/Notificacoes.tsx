@@ -4,81 +4,24 @@
  * alta prioridade chegam sempre). A Fase 39 leva as preferências também para "Meu perfil".
  */
 import { tn } from '@medicore/dominio/i18n/pt-BR/notificacoes';
-import type { GrupoNotificacao } from '@medicore/dominio/types';
 import { gruposDosPerfis } from '@medicore/dominio/utils/notificacoes';
 import { GRUPOS_NOTIFICACAO } from '@medicore/dominio/types/notificacao';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { CheckCheck } from 'lucide-react';
-import { useState } from 'react';
 import { ItemNotificacao } from '../components/notificacoes/ItemNotificacao';
+import { PreferenciasNotificacoes } from '../components/notificacoes/PreferenciasNotificacoes';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState, ErrorState } from '../components/ui/EmptyState';
-import { Checkbox } from '../components/ui/form/Checkbox';
 import { CabecalhoPagina } from '../components/ui/lista/CabecalhoPagina';
 import { PriorityBadge } from '../components/ui/PriorityBadge';
 import { SkeletonLinhas } from '../components/ui/Skeleton';
-import { useAsync } from '../hooks/useAsync';
 import { useFiltrosUrl } from '../hooks/useFiltrosUrl';
 import { avisarMudancaNotificacoes, useNotificacoes } from '../hooks/useNotificacoes';
 import { useSessao } from '../hooks/useSessao';
 import { useToast } from '../hooks/useToast';
 import { COM_LOGIN } from '../services/acesso';
-import { marcarLidas, obterPreferencias, salvarPreferencias } from '../services/notificacoes';
-
-function Preferencias({ grupos }: { grupos: GrupoNotificacao[] }) {
-  const toast = useToast();
-  const salvas = useAsync(() => obterPreferencias(), []);
-  const [editados, setDesligados] = useState<GrupoNotificacao[] | null>(null);
-  const [salvando, setSalvando] = useState(false);
-  // Até a pessoa mexer, valem as salvas.
-  const desligados = editados ?? salvas.data?.desligados ?? null;
-
-  const salvar = async () => {
-    setSalvando(true);
-    try {
-      await salvarPreferencias({ desligados: desligados ?? [] });
-      avisarMudancaNotificacoes();
-      toast.sucesso(tn.preferencias.salvas);
-    } finally {
-      setSalvando(false);
-    }
-  };
-
-  return (
-    <Card titulo={tn.preferencias.titulo}>
-      <p className="mb-3 text-[13.5px] text-text-muted">{tn.preferencias.descricao}</p>
-      {grupos.length === 0 ? (
-        <p className="text-[14px] text-text-muted">{tn.preferencias.semGrupos}</p>
-      ) : desligados === null ? (
-        <div aria-busy="true">
-          <SkeletonLinhas linhas={3} />
-        </div>
-      ) : (
-        <>
-          <ul className="space-y-2">
-            {grupos.map((g) => (
-              <li key={g}>
-                <Checkbox
-                  rotulo={tn.preferencias.grupoRotulo(tn.grupos[g])}
-                  checked={!desligados.includes(g)}
-                  onChange={(e) =>
-                    setDesligados(
-                      e.target.checked ? desligados.filter((x) => x !== g) : [...desligados, g],
-                    )
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-          <Button className="mt-4" onClick={() => void salvar()} disabled={salvando}>
-            {tn.preferencias.salvar}
-          </Button>
-        </>
-      )}
-    </Card>
-  );
-}
+import { marcarLidas } from '../services/notificacoes';
 
 export default function Notificacoes() {
   const sessao = useSessao();
@@ -172,7 +115,7 @@ export default function Notificacoes() {
             </ul>
           )}
         </Card>
-        <Preferencias grupos={grupos} />
+        <PreferenciasNotificacoes grupos={grupos} />
       </div>
     </>
   );

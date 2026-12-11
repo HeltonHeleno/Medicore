@@ -551,6 +551,13 @@ export const usuarios = pgTable(
     ultimoAcessoEm: instante(),
     /** Conta de demonstração (entra sem senha, só nos ambientes de demonstração e teste). */
     demonstracao: boolean().notNull().default(false),
+    // Fase 39 (BL-51): o que o próprio usuário muda em "Meu perfil".
+    nomeExibicao: text(),
+    /** Cifrado (Fase 30), sem índice: ninguém busca usuário por telefone. */
+    telefone: text(),
+    /** Versão da foto (a imagem fica em `usuarios_fotos`, fora da trilha). */
+    fotoEm: instante(),
+    preferencias: jsonb().$type<Record<string, unknown>>().notNull().default({}),
   },
   (t) => [uniqueIndex('usuarios_email_unico').on(sql`lower(${t.email})`)],
 );
@@ -582,6 +589,8 @@ export const sessoes = pgTable(
     /** Expiração absoluta (12 h; 5 min na etapa `mfa`). */
     expiraEm: instante().notNull(),
     encerradaEm: instante(),
+    /** Fase 39 (BL-51.3): "Chrome no Windows" (só o resumo do User-Agent). */
+    dispositivo: text(),
   },
   (t) => [index('sessoes_usuario').on(t.usuarioId)],
 );
@@ -806,3 +815,29 @@ export const parametrosHistorico = pgTable(
   },
   (t) => [index('parametros_historico_chave_em').on(t.chave, t.em)],
 );
+
+// ─────────── Fase 39 (BL-51): foto e troca do segundo fator ───────────
+
+/**
+ * A foto do usuário (já reduzida pelo navegador). Fora da trilha da auditoria: a troca aparece na
+ * trilha pela coluna `usuarios.foto_em`, sem copiar a imagem para cada registro.
+ */
+export const usuariosFotos = pgTable('usuarios_fotos', {
+  usuarioId: text()
+    .primaryKey()
+    .references(() => usuarios.id),
+  foto: text().notNull(),
+  atualizadaEm: instante().notNull(),
+});
+
+/**
+ * BL-51.3: o segredo novo enquanto o usuário não confirma o primeiro código (10 min). O segredo
+ * em uso continua em `usuarios.mfa_segredo` até a confirmação: errar não tira o acesso.
+ */
+export const mfaPendentes = pgTable('mfa_pendentes', {
+  usuarioId: text()
+    .primaryKey()
+    .references(() => usuarios.id),
+  segredo: text().notNull(),
+  criadoEm: instante().notNull(),
+});

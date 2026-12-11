@@ -164,7 +164,7 @@ export function DataTable<T>({
       <div
         className={cn('relative hidden overflow-x-auto', !forcarCartoes && '@min-[640px]:block')}
       >
-        <table className="w-full border-collapse text-left text-[14px]">
+        <table className="tabela-dados w-full border-collapse text-left text-[14px]">
           <caption className="sr-only">{legenda}</caption>
           <thead>
             <tr className="border-b border-border text-[12px] tracking-wide text-text-muted uppercase">
