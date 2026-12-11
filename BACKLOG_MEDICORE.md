@@ -82,7 +82,7 @@
 | 13 | BL-44 | Notificações no sino do cabeçalho — Fase 37 com o código pronto (derivadas dos alertas, estoque, pedidos de leito e agenda; por perfil; lida por usuário; preferências) | Próximo | M | Plano de operações | 🟨 |
 | 14 | BL-50 | Tela de Configurações — Fase 38 com o código pronto (18 parâmetros por grupo, faixa e ordem conferidas, histórico e auditoria, vale a partir da próxima operação; feriados, usuários, auditoria e estrutura reunidos) | Próximo | M | — | 🟨 |
 | 15 | BL-51 | Tela "Meu perfil" — Fase 39 com o código pronto (dados e foto, senha, segundo fator, sessões abertas, preferências na conta) | Próximo | P | BL-02 | 🟨 |
-| 16 | BL-17 | Campo de data próprio (sempre `dd/mm/aaaa`) | Próximo | P | — | 🟨 |
+| 16 | BL-17 | Campo de data próprio (sempre `dd/mm/aaaa`) — Fase 40 com o código pronto (data, hora e data e hora com máscara; calendário acessível; nenhum campo nativo) | Próximo | P | — | 🟨 |
 | — | BL-11, BL-12, BL-14, BL-15, BL-16, BL-21, BL-24, BL-31, BL-32, BL-34, BL-35, BL-36, BL-41, BL-45, BL-06 | Ver as áreas | Depois | — | — | 🟨 |
 | — | BL-61 | Revisão por pull request | Depois | P | — | 🟨 |
 | — | BL-20, BL-22, BL-33, BL-42, BL-43, BL-46, BL-52, BL-07 | Ver as áreas | Ideia | — | — | 🟨 |
