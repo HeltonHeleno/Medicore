@@ -54,6 +54,7 @@ const m = vi.hoisted(() => {
     desbloquearUsuario: vi.fn(),
     redefinirMfaUsuario: vi.fn(),
     novoLinkUsuario: vi.fn(),
+    urlDaFoto: (v: string) => `/api/v1/perfil/foto?v=${v}`,
   };
 });
 vi.mock('../services/acesso', () => m);

@@ -144,6 +144,12 @@
   }
 }
 
+/* Fase 39 (BL-51.4): densidade compacta das tabelas (preferência do usuário). */
+[data-densidade='compacta'] .tabela-dados :is(th, td) {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+
 /* Impressão (comprovante de dispensação, livro de controlados): fundo branco, sem sombras. */
 @media print {
   body {

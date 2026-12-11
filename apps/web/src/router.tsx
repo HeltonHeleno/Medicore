@@ -418,7 +418,7 @@ export function criarRotas(rotasExtras: RouteObject[] = []): RouteObject[] {
             },
             {
               path: 'perfil',
-              element: <Placeholder titulo={t.userMenu.meuPerfil} />,
+              lazy: pagina(() => import('./pages/Perfil')),
               handle: handle(t.userMenu.meuPerfil),
             },
             // Vitrine só em desenvolvimento; carregada sob demanda para não entrar no build.

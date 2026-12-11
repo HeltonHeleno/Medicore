@@ -49,8 +49,6 @@ export const tpf = {
     titulo: 'Trocar a senha',
     descricao: 'Ao trocar, as suas outras sessões são encerradas; esta continua aberta.',
     atual: 'Senha atual',
-    nova: 'Senha nova',
-    confirmar: 'Confirmar a senha nova',
     salvar: 'Trocar a senha',
     salva: (n: number) =>
       n === 0
@@ -121,7 +119,7 @@ export const tpf = {
   },
 
   preferencias: {
-    titulo: 'Preferências',
+    titulo: 'Preferências de uso',
     descricao: 'Valem em qualquer navegador em que você entrar.',
     descricaoLocal: 'Valem neste navegador.',
     tema: 'Tema',
@@ -150,7 +148,7 @@ export const tpf = {
     idioma: 'Idioma',
     idiomaAjuda: 'Outros idiomas chegam numa próxima versão.',
     idiomas: { 'pt-BR': 'Português (Brasil)' },
-    salvar: 'Salvar preferências',
+    salvar: 'Salvar preferências de uso',
     salvas: 'Preferências salvas.',
   },
 };
