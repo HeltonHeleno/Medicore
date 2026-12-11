@@ -131,7 +131,7 @@ export default function Calendario({ valor, min, max, ancora, aoEscolher, aoFech
   }
 
   const botaoCabecalho =
-    'inline-flex size-8 items-center justify-center rounded-md text-text-muted hover:bg-bg focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none';
+    'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-bg focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none';
 
   return (
     <div
@@ -163,7 +163,7 @@ export default function Calendario({ valor, min, max, ancora, aoEscolher, aoFech
         <h2
           id={idTitulo}
           aria-live="polite"
-          className="flex-1 text-center text-[14px] font-semibold first-letter:uppercase"
+          className="flex-1 text-center text-[13.5px] font-semibold whitespace-nowrap first-letter:uppercase"
         >
           {tituloDoMes(foco)}
         </h2>
