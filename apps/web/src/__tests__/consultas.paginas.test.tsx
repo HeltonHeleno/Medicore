@@ -238,7 +238,7 @@ describe('Agendar (P9)', () => {
     await user.click(
       screen.getByRole('button', { name: /Próximo dia de atendimento: seg\., 30\/11/ }),
     );
-    expect(screen.getByLabelText(/^Data/)).toHaveValue('2026-11-30');
+    expect(screen.getByLabelText(/^Data/)).toHaveValue('30/11/2026');
   });
 
   it('dia sem horário livre: "Próximo dia com horário livre" (A5)', async () => {
@@ -246,7 +246,7 @@ describe('Agendar (P9)', () => {
     const user = userEvent.setup();
     renderizarComRotas('/consultas/nova?medicoId=med-paulo-mendes&data=2026-11-09');
     await user.click(await screen.findByRole('button', { name: 'Próximo dia com horário livre' }));
-    await waitFor(() => expect(screen.getByLabelText(/^Data/)).toHaveValue('2026-11-10'));
+    await waitFor(() => expect(screen.getByLabelText(/^Data/)).toHaveValue('10/11/2026'));
   });
 
   it('sugere "Retorno" quando houve consulta concluída com o mesmo médico há menos de 30 dias', async () => {

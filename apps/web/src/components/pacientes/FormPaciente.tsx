@@ -48,6 +48,7 @@ import { SecaoFormulario } from '../ui/form/SecaoFormulario';
 import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
 import { valoresDoPaciente, type ValoresPaciente } from './valoresPaciente';
+import { ControleData, ControleHora } from '../ui/form/ControlesTemporais';
 
 const p = t.pacientes;
 const c = p.campos;
@@ -473,7 +474,7 @@ export function FormPaciente({
                 nome="semDocumento.horaNascimento"
                 erro={erroDe('semDocumento.horaNascimento')}
               >
-                <Input type="time" {...register('semDocumento.horaNascimento')} />
+                <ControleHora control={control} name="semDocumento.horaNascimento" />
               </Campo>
             ) : (
               <Campo
@@ -503,7 +504,7 @@ export function FormPaciente({
             ) : undefined
           }
         >
-          <Input type="date" max={hoje} {...register('dataNascimento')} />
+          <ControleData control={control} name="dataNascimento" max={hoje} />
         </Campo>
         {semDocumento && motivo === 'nao_identificado' && (
           <div className="sm:col-span-2">
@@ -688,7 +689,7 @@ export function FormPaciente({
                 ) : undefined
               }
             >
-              <Input type="date" {...register('convenio.validade')} />
+              <ControleData control={control} name="convenio.validade" />
             </Campo>
           </>
         )}

@@ -8,7 +8,7 @@ import { cn } from '../../utils/cn';
 import { Button } from '../ui/Button';
 import { Campo } from '../ui/form/Campo';
 import { idDoCampo } from '../ui/form/estilos';
-import { Input } from '../ui/form/Input';
+import { EntradaHora } from '../ui/form/CampoTemporal';
 import { Select } from '../ui/form/Select';
 import { caminhoJanela, ORDEM_DIAS } from './dias';
 import { PreviaDisponibilidade } from './PreviaDisponibilidade';
@@ -150,16 +150,15 @@ export function EditorDisponibilidade({ form, erroDe }: Props) {
                                             –
                                           </span>
                                         )}
-                                        <Input
+                                        <EntradaHora
                                           id={id}
-                                          type="time"
-                                          step={300}
+                                          parcial
                                           className="w-28 sm:w-32"
-                                          value={j[campo]}
+                                          valor={j[campo]}
                                           aria-invalid={erro ? true : undefined}
                                           aria-describedby={erro ? `${id}-erro` : undefined}
-                                          onChange={(e) => mudarJanela(campo, e.target.value)}
-                                          onBlur={field.onBlur}
+                                          aoMudar={(v) => mudarJanela(campo, v)}
+                                          aoSair={field.onBlur}
                                         />
                                       </div>
                                       <MensagemErro id={`${id}-erro`} texto={erro} />

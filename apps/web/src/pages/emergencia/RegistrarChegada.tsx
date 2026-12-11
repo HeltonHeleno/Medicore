@@ -39,6 +39,7 @@ import { obterPaciente } from '../../services/pacientes';
 import type { ModoChegada, Sexo } from '@medicore/dominio/types';
 import { deCampoDataHora, paraCampoDataHora } from '@medicore/dominio/utils/datas';
 import { agora } from '@medicore/dominio/utils/relogio';
+import { ControleDataHora } from '../../components/ui/form/ControlesTemporais';
 
 const c = te.chegadaTela;
 
@@ -293,7 +294,7 @@ function FormChegada({ paciente: pacienteInicial }: { paciente: OpcaoPaciente | 
           dica={c.horaDica}
           erro={erroDe('chegadaEm')}
         >
-          <Input type="datetime-local" {...register('chegadaEm')} />
+          <ControleDataHora control={control} name="chegadaEm" />
         </Campo>
         <div className="space-y-2 sm:col-span-2">
           <div

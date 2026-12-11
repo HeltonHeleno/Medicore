@@ -4,7 +4,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { AbasModulo } from '../../components/ui/AbasModulo';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/form/Input';
 import { FiltroSelect } from '../../components/ui/lista/BarraFiltros';
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { DataTable, type Coluna } from '../../components/ui/lista/DataTable';
@@ -22,6 +21,7 @@ import { formatarDataHora } from '@medicore/dominio/utils/datas';
 import { cn } from '../../utils/cn';
 import { formatNumero } from '../../utils/format';
 import { abasFarmacia } from './abas';
+import { EntradaData } from '../../components/ui/form/CampoTemporal';
 
 const mt = tf.movimentacoesTela;
 const col = mt.colunas;
@@ -47,7 +47,7 @@ function FiltroData({
       <label htmlFor={id} className="text-[12.5px] text-text-muted">
         {rotulo}
       </label>
-      <Input id={id} type="date" value={valor} onChange={(e) => aoMudar(e.target.value)} />
+      <EntradaData id={id} valor={valor} aoMudar={aoMudar} />
     </div>
   );
 }

@@ -66,6 +66,8 @@ import {
   somarDias,
 } from '@medicore/dominio/utils/datas';
 import { agora } from '@medicore/dominio/utils/relogio';
+import { EntradaDataHora } from '../../components/ui/form/CampoTemporal';
+import { ControleData } from '../../components/ui/form/ControlesTemporais';
 
 const i = tl.internar;
 const c = i.campos;
@@ -545,18 +547,17 @@ function FormInternar({ inicial }: { inicial: Inicial }) {
             control={control}
             name="inicio"
             render={({ field }) => (
-              <Input
+              <EntradaDataHora
                 ref={field.ref}
-                type="datetime-local"
-                value={field.value ? paraCampoDataHora(field.value) : ''}
-                onChange={(e) => field.onChange(deCampoDataHora(e.target.value))}
-                onBlur={field.onBlur}
+                valor={field.value ? paraCampoDataHora(field.value) : ''}
+                aoMudar={(v) => field.onChange(v ? deCampoDataHora(v) : '')}
+                aoSair={field.onBlur}
               />
             )}
           />
         </Campo>
         <Campo rotulo={c.previsaoAlta} nome="previsaoAlta" erro={erroDe('previsaoAlta')}>
-          <Input type="date" min={hojeNoFuso()} {...register('previsaoAlta')} />
+          <ControleData control={control} name="previsaoAlta" min={hojeNoFuso()} />
         </Campo>
       </SecaoFormulario>
 

@@ -13,9 +13,9 @@ import { useListaMedicos } from '../../hooks/useDados';
 import { useEstoque, useOpcoesSetores } from '../../hooks/useDadosOperacoes';
 import { Button } from '../ui/Button';
 import { Campo } from '../ui/form/Campo';
-import { Input } from '../ui/form/Input';
 import { Select } from '../ui/form/Select';
 import { atalhosDePeriodo, LISTAS, type ValoresFiltro } from './filtros';
+import { EntradaData } from '../ui/form/CampoTemporal';
 
 const fl = trl.filtros;
 
@@ -125,20 +125,10 @@ export function FiltrosRelatorio({
     <section aria-label={fl.rotulo} className="space-y-3 print:hidden">
       <div className="flex flex-wrap items-start gap-3">
         <Campo rotulo={fl.de} erro={erros.de} className="w-[11rem]">
-          <Input
-            type="date"
-            value={deEfetivo}
-            max={hoje}
-            onChange={(e) => definir({ de: e.target.value })}
-          />
+          <EntradaData valor={deEfetivo} max={hoje} aoMudar={(v) => definir({ de: v })} />
         </Campo>
         <Campo rotulo={fl.ate} erro={erros.ate} className="w-[11rem]">
-          <Input
-            type="date"
-            value={ateEfetivo}
-            max={hoje}
-            onChange={(e) => definir({ ate: e.target.value })}
-          />
+          <EntradaData valor={ateEfetivo} max={hoje} aoMudar={(v) => definir({ ate: v })} />
         </Campo>
         {FILTROS_DO_TIPO[tipo].map((campo) => (
           <CampoDoFiltro

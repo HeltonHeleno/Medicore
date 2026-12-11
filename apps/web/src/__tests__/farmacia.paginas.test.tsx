@@ -202,7 +202,7 @@ describe('Entrada de lote (19.4)', { timeout: 30_000 }, () => {
     const { router } = renderizarComRotas('/farmacia/entrada?medicamentoId=med-dipirona-500');
     expect(await screen.findByText(/Disponível: 1\.574 comprimidos/)).toBeInTheDocument();
     await user.type(screen.getByRole('textbox', { name: /Número do lote/ }), 'L99001');
-    await user.type(screen.getByLabelText(/Validade/), '2028-12-31');
+    await user.type(screen.getByLabelText(/Validade/), '31/12/2028');
     await user.click(screen.getByRole('radio', { name: 'Embalagens' }));
     await user.type(screen.getByRole('spinbutton'), '3');
     expect(screen.getByText('3 × 20 = 60 comprimidos')).toBeInTheDocument();
@@ -220,14 +220,14 @@ describe('Entrada de lote (19.4)', { timeout: 30_000 }, () => {
     const user = usuario();
     renderizarComRotas('/farmacia/entrada?medicamentoId=med-ondansetrona-8');
     await user.type(await screen.findByRole('textbox', { name: /Número do lote/ }), 'L99002');
-    await user.type(screen.getByLabelText(/Validade/), '2026-11-09');
+    await user.type(screen.getByLabelText(/Validade/), '09/11/2026');
     await user.type(screen.getByRole('spinbutton'), '10');
     await user.click(screen.getByRole('button', { name: 'Registrar entrada' }));
     expect(await screen.findAllByText(/vencid/i)).not.toHaveLength(0);
     expect(repoLotes.todos().some((l) => l.numero === 'L99002')).toBe(false);
 
     await user.clear(screen.getByLabelText(/Validade/));
-    await user.type(screen.getByLabelText(/Validade/), '2026-11-25');
+    await user.type(screen.getByLabelText(/Validade/), '25/11/2026');
     await user.click(screen.getByRole('button', { name: 'Registrar entrada' }));
     const c = await alerta('Validade curta');
     await user.click(within(c).getByRole('button', { name: 'Registrar mesmo assim' }));
@@ -239,7 +239,7 @@ describe('Entrada de lote (19.4)', { timeout: 30_000 }, () => {
     const user = usuario();
     renderizarComRotas('/farmacia/entrada?medicamentoId=med-dipirona-500');
     await user.type(await screen.findByRole('textbox', { name: /Número do lote/ }), 'L23007');
-    await user.type(screen.getByLabelText(/Validade/), '2027-07-05');
+    await user.type(screen.getByLabelText(/Validade/), '05/07/2027');
     await user.type(screen.getByRole('spinbutton'), '13');
     await user.click(
       await screen.findByRole('checkbox', { name: 'Somar ao lote L23007 (mesma validade)' }),

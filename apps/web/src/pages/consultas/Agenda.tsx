@@ -6,7 +6,6 @@ import { ResumoDia } from '../../components/consultas/ResumoDia';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { EmptyState, ErrorState } from '../../components/ui/EmptyState';
-import { classesControle } from '../../components/ui/form/estilos';
 import { FiltroSelect } from '../../components/ui/lista/BarraFiltros';
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { SkeletonLinhas } from '../../components/ui/Skeleton';
@@ -27,6 +26,7 @@ import {
   hojeNoFuso,
   somarDias,
 } from '@medicore/dominio/utils/datas';
+import { EntradaData } from '../../components/ui/form/CampoTemporal';
 
 const a = t.agenda;
 const PADROES = {
@@ -194,12 +194,11 @@ export default function Agenda() {
                   <label htmlFor={idData} className="text-[12.5px] text-text-muted">
                     {a.escolherData}
                   </label>
-                  <input
+                  <EntradaData
                     id={idData}
-                    type="date"
-                    value={data}
-                    onChange={(e) => dataValida(e.target.value) && irPara(e.target.value)}
-                    className={cn(classesControle, 'w-auto')}
+                    valor={data}
+                    aoMudar={(v) => dataValida(v) && irPara(v)}
+                    className="w-[11.5rem]"
                   />
                 </div>
               </div>

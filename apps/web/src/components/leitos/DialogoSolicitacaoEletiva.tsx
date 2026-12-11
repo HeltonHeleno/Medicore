@@ -11,10 +11,10 @@ import { ComboboxPaciente, type OpcaoPaciente } from '../pacientes/ComboboxPacie
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/feedback/Modal';
 import { Campo } from '../ui/form/Campo';
-import { Input } from '../ui/form/Input';
 import { RadioGroup } from '../ui/form/RadioGroup';
 import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
+import { EntradaData } from '../ui/form/CampoTemporal';
 
 export interface InicialEletiva {
   paciente?: OpcaoPaciente | null;
@@ -135,12 +135,7 @@ export function DialogoSolicitacaoEletiva({ aberto, inicial = {}, aoFechar, aoPe
           />
         </Campo>
         <Campo rotulo={s.dataPrevista} nome="dataPrevista" obrigatorio erro={erros.dataPrevista}>
-          <Input
-            type="date"
-            min={hojeNoFuso()}
-            value={data}
-            onChange={(e) => setData(e.target.value)}
-          />
+          <EntradaData parcial min={hojeNoFuso()} valor={data} aoMudar={setData} />
         </Campo>
         <RadioGroup
           legenda={s.prioridade}

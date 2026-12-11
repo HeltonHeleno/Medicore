@@ -7,7 +7,6 @@ import { Button } from '../../components/ui/Button';
 import { ErrorState } from '../../components/ui/EmptyState';
 import { BarraAcoesFormulario } from '../../components/ui/form/BarraAcoesFormulario';
 import { Campo } from '../../components/ui/form/Campo';
-import { Input } from '../../components/ui/form/Input';
 import { ResumoErros } from '../../components/ui/form/ResumoErros';
 import { SecaoFormulario } from '../../components/ui/form/SecaoFormulario';
 import { Select } from '../../components/ui/form/Select';
@@ -35,6 +34,7 @@ import { ErroConcorrencia, ErroNaoEncontrado } from '@medicore/dominio/erros';
 import { editarInternacao, medicosResponsaveis, obterInternacao } from '../../services/leitos';
 import { nomeExibicaoMedico } from '../../services/medicos';
 import type { InternacaoDetalhada } from '@medicore/dominio/types';
+import { ControleData } from '../../components/ui/form/ControlesTemporais';
 
 const c = tl.internar.campos;
 const ROTULOS: Record<string, string> = {
@@ -177,7 +177,7 @@ function FormEditar({
           />
         </Campo>
         <Campo rotulo={c.previsaoAlta} nome="previsaoAlta" erro={erroDe('previsaoAlta')}>
-          <Input type="date" {...register('previsaoAlta')} />
+          <ControleData control={control} name="previsaoAlta" />
         </Campo>
         <Campo rotulo={c.precaucao} nome="precaucao" obrigatorio erro={erroDe('precaucao')}>
           <Select
