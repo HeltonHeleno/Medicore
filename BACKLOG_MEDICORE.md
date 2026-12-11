@@ -81,7 +81,7 @@
 | 12 | BL-40 | Relatórios gerenciais com exportação — Fase 36 com o código pronto (leitos, emergência, farmácia, agenda e diagnósticos; CSV, XLSX e PDF) | Próximo | M | Plano de operações | 🟨 |
 | 13 | BL-44 | Notificações no sino do cabeçalho — Fase 37 com o código pronto (derivadas dos alertas, estoque, pedidos de leito e agenda; por perfil; lida por usuário; preferências) | Próximo | M | Plano de operações | 🟨 |
 | 14 | BL-50 | Tela de Configurações — Fase 38 com o código pronto (18 parâmetros por grupo, faixa e ordem conferidas, histórico e auditoria, vale a partir da próxima operação; feriados, usuários, auditoria e estrutura reunidos) | Próximo | M | — | 🟨 |
-| 15 | BL-51 | Tela "Meu perfil" | Próximo | P | BL-02 | 🟨 |
+| 15 | BL-51 | Tela "Meu perfil" — Fase 39 com o código pronto (dados e foto, senha, segundo fator, sessões abertas, preferências na conta) | Próximo | P | BL-02 | 🟨 |
 | 16 | BL-17 | Campo de data próprio (sempre `dd/mm/aaaa`) | Próximo | P | — | 🟨 |
 | — | BL-11, BL-12, BL-14, BL-15, BL-16, BL-21, BL-24, BL-31, BL-32, BL-34, BL-35, BL-36, BL-41, BL-45, BL-06 | Ver as áreas | Depois | — | — | 🟨 |
 | — | BL-61 | Revisão por pull request | Depois | P | — | 🟨 |
