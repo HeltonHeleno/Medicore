@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { abrir, expect, test } from './fixtures.ts';
+import { abrir, expect, semTransicoes, test } from './fixtures.ts';
 
 /**
  * 40.F (BL-17, D44) — Com o navegador em inglês, as datas continuam `dd/mm/aaaa`: nenhum campo
@@ -41,6 +41,7 @@ test('campo de data: dd/mm/aaaa em navegador em inglês, calendário pelo teclad
   await expect(calendario).toBeVisible();
   await expect(page.locator(':focus')).toHaveAccessibleName('segunda-feira, 9 de novembro de 2026');
 
+  await semTransicoes(page);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 

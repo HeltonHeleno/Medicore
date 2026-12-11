@@ -20,8 +20,14 @@ describe('Estrutura hospitalar (BL-30)', { timeout: 40_000 }, () => {
     const user = userEvent.setup();
     const { router } = renderizarComRotas('/leitos');
     await user.click(await screen.findByRole('link', { name: 'Estrutura' }));
+    // Encerramento 2: a 1ª abertura carrega a página sob demanda; com a cobertura na CI passou
+    // dos 4 s padrão (main vermelha depois das Fases 38 e 39).
     expect(
-      await screen.findByRole('heading', { name: 'Estrutura hospitalar', level: 1 }),
+      await screen.findByRole(
+        'heading',
+        { name: 'Estrutura hospitalar', level: 1 },
+        { timeout: 15_000 },
+      ),
     ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/leitos/estrutura');
     expect(await screen.findByRole('region', { name: 'UTI' })).toBeInTheDocument();
