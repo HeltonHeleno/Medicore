@@ -306,6 +306,18 @@ describe('OpenAPI', () => {
       // Fase 38 (BL-50)
       '/api/v1/parametros',
       '/api/v1/parametros/historico',
+      // Fase 39 (BL-51)
+      '/api/v1/perfil',
+      '/api/v1/perfil/foto',
+      '/api/v1/perfil/senha',
+      '/api/v1/perfil/mfa/iniciar',
+      '/api/v1/perfil/mfa/concluir',
+      '/api/v1/perfil/mfa/codigos',
+      '/api/v1/perfil/mfa/desligar',
+      '/api/v1/perfil/sessoes',
+      '/api/v1/perfil/sessoes/{id}',
+      '/api/v1/perfil/sessoes/encerrar-outras',
+      '/api/v1/perfil/preferencias',
     ]) {
       expect(caminhos).toContain(esperado);
     }

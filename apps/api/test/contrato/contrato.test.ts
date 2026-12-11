@@ -96,6 +96,8 @@ describe('rotas do sistema', () => {
           !caminho.includes('/_') &&
           // A exportação da auditoria responde CSV (tem teste próprio).
           !caminho.endsWith('/exportar') &&
+          // A foto do perfil responde a imagem, ou 404 sem foto (tem teste próprio).
+          !caminho.endsWith('/perfil/foto') &&
           !(op.get.parameters ?? []).some((p) => p.required),
       )
       .map(([caminho]) => caminho);

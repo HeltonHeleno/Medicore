@@ -25,6 +25,7 @@ import type { Banco } from '../banco/conexao';
 import type { Enviador } from '../acesso/email';
 import { cookieApagado, cookieDaSessao, csrfConfere, sessaoDaRequisicao } from '../acesso/guarda';
 import * as s from '../acesso/servico';
+import { descreverDispositivo } from '@medicore/dominio/utils/dispositivo';
 
 const tags = ['acesso'];
 
@@ -44,10 +45,18 @@ function semCache(resposta: FastifyReply) {
   resposta.header('Cache-Control', 'no-store');
 }
 
-function responderSessao(
+async function responderSessao(
+  banco: Banco,
+  requisicao: FastifyRequest,
   resposta: FastifyReply,
   r: { token: string; sessao: s.Sessao; expiraEm: string },
 ) {
+  // Fase 39 (BL-51.3): a sessão nova guarda só o resumo do navegador ("Chrome no Windows").
+  await s.marcarDispositivo(
+    banco,
+    r.sessao.id,
+    descreverDispositivo(requisicao.headers['user-agent']),
+  );
   semCache(resposta);
   resposta.header('Set-Cookie', cookieDaSessao(r.token, r.expiraEm));
   return s.respostaDaSessao(r.sessao, r.expiraEm);
@@ -107,7 +116,7 @@ export function rotasAcesso({
         },
       },
       async (req, res) =>
-        responderSessao(res, await s.entrar(banco, req.body.email, req.body.senha)),
+        responderSessao(banco, req, res, await s.entrar(banco, req.body.email, req.body.senha)),
     );
 
     app.post(
@@ -122,7 +131,7 @@ export function rotasAcesso({
       },
       async (req, res) => {
         if (!demonstracao) throw new ErroNaoEncontrado(ta.demonstracaoIndisponivel);
-        return responderSessao(res, await s.entrarDemonstracao(banco, req.body.conta));
+        return responderSessao(banco, req, res, await s.entrarDemonstracao(banco, req.body.conta));
       },
     );
 
@@ -138,7 +147,12 @@ export function rotasAcesso({
       },
       async (req, res) => {
         const sessao = await sessaoNaEtapaMfa(banco, req);
-        return responderSessao(res, await s.confirmarMfa(banco, sessao, req.body.codigo));
+        return responderSessao(
+          banco,
+          req,
+          res,
+          await s.confirmarMfa(banco, sessao, req.body.codigo),
+        );
       },
     );
 
@@ -170,7 +184,10 @@ export function rotasAcesso({
       async (req, res) => {
         const sessao = await sessaoNaEtapaMfa(banco, req);
         const r = await s.concluirConfiguracaoMfa(banco, sessao, req.body.codigo);
-        return { ...responderSessao(res, r), codigosRecuperacao: r.codigosRecuperacao };
+        return {
+          ...(await responderSessao(banco, req, res, r)),
+          codigosRecuperacao: r.codigosRecuperacao,
+        };
       },
     );
 
@@ -198,7 +215,12 @@ export function rotasAcesso({
         },
       },
       async (req, res) =>
-        responderSessao(res, await s.aceitarConvite(banco, req.body.token, req.body.senha)),
+        responderSessao(
+          banco,
+          req,
+          res,
+          await s.aceitarConvite(banco, req.body.token, req.body.senha),
+        ),
     );
 
     app.post(

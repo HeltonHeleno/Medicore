@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { PERFIS } from '../permissoes';
+import { preferencias } from './perfil';
 
 const instante = z.string();
 export const perfil = z.enum(PERFIS);
@@ -15,6 +16,10 @@ export const usuarioDaSessao = z.object({
   perfis: z.array(perfil),
   medicoId: z.string().optional(),
   demonstracao: z.boolean(),
+  /** Fase 39 (BL-51): como aparece no cabeçalho; a versão da foto; as preferências da conta. */
+  nomeExibicao: z.string().optional(),
+  fotoEm: z.string().optional(),
+  preferencias: preferencias.optional(),
 });
 
 /**

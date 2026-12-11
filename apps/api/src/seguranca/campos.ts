@@ -41,6 +41,10 @@ export const CAMPOS_CIFRADOS: Record<string, Record<string, Campo>> = {
     telefone: { indice: { coluna: 'telefoneHash', normalizar: digitos } },
     email: { indice: { coluna: 'emailHash', normalizar: minusculo } },
   },
+  // Fase 39 (BL-51.1): o telefone do próprio usuário. O e-mail não (é o login, D29).
+  usuarios: {
+    telefone: {},
+  },
 };
 
 /** As colunas de índice de cada tabela (existem só no banco). */

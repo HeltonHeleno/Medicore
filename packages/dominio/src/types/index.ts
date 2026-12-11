@@ -49,3 +49,4 @@ export * from './cid10';
 export * from './relatorio';
 export * from './notificacao';
 export * from './parametro';
+export * from './perfil';

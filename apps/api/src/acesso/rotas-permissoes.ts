@@ -136,6 +136,19 @@ export const ROTAS: Record<string, Exigencia> = {
   'GET /api/v1/parametros/historico': 'parametros.ver',
   'PUT /api/v1/parametros': 'parametros.editar',
 
+  // Meu perfil (BL-51): só a própria conta, qualquer perfil com sessão ativa.
+  'PUT /api/v1/perfil': 'ver',
+  'PUT /api/v1/perfil/foto': 'ver',
+  'DELETE /api/v1/perfil/foto': 'ver',
+  'POST /api/v1/perfil/senha': 'ver',
+  'POST /api/v1/perfil/mfa/iniciar': 'ver',
+  'POST /api/v1/perfil/mfa/concluir': 'ver',
+  'POST /api/v1/perfil/mfa/codigos': 'ver',
+  'POST /api/v1/perfil/mfa/desligar': 'ver',
+  'DELETE /api/v1/perfil/sessoes/:id': 'ver',
+  'POST /api/v1/perfil/sessoes/encerrar-outras': 'ver',
+  'PUT /api/v1/perfil/preferencias': 'ver',
+
   // Farmácia (F1–F9)
   'POST /api/v1/medicamentos': 'farmacia.estoque',
   'PUT /api/v1/medicamentos/:id': 'farmacia.estoque',
