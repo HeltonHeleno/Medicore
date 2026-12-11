@@ -8,15 +8,22 @@ Sistema administrativo hospitalar com interface 100% em português do Brasil:
   - consultas de hoje e linha do tempo de atividades.
 - **Cadastros:**
   - pacientes e médicos, com a situação hospitalar de cada um;
+  - paciente com CPF, CNS, passaporte ou RNE/CRNM, recém-nascido ligado à mãe e não identificado
+    da emergência; união de cadastros duplicados;
+  - alergias estruturadas (substância, reação, gravidade), com "sem alergias conhecidas" explícito;
   - agenda de consultas, com controle de conflitos de horário;
   - horários de cada médico por dia da semana e bloqueios de agenda (férias, congressos,
     feriados), sem cancelar nada sozinho: as consultas atingidas aparecem para reagendar.
 - **Gestão de leitos:** mapa dos 130 leitos, internação, transferência, alta, higienização,
-  bloqueio e pedidos de leito.
+  bloqueio e pedidos de leito; setores, quartos e leitos editáveis pela tela; CID-10 na alta.
 - **Emergência:** chegada (com ou sem identificação), classificação de risco, fila por cor e
-  prazo, atendimento, observação, desfecho e pedido de leito.
+  prazo, atendimento, observação, desfecho (com CID-10) e pedido de leito.
 - **Farmácia:** catálogo, lotes com validade, entrada, dispensação por FEFO com alertas,
-  devolução, estorno, ajustes, vencimentos e livro de controlados.
+  devolução, estorno, ajustes, vencimentos e livro de controlados; alerta de alergia por código.
+- **Gestão e conta (versão 2.3.0):** relatórios de leitos, emergência, farmácia, agenda e
+  diagnósticos em CSV, XLSX e PDF; notificações no sino por perfil; Configurações (parâmetros com
+  histórico, feriados, usuários e auditoria); Meu perfil (foto, senha, segundo fator, sessões e
+  preferências); campos de data sempre em `dd/mm/aaaa`.
 - **Acesso e LGPD (versão 2.0.0):** dados num servidor (API e PostgreSQL), login com segundo fator,
   7 perfis, trilha de auditoria de quem viu ou mudou cada registro, relatório ao titular, CPF,
   telefone e e-mail cifrados no banco, backup com teste de restauração.
@@ -170,21 +177,24 @@ O relatório fica em `apps/web/playwright-report/`.
 
 ### Rotas
 
-| Rota                    | Tela                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------- |
-| `/`                     | Painel                                                                                |
-| `/pacientes`            | Lista de pacientes: busca por nome, nome social, CPF ou telefone; filtros e ordenação |
-| `/pacientes/novo`       | Cadastrar paciente                                                                    |
-| `/pacientes/:id`        | Detalhe do paciente, com o histórico de consultas                                     |
-| `/pacientes/:id/editar` | Editar paciente                                                                       |
-| `/medicos`              | Lista de médicos: busca por nome ou CRM; filtro por departamento                      |
-| `/medicos/novo`         | Cadastrar médico, com a disponibilidade semanal                                       |
-| `/medicos/:id`          | Detalhe do médico: agenda do dia e indicadores do mês                                 |
-| `/medicos/:id/editar`   | Editar médico                                                                         |
-| `/consultas`            | Agenda do dia: navegação por data, filtros, resumo e baixa em lote                    |
-| `/consultas/nova`       | Agendar consulta. Aceita `?pacienteId=`, `?medicoId=` e `?data=`                      |
-| `/consultas/:id`        | Detalhe da consulta, com o histórico de eventos                                       |
-| `/consultas/:id/editar` | Reagendar consulta                                                                    |
+| Rota                            | Tela                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------- |
+| `/`                             | Painel                                                                                |
+| `/pacientes`                    | Lista de pacientes: busca por nome, nome social, CPF ou telefone; filtros e ordenação |
+| `/pacientes/novo`               | Cadastrar paciente                                                                    |
+| `/pacientes/:id`                | Detalhe do paciente, com o histórico de consultas                                     |
+| `/pacientes/:id/editar`         | Editar paciente                                                                       |
+| `/pacientes/:id/unir`           | Unir com um cadastro duplicado (comparação lado a lado)                               |
+| `/pacientes/alergias-a-revisar` | Pacientes com o texto antigo de alergias ainda por revisar                            |
+| `/medicos`                      | Lista de médicos: busca por nome ou CRM; filtro por departamento                      |
+| `/medicos/novo`                 | Cadastrar médico, com a disponibilidade semanal                                       |
+| `/medicos/:id`                  | Detalhe do médico: agenda do dia e indicadores do mês                                 |
+| `/medicos/:id/editar`           | Editar médico                                                                         |
+| `/consultas`                    | Agenda do dia: navegação por data, filtros, resumo e baixa em lote                    |
+| `/consultas/nova`               | Agendar consulta. Aceita `?pacienteId=`, `?medicoId=` e `?data=`                      |
+| `/consultas/:id`                | Detalhe da consulta, com o histórico de eventos                                       |
+| `/consultas/:id/editar`         | Reagendar consulta                                                                    |
+| `/consultas/bloqueios`          | Bloqueios de agenda (de um médico ou do hospital todo) e consultas a reagendar        |
 
 Busca, filtros, ordenação e página ficam na URL. Por isso, "Voltar" e recarregar a página mantêm
 a lista como estava.
@@ -277,6 +287,7 @@ módulo ficam em `packages/dominio/src/i18n/pt-BR/<modulo>.ts` e são carregados
 | `/leitos/internacoes`            | Internações ativas e encerradas (30 dias), com filtros                                                   |
 | `/leitos/internacoes/:id`        | Detalhe: consultas no período, linha do tempo, dispensações; transferir, dar alta, desfazer alta, editar |
 | `/leitos/internacoes/:id/editar` | Editar internação                                                                                        |
+| `/leitos/estrutura`              | Estrutura: setores, novo quarto, editar, desativar e reativar leitos (NIR, Gestão, Administrador)        |
 | `/leitos/:leitoId`               | Detalhe do leito: ocupante, histórico de 30 dias, bloquear e desbloquear                                 |
 
 - **Processos:** internar (L1), transferir (L2), dar alta (L3), higienização (L4), bloquear (L5),
@@ -331,8 +342,9 @@ módulo ficam em `packages/dominio/src/i18n/pt-BR/<modulo>.ts` e são carregados
     bloqueados ficam de fora;
   - o estoque nunca fica negativo; com duas abas, a segunda recebe "Estoque insuficiente" (E-12);
   - só dispensa para paciente internado ou em atendimento na emergência;
-  - alergia (comparação por texto), controlado e quantidade alta pedem confirmação, que fica
-    registrada. "Alergias não informadas" não é o mesmo que "sem alergias";
+  - alergia (pelo código da substância e da classe; o texto ainda não revisado, por texto),
+    controlado e quantidade alta pedem confirmação, que fica registrada; anafilaxia pede também
+    o nome do segundo profissional. "Alergias não informadas" não é o mesmo que "sem alergias";
   - movimentações são imutáveis: toda correção é um movimento contrário.
 
 ### Correções com prazo
@@ -355,6 +367,26 @@ reativa o cadastro, mas as consultas canceladas não voltam.
 - O detalhe do médico mostra as internações sob a responsabilidade dele e os atendimentos em curso.
 - Agendar consulta para um paciente internado mostra o aviso "Paciente internado em {leito}".
 - Inativar ou excluir paciente e inativar médico respeitam as pendências nos módulos.
+
+## Gestão e conta
+
+Telas da Onda 2 (versões 2.1.0 a 2.3.0) que valem para o hospital todo:
+
+| Rota                | Tela                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `/relatorios`       | Relatórios de leitos, emergência, farmácia, agenda e diagnósticos (CID-10), até 12 meses; CSV, XLSX e PDF        |
+| `/relatorios/:tipo` | Um relatório: resumo, tabelas e gráfico. Os números são os mesmos do Painel (as mesmas funções)                  |
+| `/notificacoes`     | Todas as notificações do perfil, com filtro, e as preferências de aviso                                          |
+| `/configuracoes`    | Parâmetros (com faixa e histórico), Feriados, Usuários e Auditoria; atalho para a Estrutura (Administrador)      |
+| `/perfil`           | Meu perfil: dados e foto, senha, segundo fator, sessões abertas e preferências (tema, página inicial, densidade) |
+
+- **Notificações:** calculadas a partir da situação de agora (alertas da emergência e dos leitos,
+  pedidos de leito, estoque, consultas em período bloqueado), cada grupo para os perfis que
+  agem nele; o servidor guarda só quem leu. O sino atualiza a cada 30 s.
+- **Parâmetros:** tempos-alvo, prazos e limites das regras. Valem a partir da próxima operação; o
+  que já foi gravado (o prazo de uma triagem) não muda.
+- **Campos de data e hora:** componente próprio, sempre `dd/mm/aaaa` e `hh:mm` (24 h), com
+  calendário acessível pelo teclado, qualquer que seja o idioma do navegador.
 
 ## Estrutura de pastas
 
@@ -495,16 +527,16 @@ A página também tem o botão de restaurar os dados de exemplo.
 
 ## Qualidade
 
-- **Testes (2.0.0):** 1.248 testes Vitest.
-  - **Por pacote:** app 594 (91,6% de linhas), domínio 244 (96,5%) e API 410 (97,7%). A API roda
+- **Testes (2.3.0):** 1.661 testes Vitest.
+  - **Por pacote:** app 710 (92,1% de linhas), domínio 458 (97,6%) e API 493 (98,2%). A API roda
     contra um PostgreSQL 16 de verdade.
   - **Metas mínimas:** domínio ≥ 90%, serviços da API ≥ 85%, `components/ui/` ≥ 70%.
   - **Regras dos módulos:** testadas nos serviços, no navegador e na API, com as invariantes INV-1
-    a INV-10 conferidas depois de cada operação e num teste de 500 operações aleatórias, também
+    a INV-11 conferidas depois de cada operação e num teste de 500 operações aleatórias, também
     contra o banco.
   - **Permissões:** a matriz ação × perfil é 100% testada.
-  - **Ponta a ponta (Playwright):** 140 testes no modo navegador; 24 no modo API, com os 10 cenários,
-    o login, a auditoria e o CSP.
+  - **Ponta a ponta (Playwright):** 176 testes no modo navegador; 36 no modo API, com os
+    20 cenários, o login, a auditoria e o CSP.
 - **Acessibilidade:**
   - **axe:** 0 violações WCAG 2.2 AA e boas práticas em todas as rotas, nos temas claro e
     escuro. Também foi verificado com diálogos, busca e resumo de erros abertos, e em 375 px.
@@ -517,14 +549,14 @@ A página também tem o botão de restaurar os dados de exemplo.
   - **Leitor de tela (NVDA):** ainda não testado. Os roteiros (cadastros, Painel, internar,
     triagem e dispensar) estão em [`docs/VERIFICACAO_MANUAL.md`](docs/VERIFICACAO_MANUAL.md),
     assim como a revisão das mensagens de erro e dos termos dos módulos.
-  - **Campos de data:** usam o calendário nativo do navegador, que mostra `dd/mm/aaaa` quando o
-    navegador está em português.
+  - **Campos de data:** componente próprio (`dd/mm/aaaa`, `hh:mm`), com o calendário no padrão
+    de seletor de data do WAI-ARIA; o e2e confere com o navegador em inglês.
 - **Lighthouse (desktop):** Painel e listas 99 · 100 · 100 · 100 (no modo API, Painel 99 e
   módulos 96–97, Fase 27). Nas telas dos módulos (mapa,
   fila, atendimento, estoque, dispensar), Desempenho de 94 a 97 e 100 nas outras categorias.
 - **Desempenho:**
   - cada módulo e os gráficos são carregados sob demanda, em pacotes próprios; os indicadores do
-    Painel também (156,4 kB gzip no carregamento inicial; 147,7 kB no modo API);
+    Painel também (161,4 kB gzip no carregamento inicial; 152,8 kB no modo API);
   - **API:** p95 de 35 ms no uso real simulado com 50 usuários (k6, Fase 27);
   - com 1.000 pacientes e 3.000 consultas, toda busca responde em menos de 100 ms;
   - com 600 pacientes, 2.000 consultas e os módulos no teto, fila, mapa e estoque respondem em
@@ -533,8 +565,8 @@ A página também tem o botão de restaurar os dados de exemplo.
 
 ## Deploy
 
-**Versão publicada:** https://medicore-heltonhelenos-projects.vercel.app (demonstração; 1.2.0 até a
-2.0.0 ser mesclada).
+**Versão publicada:** https://medicore-heltonhelenos-projects.vercel.app (demonstração, no modo
+navegador até a API ser publicada; acompanha a `main`).
 
 - **App:** Vercel. O projeto `medicore` é a demonstração; a produção tem um projeto próprio.
 - **API e banco:** Google Cloud em São Paulo (Cloud Run, Cloud SQL, Cloud KMS). O passo a passo dos
@@ -645,10 +677,13 @@ termos dos módulos por quem não é desenvolvedor, e os testes com duas abas (r
 - [x] Fases 22–30 — Onda 1: CI, monitoramento, backend, login, auditoria, backup (código pronto)
 - [x] Encerramento 1 — versão 2.0.0 (`docs/RELEASE_2.0.0.md`). Dados reais: depois da lista de
       liberação (`docs/backend/PUBLICACAO.md`, seção 9.7)
-- [ ] Fases 31–40 — Onda 2 (versões 2.1–2.3)
+- [x] Fases 31–40 — Onda 2: agenda e bloqueios, documentos, alergias, estrutura, CID-10,
+      relatórios, notificações, configurações, perfil e campo de data (código pronto)
+- [x] Encerramento 2 — versão 2.3.0 (`docs/RELEASE_2.3.0.md`, com as notas da 2.1 e da 2.2)
 - [ ] Fases 41–56 — Onda 3 (versões 2.4–2.9)
 - [ ] Fases 57–64 — Onda 4, só os itens aprovados (versão 3.x)
 
-**Próximo passo:** publicar a 2.0.0 (API nos três ambientes, tag `v2.0.0`), cumprir a lista de
-liberação e aprovar as decisões da Onda 2 (D36–D44). Depois, a Fase 31 (agenda por dia da semana e
-bloqueios, BL-10).
+**Próximo passo:** criar as tags `v2.1.0`, `v2.2.0` e `v2.3.0` (comandos em
+`docs/RELEASE_2.3.0.md`), publicar a API nos três ambientes, cumprir a lista de liberação e aprovar
+as decisões da Onda 3 (D45–D57). Depois, a Fase 41 (proteger a `main`, BL-61), antes de qualquer
+outra.

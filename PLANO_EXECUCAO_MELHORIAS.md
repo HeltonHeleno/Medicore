@@ -4,7 +4,7 @@
 > **Base:** [`PLANO_MELHORIAS_MEDICORE.md`](PLANO_MELHORIAS_MEDICORE.md) (Revisão 1), que é a **especificação**: decisões, processos, regras e critérios. Em caso de dúvida, vale a especificação.
 > **Fases:** 22 a 64, em 4 ondas, precedidas da Etapa 0 (preparação) e com um encerramento por onda (versões 2.0.0, 2.3.0, 2.9.0 e 3.x).
 > **Estimativa:** ~231 dias úteis (1 desenvolvedor) se todos os itens da Onda 4 forem aprovados · ver [cronograma](#-cronograma-por-onda)
-> **Criado em:** 12/11/2026 · **Situação (04/12/2026):** 🟨 **Onda 1 com o código pronto e a versão 2.0.0 encerrada** (Fases 22–30 e Encerramento 1, branch `release/2.0.0`). Falta o que depende de você: publicar a API no Google Cloud, a lista de liberação dos dados reais (`docs/backend/PUBLICACAO.md`, 9.7), o jurídico e as decisões da Onda 2. Versão 1.2.0 publicada em 13/11/2026
+> **Criado em:** 12/11/2026 · **Situação (11/12/2026):** 🟨 **Ondas 1 e 2 com o código pronto e na `main`; versão 2.3.0 encerrada** (Fases 22–40, Encerramentos 1 e 2, branch `release/2.3.0`). Falta o que depende de você: as tags `v2.1.0` a `v2.3.0`, publicar a API no Google Cloud, a lista de liberação dos dados reais (`docs/backend/PUBLICACAO.md`, 9.7), o jurídico, as validações da Onda 2 (catálogo de substâncias, versão do CID-10, Safari e Firefox) e as decisões da Onda 3. Versão 1.2.0 publicada em 13/11/2026
 
 ---
 
@@ -78,7 +78,7 @@
 | Fase 38 | BL-50 Configurações | 4 | 8 | 6 | 🟨 | 08/12 | |
 | Fase 39 | BL-51 Meu perfil | 4 | 6 | 2 | 🟨 | 11/12 | |
 | Fase 40 | BL-17 Campo de data | 3 | 6 | 2 | 🟨 | 11/12 | |
-| Encerramento 2 | Versão 2.3.0 | — | 5 | 0,5 | ⬜ | | |
+| Encerramento 2 | Versão 2.3.0 | — | 5 | 0,5 | 🟨 | 11/12 | |
 | **Onda 3** | **Depois — versões 2.4 a 2.9** | | | **~70** | | | |
 | Fase 41 | BL-61 Revisão por PR | 3 | 4 | 0,5 | ⬜ | | |
 | Fase 42 | BL-06 Tempo real | 4 | 9 | 5 | ⬜ | | |
@@ -630,7 +630,7 @@ flowchart LR
 - [x] **33.T.3** Permissões e auditoria (leitura de alergias é sensível, Fase 29) — *matriz automática; a lista a revisar em `LEITURAS_SENSIVEIS`*
 
 ### 33.F Fechamento
-- [ ] **33.F.1** Telas, teclado, axe; `docs/PR_FASE_33.md`; painel; backlog (BL-18 ✅); 👤 PR mesclado; **versão 2.1.0** (👤 tag) — *capturas em 375 e 1280, claro e escuro, conferidas; axe em `/pacientes/alergias-a-revisar`; `docs/PR_FASE_33.md`; 👤 farmácia valida o catálogo, merge e tag v2.1.0*
+- [ ] **33.F.1** Telas, teclado, axe; `docs/PR_FASE_33.md`; painel; backlog (BL-18 ✅); 👤 PR mesclado; **versão 2.1.0** (👤 tag) — *capturas em 375 e 1280, claro e escuro, conferidas; axe em `/pacientes/alergias-a-revisar`; `docs/PR_FASE_33.md`; 👤 farmácia valida o catálogo, merge e tag v2.1.0; 11/12: mesclada com a Fase 34 (PR #19); a tag vai no último commit da Fase 33 (`7b93b7f`), comandos em `docs/RELEASE_2.3.0.md`*
 
 ## Fase 34 — BL-30 Estrutura hospitalar editável
 
@@ -717,7 +717,7 @@ flowchart LR
 - [x] **36.T.3** Relatório de 1 ano em < 3 s; permissões e auditoria — *15 mil internações, 60 mil atendimentos, 80 mil consultas e 150 mil movimentações: cada um abaixo de 3 s; na API, um ano de dados de exemplo; matriz e auditoria testadas*
 
 ### 36.F Fechamento
-- [ ] **36.F.1** Telas, teclado, axe; `docs/PR_FASE_36.md`; painel; backlog (BL-40 ✅); 👤 PR mesclado; **versão 2.2.0** (👤 tag) — *capturas em 375 e 1280, claro e escuro, conferidas; axe em `/relatorios`, `/relatorios/leitos` e `/relatorios/farmacia`; `docs/PR_FASE_36.md`; 👤 merge (depois do PR da Fase 35) e tags v2.1.0 e v2.2.0*
+- [ ] **36.F.1** Telas, teclado, axe; `docs/PR_FASE_36.md`; painel; backlog (BL-40 ✅); 👤 PR mesclado; **versão 2.2.0** (👤 tag) — *capturas em 375 e 1280, claro e escuro, conferidas; axe em `/relatorios`, `/relatorios/leitos` e `/relatorios/farmacia`; `docs/PR_FASE_36.md`; 👤 merge (depois do PR da Fase 35) e tags v2.1.0 e v2.2.0; 11/12: mesclada (PR #21, `e8dbc6e`); comandos das tags em `docs/RELEASE_2.3.0.md`*
 
 ## Fase 37 — BL-44 Notificações no sino
 
@@ -792,7 +792,7 @@ flowchart LR
 - [x] **39.4.1** Tema, página inicial, densidade das tabelas, avisos (37.4) e idioma (preparado para a Fase 64) — *com login, na conta (valem em outro navegador; o botão de tema do cabeçalho continua valendo até a conta mudar); sem login, neste navegador; página inicial na primeira abertura do Painel em cada aba; densidade compacta nas tabelas; idioma só português; os avisos (componente da Fase 37) também em "Meu perfil"*
 
 ### 39.F Fechamento
-- [ ] **39.F.1** Testes e axe; `docs/PR_FASE_39.md`; painel; backlog (BL-51 ✅); 👤 PR mesclado — *domínio, API, telas e `e2e/cenario19-perfil.spec.ts` nos dois modos; axe em `/perfil`; capturas em 375 e 1280, claro e escuro, conferidas; `docs/PR_FASE_39.md`; 👤 merge*
+- [x] **39.F.1** Testes e axe; `docs/PR_FASE_39.md`; painel; backlog (BL-51 ✅); 👤 PR mesclado — *domínio, API, telas e `e2e/cenario19-perfil.spec.ts` nos dois modos; axe em `/perfil`; capturas em 375 e 1280, claro e escuro, conferidas; `docs/PR_FASE_39.md`; PR #24 mesclado em 11/12, com o `verificacoes` vermelho (o axe do cenário 19 na CI; corrigido no Encerramento 2)*
 
 ## Fase 40 — BL-17 Campo de data próprio
 
@@ -812,15 +812,15 @@ flowchart LR
 - [x] **40.3.1** Substituir em todos os formulários da lista de 40.0.1 · ✔ busca no código por `type="date"` sem resultados — *nos formulários com react-hook-form, `ControleData`/`ControleHora`/`ControleDataHora` (o texto incompleto vai para a validação); nos filtros, o valor só muda com a data completa; a busca por `type="date"`, `"datetime-local"` e `"time"` não acha nenhum campo*
 
 ### 40.F Fechamento
-- [ ] **40.F.1** e2e nos formulários com data verdes; teste no Safari e Firefox (👤 ou BrowserStack); `docs/PR_FASE_40.md`; painel; backlog (BL-17 ✅); 👤 PR mesclado — *e2e completos nos dois modos; `cenario20` com o navegador em inglês; capturas em 375 e 1280, claro e escuro (formulário e diálogo), conferidas; `docs/PR_FASE_40.md`; 👤 Safari e Firefox e merge (depois do PR da Fase 39)*
+- [ ] **40.F.1** e2e nos formulários com data verdes; teste no Safari e Firefox (👤 ou BrowserStack); `docs/PR_FASE_40.md`; painel; backlog (BL-17 ✅); 👤 PR mesclado — *e2e completos nos dois modos; `cenario20` com o navegador em inglês; capturas em 375 e 1280, claro e escuro (formulário e diálogo), conferidas; `docs/PR_FASE_40.md`; PR #25 mesclado em 11/12, com o `verificacoes` vermelho (corrigido no Encerramento 2); 👤 Safari e Firefox*
 
 ## Encerramento 2 — Versão 2.3.0
 
-- [ ] **E2.1** Checklist de aceite da Onda 2 marcado · 🔗 [Checklist](PLANO_MELHORIAS_MEDICORE.md#-checklist-final-de-aceite-por-onda)
-- [ ] **E2.2** Versão `2.3.0`; README; notas da versão (2.1, 2.2 e 2.3)
-- [ ] **E2.3** 👤 Tag `v2.3.0`; teste da URL
-- [ ] **E2.4** Diário: números da onda; lições
-- [ ] **E2.5** 👤 Aprovar as decisões da Onda 3 (D45–D57) e indicar os validadores clínicos da Fase 48
+- [x] **E2.1** Checklist de aceite da Onda 2 marcado · 🔗 [Checklist](PLANO_MELHORIAS_MEDICORE.md#-checklist-final-de-aceite-por-onda) — *11/12: 7 de 8 ✅; o das alergias depende da farmácia (catálogo) e da revisão do texto antigo com os dados reais*
+- [x] **E2.2** Versão `2.3.0`; README; notas da versão (2.1, 2.2 e 2.3) — *11/12: `release/2.3.0`; versão nos 4 pacotes e no OpenAPI; README (funções, rotas "Gestão e conta", números, andamento); `docs/RELEASE_2.3.0.md`. 1º commit: a `main` vermelha desde a Fase 38 (axe no meio da transição de cor; Estrutura lenta com a cobertura)*
+- [ ] **E2.3** 👤 Tag `v2.3.0`; teste da URL — *comandos das tags `v2.1.0`, `v2.2.0` e `v2.3.0` (e da `v2.0.0` a mover) em `docs/RELEASE_2.3.0.md`*
+- [x] **E2.4** Diário: números da onda; lições — *11/12: coluna 2.3.0 da linha de base e "Lições da Onda 2"; p95 não medido de novo (o script do k6 é anterior ao login: BL-62)*
+- [ ] **E2.5** 👤 Aprovar as decisões da Onda 3 (D45–D57) e indicar os validadores clínicos da Fase 48 — *D45–D57 seguem propostas; a Fase 48 (prescrição) não começa como "aprovada como recomendada": precisa dos validadores indicados*
 
 ---
 ## Onda 3 — Depois (Fases 41–56, versões 2.4–2.9)
@@ -1340,12 +1340,12 @@ flowchart LR
 
 | Medida | 1.2.0 | 2.0.0 | 2.3.0 | 2.9.0 | 3.x |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Testes unitários e de integração | 672 | 1.248 (app 594, domínio 244, API 410) | | | |
-| Testes ponta a ponta | 139 | 140 (navegador) + 24 (API) | | | |
-| Cobertura (linhas) | 92,31% | app 91,6% · domínio 96,5% · API 97,7% | | | |
-| Pacote inicial (kB, gzip) | 153,6 | 156,4 (+2,8; teto +5) · 147,7 no modo API | | | |
-| Lighthouse do Painel | 99 (medido na Fase 21) | 99 (modo API, Fase 27) | | | |
-| p95 da API (ms) | — | 35 (uso real, 50 usuários, Fase 27) | | | |
+| Testes unitários e de integração | 672 | 1.248 (app 594, domínio 244, API 410) | 1.661 (app 710, domínio 458, API 493) + 61 de contrato | | |
+| Testes ponta a ponta | 139 | 140 (navegador) + 24 (API) | 176 (navegador) + 36 (API) | | |
+| Cobertura (linhas) | 92,31% | app 91,6% · domínio 96,5% · API 97,7% | app 92,1% · domínio 97,6% · API 98,2% | | |
+| Pacote inicial (kB, gzip) | 153,6 | 156,4 (+2,8; teto +5) · 147,7 no modo API | 161,4 (+5,0; teto +5) · 152,8 no modo API | | |
+| Lighthouse do Painel | 99 (medido na Fase 21) | 99 (modo API, Fase 27) | não medido de novo | | |
+| p95 da API (ms) | — | 35 (uso real, 50 usuários, Fase 27) | não medido de novo (BL-62) | | |
 
 **Lições da Onda 1**
 
@@ -1357,6 +1357,18 @@ flowchart LR
 | Regras da era do navegador entram em conflito com a lei quando os dados ficam reais: a retenção A15 (limite de 5 MB) apagaria o prontuário | Na abertura de cada fase da Onda 2, revisar os limites da D15 e de `config/limites.ts` que a fase toca, à luz da `POLITICA_DADOS.md` |
 | Uma camada nova muda o comportamento de outra: cifra × auditoria (diferenças falsas), CSP × zod (`eval`) | Testar as fases de segurança com os cabeçalhos e a chave de produção ligados (o e2e de cabeçalhos e o modo API já fazem isso) |
 | O código andou mais rápido que a infraestrutura e o jurídico (RS-21): a 2.0.0 fecha sem a API publicada e sem as minutas aprovadas | Antes da Fase 31, uma sessão para publicar a API (homologação e demonstração) e uma reunião com o jurídico; a Onda 2 só com dados reais depois da lista de liberação |
+
+**Lições da Onda 2**
+
+| Lição | O que fazer nas próximas ondas |
+|---|---|
+| A `main` ficou vermelha da Fase 38 até a 2.3.0: três PRs (#23, #24, #25) mesclados com o `verificacoes` vermelho, como na Onda 1 (#8, #9). A Fase 41 foi recomendada no Encerramento 1 e não aconteceu | **Fase 41 antes de qualquer fase da Onda 3** (proteger a `main`, 1 h no GitHub): é a única forma de a regra "só com verde" valer sem depender de lembrar |
+| O axe falhou na CI e passava aqui: media o contraste no meio da transição de cor (150–200 ms) ao trocar o tema. Só a máquina mais lenta pegava; reproduzido congelando as transições | Nos e2e, `semTransicoes` antes de todo axe; falha que só a CI vê se reproduz forçando o pior caso (CPU lenta, animação parada), não repetindo |
+| O pacote inicial fechou a onda exatamente no teto (+5,0 kB). Quase toda fase com tela puxou na 1ª medição módulos do domínio para a primeira tela (+1 a +4 kB) e precisou separar o leve do pesado | Teto próprio da Onda 3, a partir de 161,4 kB; medir o pacote no 1º commit de cada fase, não no fechamento; o que a primeira tela usa vai para módulos pequenos (`dominio-base`) |
+| As decisões D36–D44 foram "aprovadas como recomendadas" pelo pedido de executar a fase, e os desvios ficaram no Registro. Funcionou para itens administrativos | Não vale para os itens clínicos da Onda 3 (BL-21, BL-24) e da 4: começar só com os validadores indicados (E2.5) e a decisão registrada por eles |
+| Validações de negócio (catálogo de substâncias, versão do CID-10, Safari e Firefox) se acumularam fase a fase com 👤 e chegaram juntas ao fechamento | Na abertura de cada fase da Onda 3, listar o que precisa de alguém de fora e pedir já; o que ficar aberto entra na lista de liberação |
+| Fases montadas sobre a branch da anterior ainda não mesclada (33 sobre 32, 34 sobre 33, 40 sobre 39) fizeram duas fases entrarem num PR só: a 2.1.0 ficou sem um merge próprio para a tag | Um PR por fase, mesclado antes da próxima (com a Fase 41 isso fica natural); a tag de uma versão intermediária vai no último commit da fase |
+| O envio ao GitHub continuou com 403 em todas as fases (bundle e push por você) | Segue a recomendação da Onda 1: instalar o app do Claude no repositório (0.2.1) |
 
 **Registro**
 
@@ -1393,4 +1405,5 @@ flowchart LR
 | 08/12/2026 | Fase 38 | Tela de Configurações (BL-50): D43 seguida como recomendada — 18 parâmetros (agenda, emergência, leitos, farmácia) com padrão em `limites.ts`, faixa e unidade em `config/parametros.ts`; as regras do domínio, do navegador e da API leem o valor em vigor na hora (R-CF2: o prazo de uma triagem fica gravado); migração `0013` (`parametros` com trilha da auditoria e `parametros_historico`); `GET /parametros` (qualquer sessão), `PUT /parametros` (Administrador; 422 fora da faixa ou da ordem dos tempos-alvo, 412 se outro mudou antes), `GET /parametros/historico` (Administrador e Gestão); cache de 30 s na API; Configurações com as abas Parâmetros, Histórico, Feriados, Usuários e Auditoria e o atalho para a Estrutura. Achados: (1) o registro inteiro entrava no pacote inicial pela agenda (+1,4 kB, acima do teto): separado em `registro-parametros.ts` (só padrões e leitura, junto do `dominio-base`) — pacote 160,8 kB (+0,6) e 152,1 kB no modo API (+0,8); (2) o reinício do e2e no modo API não apagava as notificações lidas e o cenário 17 falhava na segunda rodada: agora apaga; (3) os campos numéricos ocupavam a largura toda. Domínio 416 testes (97,5%), app 684 (92,0%), API 484 (98,2%), contrato 61; e2e navegador 174 + 1 pulado, API 33 + 1 pulado. Desvios: retenção, grupo Segurança e duração ficam para o BL-38; a tela do navegador no modo API recarrega os parâmetros ao abrir o app (o servidor é quem confere) |
 | 11/12/2026 | Fase 39 | Meu perfil (BL-51): sem decisão própria (D29/D30) — dados (nome de exibição, telefone cifrado; nome e e-mail só pelo Administrador) e foto (até 1 MB, reduzida a 256 px no navegador, conferida pelos bytes, fora da trilha), senha (confere a atual, R-AU1, R-AU3; encerra as outras sessões), MFA (ativar, trocar com segredo pendente, códigos novos, desligar se o perfil não exigir), sessões abertas com o dispositivo, preferências (tema, página inicial, densidade, idioma) na conta e avisos; migração `0014`; 13 rotas `/perfil`. Achados: (1) o MFA ligado por conta própria não era pedido ao entrar (só o exigido pelo perfil): agora é; (2) as preferências no pacote inicial passavam do teto (+0,9 kB): aplicadas por um módulo sob demanda, a densidade inline e as máscaras no `dominio-base` — pacote 161,3 kB (+0,5; **a Onda 2 está em +4,9 dos +5 kB**), 152,7 kB no modo API (+0,6); (3) a conta sem tema escolhido apagava o tema do cabeçalho no primeiro acesso; (4) as sessões das contas de demonstração se acumulavam entre os e2e do modo API; (5) as iniciais do avatar pegavam "(" de "(demonstração)". Domínio 434 testes (97,5%), app 702 (91,9%), API 493 (98,2%), contrato 61; e2e navegador 175 + 2 pulados, API 35 + 1 pulado. Desvios: foto em tabela própria; segredo novo pendente em `mfa_pendentes`; sem grupo Segurança nem idiomas (BL-38, BL-52) |
 | 11/12/2026 | Fase 40 | Campo de data próprio (BL-17): D44 seguida como recomendada — `EntradaData` (`dd/mm/aaaa`), `EntradaHora` (`hh:mm`, 24 h) e `EntradaDataHora` com o mesmo valor dos campos nativos; máscara só com números (o formato interno colado também vale, por isso os testes e o e2e com `fill('2026-11-16')` continuam); calendário em diálogo no padrão WAI-ARIA, carregado sob demanda, em posição fixa (não é cortado dentro de um diálogo) e com Esc e Tab só dele; wrappers do react-hook-form; 19 arquivos trocados, inclusive os `type="time"` (AM/PM em inglês). Achados: (1) o calendário dentro de um diálogo: o Esc fechava o diálogo e o Tab levava o foco para fora — o calendário trata as duas teclas antes; (2) clicar num dia fora da faixa deixava o foco nele; (3) o título do mês quebrava em duas linhas no celular. Pacote 161,4 kB (+0,1, só CSS; **a Onda 2 fecha em +5,0 dos +5 kB**), 152,8 kB no modo API (+0,1). Domínio 458 testes (97,6%), app 710 (92,1%), API 493 (98,2%), contrato 61; e2e navegador 176 + 2 pulados, API 36 + 1 pulado. Desvios: campos de hora também trocados; filtros só mudam com a data completa; 👤 Safari e Firefox |
+| 11/12/2026 | Encerramento 2 | Versão 2.3.0 (`release/2.3.0`, sobre a `main` com as Fases 31–40 mescladas): versão nos 4 pacotes e no OpenAPI, README (funções da Onda 2, rotas "Gestão e conta", números, andamento), `docs/RELEASE_2.3.0.md` com as notas da 2.1, 2.2 e 2.3, linha de base e lições. **Achado:** a CI da `main` estava vermelha desde o merge da Fase 38 — (1) o axe do cenário 19 media o contraste no meio da transição de cor ao trocar o tema (falhou nos PRs e na `main` das Fases 39 e 40; aqui não aparecia nem com a CPU 10× mais lenta; reproduzido congelando as transições no meio): os e2e esperam as transições de CSS antes do axe (`semTransicoes`, nos 4 arquivos com axe); (2) a 1ª abertura da Estrutura passava dos 4 s com a cobertura (`main` das Fases 38 e 39): espera de 15 s; (3) a falha da `main` depois da Fase 40 foi o Docker Hub com 500. Tags: `v2.1.0` no último commit da Fase 33 (`7b93b7f`, que entrou na `main` com a Fase 34), `v2.2.0` no merge da Fase 36 (`e8dbc6e`). Checklist da Onda 2: 7 de 8 ✅. Números finais: domínio 458 testes (97,6%), app 710 (92,1%), API 493 (98,2%), contrato 61; e2e navegador 176 + 2 pulados, API 36 + 1 pulado (com a correção, cenário 19 verde nos dois); pacote 161,4 kB / 152,8 kB (sem mudança). Lighthouse e p95 não medidos de novo (o Lighthouse foi bloqueado nesta sessão; o script do k6 é anterior ao login). Novo item BL-62 (carga com login) |
 | | | |

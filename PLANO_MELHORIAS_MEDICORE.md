@@ -11,7 +11,7 @@
 > **Plano de execução:** [`PLANO_EXECUCAO_MELHORIAS.md`](PLANO_EXECUCAO_MELHORIAS.md), com as tarefas por processo e os checkboxes
 > **Estimativa total:** ~231 dias úteis (1 desenvolvedor). Onda 1: ~49 · Onda 2: ~47 · Onda 3: ~70 · Onda 4: ~65 (se todos os itens forem aprovados no "seguir ou não")
 > **Decisões:** D21–D66 **propostas**, a aprovar no início de cada onda (ver [Decisões propostas](#-decisões-propostas)).
-> **Versão do documento:** Revisão 1 — 12/11/2026
+> **Versão do documento:** Revisão 1 — 12/11/2026 · atualizada no Encerramento 2 (11/12/2026, versão 2.3.0)
 
 > ⚠️ **Dados reais só depois da Onda 1.** Até a versão 2.0.0, o MediCore continua sendo um ambiente de demonstração com dados fictícios (RS-01). Os itens clínicos (BL-20, BL-21, BL-22, BL-24) mudam o sistema de **administrativo** para **clínico** e exigem validação com profissionais de saúde e com o jurídico antes de começar.
 
@@ -929,14 +929,16 @@ Vale a definição dos planos anteriores (lint, testes, i18n, axe, teclado, esca
 - [ ] Produção com dados reais liberada; demonstração com dados fictícios separada — *caminho pronto (workflow só de tag, sem semear; `PUBLICACAO.md` seção 9); 👤 publicar e cumprir a lista de liberação*
 
 ### Onda 2 — versões 2.1.0 a 2.3.0
-- [ ] Agenda por dia da semana e bloqueios, sem cancelamento automático
-- [ ] Pacientes sem CPF (CNS, passaporte, recém-nascido) e união de cadastros
-- [ ] Alergias estruturadas, com o texto antigo revisado e o alerta por código
-- [ ] Estrutura hospitalar editável; o mapa e o Painel leem do banco
-- [ ] CID-10 na alta e no desfecho; relatórios por diagnóstico
-- [ ] Relatórios com os mesmos números do Painel, em CSV, XLSX e PDF
-- [ ] Sino com notificações por perfil; Configurações e Meu perfil funcionando
-- [ ] Nenhum campo de data nativo
+> Marcado no Encerramento 2 (11/12/2026), com a situação real: 7 de 8 ✅. O item aberto depende da farmácia. Como na Onda 1, os dados reais só entram depois da lista de liberação.
+
+- [x] Agenda por dia da semana e bloqueios, sem cancelamento automático — *Fase 31; consulta atingida é calculada, nunca gravada nem cancelada (R-AG2)*
+- [x] Pacientes sem CPF (CNS, passaporte, recém-nascido) e união de cadastros — *Fase 32; um documento principal (D37), A20 e união nos dois modos*
+- [ ] Alergias estruturadas, com o texto antigo revisado e o alerta por código — *Fase 33: lista estruturada, A18 por código e revisão do texto antigo pela tela ✅; 👤 a farmácia valida o catálogo de substâncias, e a equipe revisa o texto antigo de cada paciente com os dados reais*
+- [x] Estrutura hospitalar editável; o mapa e o Painel leem do banco — *Fase 34; setores no banco, leitos com desativação, INV-11*
+- [x] CID-10 na alta e no desfecho; relatórios por diagnóstico — *Fases 35 e 36; 👤 confirmar a versão do DATASUS (a embutida é a de 2008)*
+- [x] Relatórios com os mesmos números do Painel, em CSV, XLSX e PDF — *Fase 36; as funções do Painel foram para o domínio (R-RL1)*
+- [x] Sino com notificações por perfil; Configurações e Meu perfil funcionando — *Fases 37, 38 e 39*
+- [x] Nenhum campo de data nativo — *Fase 40; a busca por `type="date"`, `"datetime-local"` e `"time"` não acha nenhum; 👤 Safari e Firefox*
 
 ### Onda 3 — versões 2.4.0 a 2.9.0
 - [ ] `main` protegida (PR + revisão + verificações)
@@ -978,4 +980,5 @@ Vale a definição dos planos anteriores (lint, testes, i18n, axe, teclado, esca
 | 08/12/2026 | **Fase 38 (BL-50):** (1) **D43 aprovada como recomendada** (pedido de executar a fase). (2) Os parâmetros ficam no banco só quando mudados; padrão, tipo (inteiro), unidade e faixa (R-CF1) ficam no domínio (`config/parametros.ts`), e `limites.ts` fica só com os padrões. (3) R-CF1 também confere a ordem dos tempos-alvo (uma cor menos grave não pode ter prazo menor). (4) R-CF2: as regras leem o valor em vigor na hora de cada operação; o que foi gravado (o prazo de uma triagem) não muda; na API, cache de 30 s e recarga imediata em quem grava. (5) Desvios do BL-50.1: retenção não editável (a rotina A15 está desligada em produção), sem grupo Segurança (regras de senha e sessão vão com o BL-51) e sem duração de consulta (é por médico) → novo BL-38. (6) Feriados = bloqueios do hospital todo (BL-10.2), com o mesmo diálogo | |
 | 11/12/2026 | **Fase 39 (BL-51):** (1) sem decisão própria: valem a D29 (senha, MFA, sessão) e a D30 (perfis). (2) BL-51.1: o nome do cadastro e o e-mail (login) continuam só com o Administrador; o nome de exibição aparece no cabeçalho; o telefone do usuário é cifrado como o dos cadastros (Fase 30). (3) A foto é reduzida no navegador (quadrado de 256 px) e guardada numa tabela fora da trilha da auditoria; a trilha registra só a troca. (4) BL-51.2/51.3: trocar a senha, ativar ou trocar o MFA, gerar códigos e desligar pedem a senha atual, e os erros contam no bloqueio R-AU3; o segredo novo só vale com o primeiro código; o MFA ligado por escolha também é pedido ao entrar; desligar só quando o perfil não exige (R-AU2). (5) Conta de demonstração: sem senha nem MFA para trocar. (6) BL-51.4: as preferências ficam na conta (o critério "valem em outro navegador"); sem login, no navegador; o idioma só tem o português até o BL-52 | |
 | 11/12/2026 | **Fase 40 (BL-17):** (1) **D44 aprovada como recomendada** (pedido de executar a fase): componente próprio, sem biblioteca. (2) O valor continua o dos campos nativos (`AAAA-MM-DD`, `HH:mm`, `AAAA-MM-DDTHH:mm`): serviços, esquemas e API não mudam. (3) Digitação só com números; o formato interno colado também vale. (4) Calendário no padrão de seletor de data do WAI-ARIA, com a semana começando no domingo, Shift+Page Up/Down para o ano e o botão "Hoje"; dias fora da faixa (min/max) ficam riscados e não se escolhem — a regra continua no esquema. (5) Os campos de hora (`type="time"`) também viraram `hh:mm` 24 h, porque o nativo mostra AM/PM em inglês (além do BL-17.2). (6) Nos formulários, o texto incompleto vai para a validação (aparece "Informe uma data válida"); nos filtros, só a data completa muda o filtro. (7) Com esta fase, o pacote inicial da Onda 2 fecha no teto (+5,0 kB) | |
+| 11/12/2026 | **Encerramento 2 (2.3.0):** (1) as versões 2.1.0 e 2.2.0 ficam **só nas tags** (`v2.1.0` no último commit da Fase 33, que entrou na `main` junto com a Fase 34; `v2.2.0` no merge da Fase 36); os pacotes vão de 2.0.0 direto para 2.3.0, e as notas das três estão em `docs/RELEASE_2.3.0.md`. (2) A `main` estava vermelha desde a Fase 38: o axe media o contraste no meio da transição de cor ao trocar o tema (cenário 19) e a 1ª abertura da Estrutura passava dos 4 s com a cobertura; corrigido no 1º commit do `release/2.3.0` (os e2e esperam as transições de CSS antes do axe). (3) Checklist da Onda 2: 7 de 8 ✅; o das alergias depende da farmácia e da revisão do texto antigo. (4) O pacote inicial fecha a onda no teto (+5,0 kB): a Onda 3 começa com teto próprio, medido a partir da 2.3.0. (5) Painel desta especificação: Fases 31–40 continuam 🟨 até o que depende de você (merges já feitos; tags, validações, Safari e Firefox) | |
 | | | |

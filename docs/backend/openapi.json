@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MediCore API",
-    "version": "2.0.0",
+    "version": "2.3.0",
     "description": "API do MediCore (D24). Erros no formato do contrato: `{ codigo, … }`. Gravações exigem `If-Match` com a versão lida (R-API1). Desde a Fase 28, as rotas pedem a sessão (cookie `medicore_sessao`, de `POST /auth/entrar`) e as gravações, o cabeçalho `X-CSRF-Token`."
   },
   "components": {
