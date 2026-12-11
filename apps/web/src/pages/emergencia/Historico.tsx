@@ -4,7 +4,6 @@ import { BadgeRisco } from '../../components/emergencia/BadgeRisco';
 import { AbasModulo } from '../../components/ui/AbasModulo';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/form/Input';
 import { FiltroSelect } from '../../components/ui/lista/BarraFiltros';
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { DataTable, type Coluna } from '../../components/ui/lista/DataTable';
@@ -20,6 +19,7 @@ import { CORES_RISCO } from '@medicore/dominio/types/emergencia';
 import { formatarDataHora, somarDias } from '@medicore/dominio/utils/datas';
 import { formatarDuracao } from '@medicore/dominio/utils/tempos';
 import { abasEmergencia } from './abas';
+import { EntradaData } from '../../components/ui/form/CampoTemporal';
 
 const h = te.historicoTela;
 const col = h.colunas;
@@ -106,13 +106,12 @@ export default function Historico() {
             <label htmlFor={idData} className="text-[12.5px] text-text-muted">
               {h.data}
             </label>
-            <Input
+            <EntradaData
               id={idData}
-              type="date"
-              value={filtros.data}
+              valor={filtros.data}
               min={somarDias(hoje, -RETENCAO_DIAS.atendimentos)}
               max={hoje}
-              onChange={(e) => definir({ data: e.target.value })}
+              aoMudar={(v) => definir({ data: v })}
             />
           </div>
           <FiltroSelect

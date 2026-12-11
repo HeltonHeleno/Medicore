@@ -141,7 +141,7 @@ describe('Encurtar e desfazer (BL-10.4)', () => {
     await user.click(menu);
     await user.click(screen.getByRole('menuitem', { name: 'Encurtar ou corrigir' }));
     const dialogo = await screen.findByRole('dialog', { name: 'Encurtar ou corrigir o bloqueio' });
-    expect(within(dialogo).getByLabelText(/^Até(?! as)/)).toHaveValue('2026-11-27');
+    expect(within(dialogo).getByLabelText(/^Até(?! as)/)).toHaveValue('27/11/2026');
     fireEvent.change(within(dialogo).getByLabelText(/^Até(?! as)/), {
       target: { value: '2026-11-23' },
     });

@@ -31,6 +31,7 @@ import {
   registrarEntrada,
 } from '../../services/farmacia';
 import { formatarData, hojeNoFuso, somarDias } from '@medicore/dominio/utils/datas';
+import { ControleData } from '../../components/ui/form/ControlesTemporais';
 
 const e = tf.entradaTela;
 
@@ -208,7 +209,7 @@ export default function Entrada() {
               <Input {...register('numero')} maxLength={30} autoComplete="off" />
             </Campo>
             <Campo rotulo={e.validade} nome="validade" obrigatorio erro={erroDe('validade')}>
-              <Input type="date" min={hojeNoFuso()} {...register('validade')} />
+              <ControleData control={control} name="validade" min={hojeNoFuso()} />
             </Campo>
             {loteIgual && (
               <Checkbox

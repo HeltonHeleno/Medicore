@@ -26,6 +26,7 @@ import {
   listarAuditoria,
   pessoasDaAuditoria,
 } from '../../services/auditoria';
+import { EntradaData } from '../../components/ui/form/CampoTemporal';
 
 const POR_PAGINA = 50;
 const CHAVES = ['usuarioId', 'pacienteId', 'acao', 'entidade', 'de', 'ate'] as const;
@@ -156,10 +157,16 @@ export default function Auditoria() {
           />
         </Campo>
         <Campo rotulo={tau.filtros.de}>
-          <Input type="date" {...campo('de')} />
+          <EntradaData
+            valor={rascunho.de ?? ''}
+            aoMudar={(v) => setRascunho({ ...rascunho, de: v })}
+          />
         </Campo>
         <Campo rotulo={tau.filtros.ate}>
-          <Input type="date" {...campo('ate')} />
+          <EntradaData
+            valor={rascunho.ate ?? ''}
+            aoMudar={(v) => setRascunho({ ...rascunho, ate: v })}
+          />
         </Campo>
         <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3">
           <Button type="submit">{tau.filtros.aplicar}</Button>

@@ -20,6 +20,7 @@ import { Checkbox } from '../ui/form/Checkbox';
 import { Input } from '../ui/form/Input';
 import { ResumoErros } from '../ui/form/ResumoErros';
 import { Select } from '../ui/form/Select';
+import { ControleData, ControleHora } from '../ui/form/ControlesTemporais';
 
 interface Valores {
   nome: string;
@@ -73,7 +74,7 @@ export function DialogoRecemNascido({
       navigate(`/pacientes/${bebe.id}`);
     },
   });
-  const { register, formState } = form;
+  const { register, control, formState } = form;
   const erro = (campo: keyof Valores) => formState.errors[campo]?.message as string | undefined;
 
   return (
@@ -105,14 +106,14 @@ export function DialogoRecemNascido({
             obrigatorio
             erro={erro('dataNascimento')}
           >
-            <Input type="date" max={hojeNoFuso()} {...register('dataNascimento')} />
+            <ControleData control={control} name="dataNascimento" max={hojeNoFuso()} />
           </Campo>
           <Campo
             rotulo={tdoc.form.horaNascimento}
             nome="horaNascimento"
             erro={erro('horaNascimento')}
           >
-            <Input type="time" {...register('horaNascimento')} />
+            <ControleHora control={control} name="horaNascimento" />
           </Campo>
         </div>
         <Campo rotulo={t.pacientes.campos.sexo} nome="sexo" obrigatorio erro={erro('sexo')}>

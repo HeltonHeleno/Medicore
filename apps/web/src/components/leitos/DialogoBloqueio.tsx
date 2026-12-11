@@ -6,8 +6,8 @@ import { hojeNoFuso } from '@medicore/dominio/utils/datas';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/feedback/Modal';
 import { Campo } from '../ui/form/Campo';
-import { Input } from '../ui/form/Input';
 import { Textarea } from '../ui/form/Textarea';
+import { EntradaData } from '../ui/form/CampoTemporal';
 
 interface DialogoBloqueioProps {
   leito: Leito | null;
@@ -93,12 +93,7 @@ export function DialogoBloqueio({ leito, aoConfirmar, aoFechar }: DialogoBloquei
           />
         </Campo>
         <Campo rotulo={d.previsaoLiberacao} nome="previsaoLiberacao" erro={erros.previsaoLiberacao}>
-          <Input
-            type="date"
-            min={hojeNoFuso()}
-            value={previsao}
-            onChange={(e) => setPrevisao(e.target.value)}
-          />
+          <EntradaData parcial min={hojeNoFuso()} valor={previsao} aoMudar={setPrevisao} />
         </Campo>
       </form>
     </Modal>

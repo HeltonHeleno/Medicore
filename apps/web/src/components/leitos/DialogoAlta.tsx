@@ -15,6 +15,7 @@ import { Campo } from '../ui/form/Campo';
 import { Input } from '../ui/form/Input';
 import { RadioGroup } from '../ui/form/RadioGroup';
 import { Textarea } from '../ui/form/Textarea';
+import { EntradaDataHora } from '../ui/form/CampoTemporal';
 
 interface DialogoAltaProps {
   internacao: InternacaoDetalhada | null;
@@ -150,7 +151,7 @@ export function DialogoAlta({ internacao, aoFechar, aoRegistrar, aoErro }: Dialo
             erros={erros}
           />
           <Campo rotulo={d.dataHora} nome="em" obrigatorio erro={erros.em}>
-            <Input type="datetime-local" value={em} onChange={(e) => setEm(e.target.value)} />
+            <EntradaDataHora parcial valor={em} aoMudar={setEm} />
           </Campo>
           {tipo === 'transferencia' && (
             <Campo

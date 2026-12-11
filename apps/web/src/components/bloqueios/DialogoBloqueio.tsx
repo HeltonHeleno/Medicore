@@ -12,9 +12,9 @@ import { bloquearAgenda, editarBloqueio, previaBloqueio } from '../../services/b
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/feedback/Modal';
 import { Campo } from '../ui/form/Campo';
-import { Input } from '../ui/form/Input';
 import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
+import { EntradaData, EntradaHora } from '../ui/form/CampoTemporal';
 
 const b = tbl;
 const d = b.dialogo;
@@ -180,26 +180,16 @@ export function DialogoBloqueio(props: Props) {
           </Campo>
         )}
         <Campo rotulo={d.de} nome="bloqueio.de" obrigatorio erro={erros.de}>
-          <Input type="date" value={valores.de} onChange={(e) => mudar('de')(e.target.value)} />
+          <EntradaData parcial valor={valores.de} aoMudar={mudar('de')} />
         </Campo>
         <Campo rotulo={d.horaDe} nome="bloqueio.horaDe" dica={d.dicaHora} erro={erros.horaDe}>
-          <Input
-            type="time"
-            step={300}
-            value={valores.horaDe}
-            onChange={(e) => mudar('horaDe')(e.target.value)}
-          />
+          <EntradaHora parcial valor={valores.horaDe} aoMudar={mudar('horaDe')} />
         </Campo>
         <Campo rotulo={d.ate} nome="bloqueio.ate" obrigatorio erro={erros.ate}>
-          <Input type="date" value={valores.ate} onChange={(e) => mudar('ate')(e.target.value)} />
+          <EntradaData parcial valor={valores.ate} aoMudar={mudar('ate')} />
         </Campo>
         <Campo rotulo={d.horaAte} nome="bloqueio.horaAte" dica={d.dicaHora} erro={erros.horaAte}>
-          <Input
-            type="time"
-            step={300}
-            value={valores.horaAte}
-            onChange={(e) => mudar('horaAte')(e.target.value)}
-          />
+          <EntradaHora parcial valor={valores.horaAte} aoMudar={mudar('horaAte')} />
         </Campo>
         <Campo rotulo={d.motivo} nome="bloqueio.motivo" obrigatorio erro={erros.motivo}>
           <Select

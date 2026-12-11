@@ -3,7 +3,6 @@ import { useId } from 'react';
 import { AbasModulo } from '../../components/ui/AbasModulo';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
-import { Input } from '../../components/ui/form/Input';
 import { FiltroSelect } from '../../components/ui/lista/BarraFiltros';
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
 import { ResumoNumeros } from '../../components/ui/ResumoNumeros';
@@ -17,6 +16,7 @@ import type { TipoMovimentacao } from '@medicore/dominio/types';
 import { formatarData, formatarDataHora, somarDias } from '@medicore/dominio/utils/datas';
 import { formatNumero } from '../../utils/format';
 import { abasFarmacia } from './abas';
+import { EntradaData } from '../../components/ui/form/CampoTemporal';
 
 const ct = tf.controladosTela;
 const PADROES = { medicamento: '', de: '', ate: '' };
@@ -37,7 +37,7 @@ function CampoData({
       <label htmlFor={id} className="text-[12.5px] text-text-muted">
         {rotulo}
       </label>
-      <Input id={id} type="date" value={valor} onChange={(e) => aoMudar(e.target.value)} />
+      <EntradaData id={id} valor={valor} aoMudar={aoMudar} />
     </div>
   );
 }

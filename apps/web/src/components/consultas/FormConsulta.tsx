@@ -41,13 +41,13 @@ import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { BarraAcoesFormulario } from '../ui/form/BarraAcoesFormulario';
 import { Campo } from '../ui/form/Campo';
-import { Input } from '../ui/form/Input';
 import { ResumoErros } from '../ui/form/ResumoErros';
 import { SecaoFormulario } from '../ui/form/SecaoFormulario';
 import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
 import { SeletorHorario } from './SeletorHorario';
 import { DURACOES, type ValoresConsulta } from './valoresConsulta';
+import { ControleData } from '../ui/form/ControlesTemporais';
 
 const a = t.agenda;
 const c = a.campos;
@@ -396,7 +396,7 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
             ) : undefined
           }
         >
-          <Input type="date" min={hoje} {...register('data')} />
+          <ControleData control={control} name="data" min={hoje} />
         </Campo>
         <Campo rotulo={c.duracao} nome="duracaoMin" obrigatorio erro={erroDe('duracaoMin')}>
           <Select

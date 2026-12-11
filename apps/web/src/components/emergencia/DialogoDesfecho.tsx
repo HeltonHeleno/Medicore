@@ -23,6 +23,7 @@ import { Campo } from '../ui/form/Campo';
 import { Input } from '../ui/form/Input';
 import { Textarea } from '../ui/form/Textarea';
 import { evasaoLiberada } from './acoes-atendimento';
+import { EntradaDataHora } from '../ui/form/CampoTemporal';
 
 const d = te.dialogos;
 type Direto = Exclude<TipoDesfecho, 'internacao'>;
@@ -215,7 +216,7 @@ export function DialogoDesfecho({
             )}
           </fieldset>
           <Campo rotulo={d.dataHora} nome="em" obrigatorio erro={erros.em}>
-            <Input type="datetime-local" value={em} onChange={(e) => setEm(e.target.value)} />
+            <EntradaDataHora parcial valor={em} aoMudar={setEm} />
           </Campo>
           {tipo === 'transferencia' && (
             <Campo
