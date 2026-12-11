@@ -105,6 +105,8 @@ describe('UserMenu (teclado)', () => {
     app();
     await user.click(screen.getByRole('button', { name: 'Menu do usuário' }));
     await user.click(screen.getByRole('menuitem', { name: 'Meu perfil' }));
-    expect(screen.getByRole('heading', { level: 1, name: 'Meu perfil' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Meu perfil' }),
+    ).toBeInTheDocument();
   });
 });

@@ -59,9 +59,11 @@ export function PreferenciasNotificacoes({ grupos }: { grupos: GrupoNotificacao[
               </li>
             ))}
           </ul>
-          <Button className="mt-4" onClick={() => void salvar()} disabled={salvando}>
-            {tn.preferencias.salvar}
-          </Button>
+          <div className="mt-4">
+            <Button onClick={() => void salvar()} disabled={salvando}>
+              {tn.preferencias.salvar}
+            </Button>
+          </div>
         </>
       )}
     </Card>

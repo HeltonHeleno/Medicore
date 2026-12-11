@@ -54,11 +54,17 @@ export function aplicarPreferencias(p: Preferencias): void {
 /** Modo API: as preferências da conta. Só reaplica o tema quando elas mudaram. */
 export function sincronizarComConta(daConta: Preferencias): void {
   const locais = localStorage.getItem(CHAVE_PREFERENCIAS);
-  if (locais === JSON.stringify(daConta)) {
-    aplicarDensidade(daConta);
-    return;
+  // Igual ao que já vale aqui, ou a conta nunca escolheu um tema e este navegador ainda não tinha
+  // as preferências dela: o tema do botão do cabeçalho continua.
+  const manterTema =
+    locais === JSON.stringify(daConta) || (locais === null && daConta.tema === 'sistema');
+  if (!manterTema) return aplicarPreferencias(daConta);
+  try {
+    localStorage.setItem(CHAVE_PREFERENCIAS, JSON.stringify(daConta));
+  } catch {
+    /* armazenamento indisponível */
   }
-  aplicarPreferencias(daConta);
+  aplicarDensidade(daConta);
 }
 
 /**

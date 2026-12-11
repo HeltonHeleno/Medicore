@@ -3,11 +3,6 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAnunciarRota } from '../../hooks/useAnunciarRota';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useSessao } from '../../hooks/useSessao';
-import {
-  destinoInicial,
-  lerPreferenciasLocais,
-  sincronizarComConta,
-} from '../perfil/preferencias-locais';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { ConfirmacaoProvider } from '../ui/feedback/DialogoConfirmacao';
 import { ToastProvider } from '../ui/feedback/ToastProvider';
@@ -30,15 +25,24 @@ export function AppLayout() {
 
   // Fase 39 (BL-51.4): no modo API, as preferências vêm da conta (valem em outro navegador).
   useEffect(() => {
-    if (prefsDaConta) sincronizarComConta(prefsDaConta);
+    if (!prefsDaConta) return;
+    void import('../perfil/preferencias-locais')
+      .then((m) => m.sincronizarComConta(prefsDaConta))
+      .catch(() => undefined);
     // A chave em texto evita reaplicar quando a sessão é recarregada sem mudança.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chavePrefs]);
 
   // Fase 39: a página inicial preferida, na primeira abertura do Painel nesta aba.
   useEffect(() => {
-    const destino = destinoInicial(pathname, prefsDaConta ?? lerPreferenciasLocais());
-    if (destino) navegar(destino, { replace: true });
+    const caminho = pathname;
+    void import('../perfil/preferencias-locais')
+      .then((m) => {
+        const destino = m.destinoInicial(caminho, prefsDaConta ?? m.lerPreferenciasLocais());
+        // Só se a pessoa ainda não saiu do Painel enquanto o módulo chegava.
+        if (destino && window.location.pathname === caminho) navegar(destino, { replace: true });
+      })
+      .catch(() => undefined);
     // Só na montagem: depois, o Painel abre normalmente.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

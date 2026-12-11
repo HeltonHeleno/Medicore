@@ -93,7 +93,12 @@ export function rotasDeTeste(dono: Banco): FastifyPluginAsyncZod {
         sql`truncate ${e.parametros}, ${e.parametrosHistorico}, ${e.notificacoesLidas}, ${e.notificacoesPreferencias}`,
       );
       esquecerParametros();
-      await renovarSessoes(dono);
+      // Fase 39: o teste entra depois do reinício; as sessões dos testes anteriores (as mesmas
+      // contas de demonstração) não aparecem na lista de "Meu perfil" deste.
+      await dono
+        .update(e.sessoes)
+        .set({ encerradaEm: agora().toISOString() })
+        .where(sql`${e.sessoes.encerradaEm} is null`);
       return { agora: agora().toISOString(), contagens: contagens.contagens };
     });
 

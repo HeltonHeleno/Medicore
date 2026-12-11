@@ -6,10 +6,15 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { iniciarMonitoramento } from './monitoramento';
-import { aplicarDensidade, lerPreferenciasLocais } from './components/perfil/preferencias-locais';
 
-// Fase 39 (BL-51.4): a densidade das tabelas já na primeira pintura.
-aplicarDensidade(lerPreferenciasLocais());
+// Fase 39 (BL-51.4): a densidade das tabelas já na primeira pintura (o resto das preferências vem
+// depois, em `components/perfil/preferencias-locais.ts`, carregado sob demanda).
+try {
+  if (JSON.parse(localStorage.getItem('medicore-preferencias') ?? '{}').densidade === 'compacta')
+    document.documentElement.dataset.densidade = 'compacta';
+} catch {
+  /* preferências ilegíveis: densidade padrão */
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

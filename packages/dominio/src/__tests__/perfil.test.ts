@@ -81,6 +81,10 @@ describe('dispositivo da sessão (BL-51.3)', () => {
       'Opera no ChromeOS',
     ],
     ['Mozilla/5.0 (iPad; CPU OS 18_0) CriOS/141 Mobile', 'Chrome no iPad'],
+    [
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/141.0 Safari/537.36',
+      'Chrome no Linux',
+    ],
   ])('%s', (ua, esperado) => expect(descreverDispositivo(ua)).toBe(esperado));
 
   it('sem User-Agent', () => {

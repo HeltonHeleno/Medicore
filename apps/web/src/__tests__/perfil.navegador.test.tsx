@@ -62,6 +62,14 @@ describe('preferências locais', () => {
     await expect(servico.obterPerfil()).rejects.toThrow('Sem login');
   });
 
+  it('a conta sem tema escolhido não muda o tema deste navegador', async () => {
+    localStorage.setItem('medicore-tema', 'dark');
+    expect((await servico.obterPreferencias()).tema).toBe('escuro');
+    sincronizarComConta({ ...PREFERENCIAS_PADRAO, densidade: 'compacta' });
+    expect(localStorage.getItem('medicore-tema')).toBe('dark');
+    expect(document.documentElement.dataset.densidade).toBe('compacta');
+  });
+
   it('sincronizar com a conta só reaplica o tema quando as preferências mudaram', () => {
     const conta = {
       ...PREFERENCIAS_PADRAO,

@@ -6,6 +6,7 @@ import { normalizarPreferencias, type Preferencias } from '@medicore/dominio/con
 import type { EdicaoPerfil } from '@medicore/dominio/contrato/perfil';
 import type { PerfilUsuario, SessaoAberta } from '@medicore/dominio/types';
 import { CHAVE_PREFERENCIAS } from '../components/perfil/preferencias-locais';
+import { CHAVE_TEMA } from '../hooks/useTheme';
 
 const semLogin = async (): Promise<never> => {
   throw new Error('Sem login no modo navegador.');
@@ -28,7 +29,13 @@ export const encerrarOutrasSessoes: () => Promise<{ encerradas: number }> = semL
 /** BL-51.4: as preferências em vigor (neste navegador). */
 export async function obterPreferencias(): Promise<Preferencias> {
   try {
-    return normalizarPreferencias(JSON.parse(localStorage.getItem(CHAVE_PREFERENCIAS) ?? '{}'));
+    const salvas = localStorage.getItem(CHAVE_PREFERENCIAS);
+    if (salvas) return normalizarPreferencias(JSON.parse(salvas));
+    // Nunca salvas: o tema é o que o botão do cabeçalho deixou.
+    const tema = localStorage.getItem(CHAVE_TEMA);
+    return normalizarPreferencias({
+      tema: tema === 'dark' ? 'escuro' : tema === 'light' ? 'claro' : 'sistema',
+    });
   } catch {
     return normalizarPreferencias({});
   }
