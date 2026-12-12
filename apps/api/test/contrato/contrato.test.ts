@@ -98,6 +98,8 @@ describe('rotas do sistema', () => {
           !caminho.endsWith('/exportar') &&
           // A foto do perfil responde a imagem, ou 404 sem foto (tem teste próprio).
           !caminho.endsWith('/perfil/foto') &&
+          // Fase 42: o canal de tempo real é um fluxo SSE que não termina (test/eventos.test.ts).
+          !caminho.endsWith('/eventos') &&
           !(op.get.parameters ?? []).some((p) => p.required),
       )
       .map(([caminho]) => caminho);

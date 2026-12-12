@@ -4,6 +4,7 @@
  * emergência, o mapa de leitos e o estoque. A reserva de 30 s (D26) não dá esse tempo: quem traz
  * é o canal (`GET /api/v1/eventos`).
  */
+import AxeBuilder from '@axe-core/playwright';
 import type { Browser, Page } from '@playwright/test';
 import {
   abrir,
@@ -14,6 +15,7 @@ import {
   ler,
   modoApi,
   registrarChegadaSemIdentificacao,
+  semTransicoes,
   test,
 } from './fixtures.ts';
 
@@ -99,5 +101,27 @@ test.describe('dois navegadores', () => {
     );
     await expect(outro.getByRole('main').getByText(novo).first()).toBeVisible(EM_TEMPO_REAL);
     await outro.context().close();
+  });
+
+  test('sem o canal por mais de 10 s: faixa "Reconectando…" (axe), que some quando ele volta', async ({
+    page,
+  }) => {
+    await page.route('**/api/v1/eventos**', (r) => r.abort());
+    await abrir(page, '/emergencia');
+    const faixa = page.getByRole('status').filter({ hasText: 'Reconectando ao servidor' });
+    await page.clock.fastForward(9_000);
+    await expect(faixa).toHaveCount(0);
+    await page.clock.fastForward(2_000);
+    await expect(faixa).toBeVisible();
+    await semTransicoes(page);
+    const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(r.violations).toEqual([]);
+
+    // A conexão volta (a próxima tentativa, com espera crescente de até 30 s).
+    await page.unroute('**/api/v1/eventos**');
+    const aberto = canalAberto(page);
+    await page.clock.fastForward(30_000);
+    await aberto;
+    await expect(faixa).toHaveCount(0);
   });
 });

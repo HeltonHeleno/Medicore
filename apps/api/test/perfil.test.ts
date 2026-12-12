@@ -224,7 +224,11 @@ describe('BL-51.2 trocar a senha', () => {
       densidade: 'compacta',
       idioma: 'pt-BR',
     };
-    expect((await pedir('PUT', '/perfil/preferencias', c, pref)).json()).toEqual(pref);
+    // Fase 42: sem o aviso sonoro (cliente de antes), vale o padrão, desligado.
+    expect((await pedir('PUT', '/perfil/preferencias', c, pref)).json()).toEqual({
+      ...pref,
+      somAlertas: false,
+    });
   });
 });
 
@@ -350,6 +354,8 @@ describe('BL-51.4 preferências', () => {
       paginaInicial: '/leitos',
       densidade: 'compacta',
       idioma: 'pt-BR',
+      // Fase 42 (BL-06.3): o aviso sonoro também fica na conta.
+      somAlertas: true,
     };
     expect((await pedir('PUT', '/perfil/preferencias', c, pref)).json()).toEqual(pref);
     expect((await entrar(email)).json().usuario.preferencias).toEqual(pref);

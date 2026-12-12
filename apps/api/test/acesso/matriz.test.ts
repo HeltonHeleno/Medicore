@@ -99,6 +99,9 @@ describe('matriz de permissões (28.T.1)', () => {
     for (const r of rotas) {
       const exigencia = exigenciaDaRota(r.metodo, r.url)!;
       if (exigencia === 'publica') continue;
+      // Fase 42: com permissão, o canal de tempo real abre um fluxo que não termina; a sessão e
+      // os perfis dele são conferidos em test/eventos.test.ts.
+      if (r.url === '/api/v1/eventos') continue;
       const resposta = await pedir(r.metodo, r.url, c);
       const rotulo = `${perfil}: ${r.metodo} ${r.url} (${exigencia})`;
       if (pode([perfil], exigencia as Acao)) {

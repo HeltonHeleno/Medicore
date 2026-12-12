@@ -4,7 +4,7 @@
 > **Base:** [`PLANO_MELHORIAS_MEDICORE.md`](PLANO_MELHORIAS_MEDICORE.md) (Revisão 1), que é a **especificação**: decisões, processos, regras e critérios. Em caso de dúvida, vale a especificação.
 > **Fases:** 22 a 64, em 4 ondas, precedidas da Etapa 0 (preparação) e com um encerramento por onda (versões 2.0.0, 2.3.0, 2.9.0 e 3.x).
 > **Estimativa:** ~231 dias úteis (1 desenvolvedor) se todos os itens da Onda 4 forem aprovados · ver [cronograma](#-cronograma-por-onda)
-> **Criado em:** 12/11/2026 · **Situação (12/12/2026):** 🟨 **Ondas 1 e 2 com o código pronto e na `main`; versão 2.3.0 encerrada; Onda 3 começou pela Fase 41** (proteger a `main`, branch `feat/fase-41-revisao-pr`, sobre a `release/2.3.0`). Falta o que depende de você: enviar e mesclar a `release/2.3.0`, aplicar a regra da `main` (`docs/REVISAO_PR.md`), mover a tag `v2.3.0`, publicar a API no Google Cloud, a lista de liberação dos dados reais (`docs/backend/PUBLICACAO.md`, 9.7), o jurídico, as validações da Onda 2 e as decisões da Onda 3. Versão 1.2.0 publicada em 13/11/2026
+> **Criado em:** 12/11/2026 · **Situação (12/12/2026):** 🟨 **Ondas 1 e 2 com o código pronto e na `main`; versão 2.3.0 encerrada; Onda 3 em andamento: Fases 41 (proteger a `main`, PR #26 mesclado) e 42 (tempo real, branch `feat/fase-42-tempo-real`)**. Falta o que depende de você: aplicar a regra da `main` (`docs/REVISAO_PR.md`), mover a tag `v2.3.0`, publicar a API no Google Cloud, a lista de liberação dos dados reais (`docs/backend/PUBLICACAO.md`, 9.7), o jurídico, as validações da Onda 2 e as decisões da Onda 3. Versão 1.2.0 publicada em 13/11/2026
 
 ---
 
@@ -81,7 +81,7 @@
 | Encerramento 2 | Versão 2.3.0 | — | 5 | 0,5 | 🟨 | 11/12 | |
 | **Onda 3** | **Depois — versões 2.4 a 2.9** | | | **~70** | | | |
 | Fase 41 | BL-61 Revisão por PR | 3 | 4 | 0,5 | 🟨 | 12/12 | |
-| Fase 42 | BL-06 Tempo real | 4 | 9 | 5 | ⬜ | | |
+| Fase 42 | BL-06 Tempo real | 4 | 9 | 5 | 🟨 | 12/12 | |
 | Fase 43 | BL-11 Calendário semanal e mensal | 3 | 8 | 5 | ⬜ | | |
 | Fase 44 | BL-12 Encaixes e lista de espera | 4 | 7 | 4 | ⬜ | | |
 | Fase 45 | BL-14 Convênios e procedimentos | 4 | 7 | 5 | ⬜ | | |
@@ -849,27 +849,27 @@ flowchart LR
 **Objetivo:** o que um usuário grava aparece para os outros em menos de 3 s. **Duração:** 5 dias. **Branch:** `feat/fase-42-tempo-real`. **Especificação:** BL-06, D45, R-TR1.
 
 ### 42.0 Abertura
-- [ ] **42.0.1** 👤 Criar a branch; conferir a D45 (SSE); conferir que o provedor permite conexões longas
+- [x] **42.0.1** 👤 Criar a branch; conferir a D45 (SSE); conferir que o provedor permite conexões longas — *12/12: branch sobre a `main` (PR #26 da Fase 41, com a 2.3.0, mesclado); D45 seguida como recomendada (o pedido de executar a fase). Cloud Run aceita SSE, mas corta em 300 s e conta cada conexão na concorrência (padrão 80): workflow com `--timeout 300` e `--concurrency 400`; a Vercel repassa em fluxo e também tem 300 s → a API renova cada conexão aos 240 s (`PUBLICACAO.md`, 7b)*
 
 ### 42.1 Canal de eventos · BL-06.1
-- [ ] **42.1.1** ⭐ Rota SSE `/api/v1/eventos` autenticada; evento depois do commit de cada gravação (`colecao`, `id`, `versao`), **sem dados clínicos** (R-TR1)
-- [ ] **42.1.2** Entrega entre instâncias da API via `LISTEN/NOTIFY` do PostgreSQL; cada usuário só recebe eventos de coleções que pode ler
+- [x] **42.1.1** ⭐ Rota SSE `/api/v1/eventos` autenticada; evento depois do commit de cada gravação (`colecao`, `id`, `versao`), **sem dados clínicos** (R-TR1) — *gatilho `medicore_avisar` nas 15 tabelas (migração `0015`, `pg_notify` só sai no commit; `TRUNCATE` avisa a tabela); janela de 100 ms que junta avisos (acima de 20 linhas, um evento da coleção); ping a cada 20 s; sessão conferida a cada 60 s sem renovar (`sessao` ao terminar); `renovar` aos 240 s; 503 acima de 1.000 conexões*
+- [x] **42.1.2** Entrega entre instâncias da API via `LISTEN/NOTIFY` do PostgreSQL; cada usuário só recebe eventos de coleções que pode ler — *uma conexão `LISTEN` por instância, com reconexão crescente e `recarregar` a todos; teste com duas instâncias no mesmo banco; filtro pela ação de leitura de cada coleção (`contrato/eventos.ts`; hoje todas `ver`)*
 
 ### 42.2 Recarregar as telas · BL-06.2
-- [ ] **42.2.1** `useColecao` recarrega ao receber o evento da sua coleção; a consulta a cada 30 s (D26) fica só como reserva
+- [x] **42.2.1** `useColecao` recarrega ao receber o evento da sua coleção; a consulta a cada 30 s (D26) fica só como reserva — *o repositório do modo API liga o canal (`services/api/tempo-real.ts`) com a primeira tela e repassa a coleção do evento; a consulta de 30 s só sem o canal conectado; no modo navegador nada muda (as abas já se avisam)*
 
 ### 42.3 Alertas imediatos · BL-06.3
-- [ ] **42.3.1** Sino (Fase 37) e alertas do Painel atualizados pelo canal; aviso sonoro opcional para "vermelho na fila"
+- [x] **42.3.1** Sino (Fase 37) e alertas do Painel atualizados pelo canal; aviso sonoro opcional para "vermelho na fila" — *os dois já assinam as coleções; o sino ganhou o relógio de 30 s também no modo API (os prazos mudam sem gravação); som (Web Audio, dois bipes) com o vermelho novo e o pedido de leito novo, pela preferência `somAlertas` em "Meu perfil", desligada por padrão*
 
 ### 42.4 Reconectar · BL-06.4
-- [ ] **42.4.1** Reconexão com espera crescente; ao voltar, recarrega tudo; faixa "Reconectando…" depois de 10 s
+- [x] **42.4.1** Reconexão com espera crescente; ao voltar, recarrega tudo; faixa "Reconectando…" depois de 10 s — *1 s, 2 s, 4 s… até 30 s; desvio (a BL-06.4 prevalece): ao voltar, **relê o que perdeu** (`?desde=` e o histórico da instância) e só recarrega tudo sem histórico; faixa `role=status` depois de 10 s fora*
 
 ### 42.T Testes
-- [ ] **42.T.1** ⭐ e2e com dois navegadores: gravar em um e ver no outro em < 3 s (mapa, fila, estoque)
-- [ ] **42.T.2** Carga: 200 conexões abertas sem passar do orçamento de memória da API
+- [x] **42.T.1** ⭐ e2e com dois navegadores: gravar em um e ver no outro em < 3 s (mapa, fila, estoque) — *`e2e/cenario21-tempo-real.spec.ts` (modo API; dois contextos com sessões diferentes); conferido ao contrário: com o canal desligado, falha*
+- [x] **42.T.2** Carga: 200 conexões abertas sem passar do orçamento de memória da API — *no teste da API: evento em 56 ms para as 200, ~52 kB por conexão (servidor e clientes no mesmo processo), ~10 MB no total contra os 512 MiB do Cloud Run*
 
 ### 42.F Fechamento
-- [ ] **42.F.1** `docs/PR_FASE_42.md`; painel; backlog (BL-06 ✅); 👤 PR mesclado
+- [ ] **42.F.1** `docs/PR_FASE_42.md`; painel; backlog (BL-06 ✅); 👤 PR mesclado — *`docs/PR_FASE_42.md`; painel e backlog atualizados (BL-06 🟨 até o merge e a conferência com a API publicada); novo BL-63; 👤 merge*
 
 ## Fase 43 — BL-11 Calendário semanal e mensal
 
@@ -1407,4 +1407,5 @@ flowchart LR
 | 11/12/2026 | Fase 40 | Campo de data próprio (BL-17): D44 seguida como recomendada — `EntradaData` (`dd/mm/aaaa`), `EntradaHora` (`hh:mm`, 24 h) e `EntradaDataHora` com o mesmo valor dos campos nativos; máscara só com números (o formato interno colado também vale, por isso os testes e o e2e com `fill('2026-11-16')` continuam); calendário em diálogo no padrão WAI-ARIA, carregado sob demanda, em posição fixa (não é cortado dentro de um diálogo) e com Esc e Tab só dele; wrappers do react-hook-form; 19 arquivos trocados, inclusive os `type="time"` (AM/PM em inglês). Achados: (1) o calendário dentro de um diálogo: o Esc fechava o diálogo e o Tab levava o foco para fora — o calendário trata as duas teclas antes; (2) clicar num dia fora da faixa deixava o foco nele; (3) o título do mês quebrava em duas linhas no celular. Pacote 161,4 kB (+0,1, só CSS; **a Onda 2 fecha em +5,0 dos +5 kB**), 152,8 kB no modo API (+0,1). Domínio 458 testes (97,6%), app 710 (92,1%), API 493 (98,2%), contrato 61; e2e navegador 176 + 2 pulados, API 36 + 1 pulado. Desvios: campos de hora também trocados; filtros só mudam com a data completa; 👤 Safari e Firefox |
 | 11/12/2026 | Encerramento 2 | Versão 2.3.0 (`release/2.3.0`, sobre a `main` com as Fases 31–40 mescladas): versão nos 4 pacotes e no OpenAPI, README (funções da Onda 2, rotas "Gestão e conta", números, andamento), `docs/RELEASE_2.3.0.md` com as notas da 2.1, 2.2 e 2.3, linha de base e lições. **Achado:** a CI da `main` estava vermelha desde o merge da Fase 38 — (1) o axe do cenário 19 media o contraste no meio da transição de cor ao trocar o tema (falhou nos PRs e na `main` das Fases 39 e 40; aqui não aparecia nem com a CPU 10× mais lenta; reproduzido congelando as transições no meio): os e2e esperam as transições de CSS antes do axe (`semTransicoes`, nos 4 arquivos com axe); (2) a 1ª abertura da Estrutura passava dos 4 s com a cobertura (`main` das Fases 38 e 39): espera de 15 s; (3) a falha da `main` depois da Fase 40 foi o Docker Hub com 500. Tags: `v2.1.0` no último commit da Fase 33 (`7b93b7f`, que entrou na `main` com a Fase 34), `v2.2.0` no merge da Fase 36 (`e8dbc6e`). Checklist da Onda 2: 7 de 8 ✅. Números finais: domínio 458 testes (97,6%), app 710 (92,1%), API 493 (98,2%), contrato 61; e2e navegador 176 + 2 pulados, API 36 + 1 pulado (com a correção, cenário 19 verde nos dois); pacote 161,4 kB / 152,8 kB (sem mudança). Lighthouse e p95 não medidos de novo (o Lighthouse foi bloqueado nesta sessão; o script do k6 é anterior ao login). Novo item BL-62 (carga com login) |
 | 12/12/2026 | Fase 41 | Proteger a `main` (BL-61): regra pronta como ruleset em `.github/rulesets/main.json` (PR, check `verificacoes` com a branch atualizada, conversas resolvidas, sem force-push nem exclusão, só merge commit, sem exceções), modelo de PR com a Definição de pronto, `docs/REVISAO_PR.md` (aplicar, conferir, ordem, prévia) e o teste que liga a regra ao job agregado (18 testes; conferido quebrando o workflow e a regra). Desvio: 0 aprovações enquanto houver uma pessoa. Achados: (1) a `release/2.3.0` não foi enviada e a tag `v2.3.0` foi criada em `7f950d0` (merge da Fase 40, versão 2.0.0, `main` vermelha): mover depois do merge; a `v2.0.0` já está em `4882936`; (2) a `main` não tinha regra nenhuma; daqui o GitHub recusa ler ou mudar a proteção (403), por isso a regra fica para você aplicar; (3) as prévias da Vercel aparecem em todo PR, mas sem variáveis rodam no modo navegador (41.3.1 depende de 27.2.1). (4) teste instável na cobertura do app (`auditoria.paginas`: a seção do histórico aparecia antes da chamada à trilha): espera a chamada. Domínio 458 testes (97,6%), app 728 (92,1%), API 493 (98,2%), contrato 61; e2e navegador 176 + 2 pulados, API 36 + 1 pulado; pacote 161,4 kB / 152,8 kB (sem mudança); sem tela nova (sem capturas nem axe) |
+| 12/12/2026 | Fase 42 | Tempo real (BL-06): D45 seguida como recomendada — SSE em `GET /api/v1/eventos` alimentado por `LISTEN/NOTIFY` (gatilho `medicore_avisar` nas 15 tabelas das telas, migração `0015`); eventos só com coleção, id e versão (R-TR1), filtrados pela leitura de cada coleção; histórico por instância para `Last-Event-ID`/`?desde=`; ping, sessão conferida sem renovar, `renovar` aos 240 s; no app, reconexão crescente, consulta de 30 s só de reserva, faixa "Reconectando…" depois de 10 s, aviso sonoro opcional (`somAlertas`, desligado). Achados: (1) o Cloud Run conta cada conexão SSE na concorrência (padrão 80): workflow com `--concurrency 400` e `--timeout 300` explícito; (2) o Cloud Run e a Vercel cortam em 300 s: a API renova aos 240 s; (3) com o canal, o sino perderia as notificações por prazo no modo API: relógio de 30 s nos dois modos; (4) **a inatividade de 30 min nunca expira com o app aberto** (a recarga automática renova a sessão desde a Fase 28) → BL-63. (5) com o canal, as variantes "sem aviso" dos cenários 4 e 8 passaram a ser avisadas no modo API: bloqueiam também o canal, e o cenário 4 "com aviso" deixou de ser pulado. Domínio 462 testes (97,6%), app 741 (92,2%), API 508 (98,2%), contrato 61; e2e navegador 176 + 6 pulados, API 41; pacote 161,8 kB (+0,4; a Onda 3 começa em 161,4, teto +5) e 153,8 kB no modo API (+1,0); capturas da faixa e da preferência em 375 e 1280, claro e escuro, conferidas; axe com a faixa aberta |
 | | | |

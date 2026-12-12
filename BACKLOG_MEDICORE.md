@@ -85,6 +85,7 @@
 | 16 | BL-17 | Campo de data próprio (sempre `dd/mm/aaaa`) — Fase 40 com o código pronto (data, hora e data e hora com máscara; calendário acessível; nenhum campo nativo) | Próximo | P | — | 🟨 |
 | — | BL-11, BL-12, BL-14, BL-15, BL-16, BL-21, BL-24, BL-31, BL-32, BL-34, BL-35, BL-36, BL-41, BL-45, BL-06 | Ver as áreas | Depois | — | — | 🟨 |
 | — | BL-37, BL-38, BL-62 | Surgidos na Onda 2 (higienização, Configurações, carga com login) | Depois | P | — | ⬜ |
+| — | BL-63 | Inatividade da sessão com o app aberto (surgido na Fase 42) | Próximo | P | BL-02 | ⬜ |
 | — | BL-61 | Revisão por pull request — Fase 41 com a regra pronta (ruleset em `.github/rulesets/main.json`, modelo de PR); falta aplicar no GitHub | Depois | P | — | 🟨 |
 | — | BL-20, BL-22, BL-33, BL-42, BL-43, BL-46, BL-52, BL-07 | Ver as áreas | Ideia | — | — | 🟨 |
 
@@ -171,6 +172,17 @@ flowchart LR
 | **Depende de** | BL-01 |
 | **Esforço / horizonte** | M · Depois |
 | **Origem** | Painel |
+| **Situação** | 🟨 Fase 42 com o código pronto (D45): SSE em `/api/v1/eventos` alimentado por `LISTEN/NOTIFY` (aviso depois do commit, entre instâncias, sem dado do registro), reconexão crescente que relê o que perdeu, consulta de 30 s só de reserva, faixa "Reconectando…" e aviso sonoro opcional; 👤 falta o merge e conferir com a API publicada (`PUBLICACAO.md`, 7b) |
+
+### BL-63 — Inatividade da sessão com o app aberto
+| | |
+|---|---|
+| **O que é** | Só as ações da pessoa renovam o último uso da sessão. As requisições automáticas (o relógio de 30 s do sino, a consulta de reserva do D26, as recargas pelo canal de tempo real) vão com um cabeçalho (ex.: `X-Medicore-Automatica: 1`) e a API não renova o último uso nelas |
+| **Por quê** | A expiração por 30 min sem uso (D29, R-AU) só acontece hoje com o app fechado: desde a Fase 28, a recarga automática a cada 30 s renova a sessão sozinha, então um computador esquecido aberto numa tela operacional continua logado até o limite de 12 h |
+| **Atenção** | Decidir com a enfermagem e o NIR: telas de acompanhamento (fila, mapa) ficam abertas o plantão inteiro. Talvez a inatividade só valha onde a pessoa digita, ou com um aviso antes de sair |
+| **Depende de** | BL-02 |
+| **Esforço / horizonte** | P · Próximo |
+| **Origem** | Fase 42 (achado ao trocar a consulta de 30 s pelo canal) |
 
 ### BL-07 — PWA com uso offline básico
 | | |
@@ -530,4 +542,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 08/12/2026 | **Fase 38:** novo item BL-38 (retenção, segurança e duração nas Configurações), o que do BL-50.1 ficou de fora | |
 | 11/12/2026 | **Encerramento 2 (2.3.0):** a Onda 2 (BL-10, BL-13, BL-18, BL-30, BL-23, BL-40, BL-44, BL-50, BL-51, BL-17) fecha com o código pronto e na `main`. Os itens continuam 🟨 até o que depende de você: tags `v2.1.0`–`v2.3.0`, catálogo de substâncias (BL-18), versão do CID-10 (BL-23), Safari e Firefox (BL-17). Novo item BL-62 (carga com login: o script do k6 é anterior à Fase 28). BL-61 passa a ser obrigatório antes da Onda 3 | |
 | 12/12/2026 | **Fase 41:** BL-61 com a regra da `main` e o modelo de PR prontos no repositório; continua 🟨 até você aplicar a regra no GitHub (o Claude não tem acesso às configurações do repositório). Desvio: 0 aprovações enquanto houver uma pessoa | |
+| 12/12/2026 | **Fase 42:** BL-06 com o código pronto (tempo real por SSE e `LISTEN/NOTIFY`); continua 🟨 até o merge e a conferência com a API publicada. Novo item BL-63 (a inatividade de 30 min não expira com o app aberto: a recarga automática renova a sessão desde a Fase 28) | |
 | | | |

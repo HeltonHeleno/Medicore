@@ -149,7 +149,7 @@ export const tpf = {
     idiomaAjuda: 'Outros idiomas chegam numa próxima versão.',
     idiomas: { 'pt-BR': 'Português (Brasil)' },
     somAlertas: 'Tocar um aviso sonoro com paciente vermelho na fila e pedido de leito novo',
-    somAlertasAjuda: 'Só neste aparelho, com a aba aberta. O sino continua anunciando por escrito.',
+    somAlertasAjuda: 'Toca onde o MediCore estiver aberto. O sino continua anunciando por escrito.',
     salvar: 'Salvar preferências de uso',
     salvas: 'Preferências salvas.',
   },

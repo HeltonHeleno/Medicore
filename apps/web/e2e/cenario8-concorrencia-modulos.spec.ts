@@ -3,6 +3,7 @@ import {
   abrir,
   expect,
   ler,
+  modoApi,
   nomeExibido,
   novaAba,
   pacienteLivre,
@@ -10,11 +11,16 @@ import {
   toast,
 } from './fixtures.ts';
 
-/** A aba deixa de reconhecer os avisos de outras abas: só descobre a mudança ao gravar. */
-const semAvisoEntreAbas = (aba: Page) =>
-  aba.addInitScript(() => {
+/**
+ * A aba deixa de reconhecer os avisos de outras abas: só descobre a mudança ao gravar. No modo API,
+ * fica também sem o canal de tempo real (Fase 42).
+ */
+const semAvisoEntreAbas = async (aba: Page) => {
+  await aba.addInitScript(() => {
     window.addEventListener('storage', (e) => e.stopImmediatePropagation(), { capture: true });
   });
+  if (modoApi) await aba.route('**/api/v1/eventos**', (r) => r.abort());
+};
 
 /** 21.1.5 — duas abas internando no mesmo leito: a segunda recebe E-11; nada em dobro. */
 test('duas abas internam no mesmo leito; a segunda recebe E-11', async ({ page, context }) => {
