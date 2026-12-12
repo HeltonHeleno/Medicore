@@ -231,13 +231,18 @@
                               "enum": [
                                 "pt-BR"
                               ]
+                            },
+                            "somAlertas": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "tema",
                             "paginaInicial",
                             "densidade",
-                            "idioma"
+                            "idioma",
+                            "somAlertas"
                           ],
                           "additionalProperties": false
                         }
@@ -396,13 +401,18 @@
                               "enum": [
                                 "pt-BR"
                               ]
+                            },
+                            "somAlertas": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "tema",
                             "paginaInicial",
                             "densidade",
-                            "idioma"
+                            "idioma",
+                            "somAlertas"
                           ],
                           "additionalProperties": false
                         }
@@ -563,13 +573,18 @@
                               "enum": [
                                 "pt-BR"
                               ]
+                            },
+                            "somAlertas": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "tema",
                             "paginaInicial",
                             "densidade",
-                            "idioma"
+                            "idioma",
+                            "somAlertas"
                           ],
                           "additionalProperties": false
                         }
@@ -722,13 +737,18 @@
                               "enum": [
                                 "pt-BR"
                               ]
+                            },
+                            "somAlertas": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "tema",
                             "paginaInicial",
                             "densidade",
-                            "idioma"
+                            "idioma",
+                            "somAlertas"
                           ],
                           "additionalProperties": false
                         }
@@ -914,13 +934,18 @@
                               "enum": [
                                 "pt-BR"
                               ]
+                            },
+                            "somAlertas": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "tema",
                             "paginaInicial",
                             "densidade",
-                            "idioma"
+                            "idioma",
+                            "somAlertas"
                           ],
                           "additionalProperties": false
                         }
@@ -1139,13 +1164,18 @@
                               "enum": [
                                 "pt-BR"
                               ]
+                            },
+                            "somAlertas": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "tema",
                             "paginaInicial",
                             "densidade",
-                            "idioma"
+                            "idioma",
+                            "somAlertas"
                           ],
                           "additionalProperties": false
                         }
@@ -40740,13 +40770,18 @@
                           "enum": [
                             "pt-BR"
                           ]
+                        },
+                        "somAlertas": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "tema",
                         "paginaInicial",
                         "densidade",
-                        "idioma"
+                        "idioma",
+                        "somAlertas"
                       ],
                       "additionalProperties": false
                     }
@@ -40890,13 +40925,18 @@
                           "enum": [
                             "pt-BR"
                           ]
+                        },
+                        "somAlertas": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "tema",
                         "paginaInicial",
                         "densidade",
-                        "idioma"
+                        "idioma",
+                        "somAlertas"
                       ],
                       "additionalProperties": false
                     }
@@ -41061,13 +41101,18 @@
                           "enum": [
                             "pt-BR"
                           ]
+                        },
+                        "somAlertas": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "tema",
                         "paginaInicial",
                         "densidade",
-                        "idioma"
+                        "idioma",
+                        "somAlertas"
                       ],
                       "additionalProperties": false
                     }
@@ -41187,13 +41232,18 @@
                           "enum": [
                             "pt-BR"
                           ]
+                        },
+                        "somAlertas": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "tema",
                         "paginaInicial",
                         "densidade",
-                        "idioma"
+                        "idioma",
+                        "somAlertas"
                       ],
                       "additionalProperties": false
                     }
@@ -41554,13 +41604,18 @@
                           "enum": [
                             "pt-BR"
                           ]
+                        },
+                        "somAlertas": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "tema",
                         "paginaInicial",
                         "densidade",
-                        "idioma"
+                        "idioma",
+                        "somAlertas"
                       ],
                       "additionalProperties": false
                     }
@@ -41743,6 +41798,10 @@
                     "enum": [
                       "pt-BR"
                     ]
+                  },
+                  "somAlertas": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -41798,18 +41857,48 @@
                       "enum": [
                         "pt-BR"
                       ]
+                    },
+                    "somAlertas": {
+                      "default": false,
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "tema",
                     "paginaInicial",
                     "densidade",
-                    "idioma"
+                    "idioma",
+                    "somAlertas"
                   ],
                   "additionalProperties": false
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/eventos": {
+      "get": {
+        "summary": "Canal de tempo real (Server-Sent Events, BL-06)",
+        "tags": [
+          "sistema"
+        ],
+        "description": "Fluxo `text/event-stream` com `mudanca` (`{ colecao, id?, versao? }`, sem dados do registro), `recarregar`, `renovar` e `sessao`. Reconexão com `Last-Event-ID` ou `?desde=`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }

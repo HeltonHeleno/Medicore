@@ -32,6 +32,9 @@ import { rotasRelatorios } from './rotas/relatorios';
 import { rotasNotificacoes } from './rotas/notificacoes';
 import { rotasParametros } from './rotas/parametros';
 import { rotasPerfil } from './rotas/perfil';
+import { rotasEventos, type OpcoesRotaEventos } from './rotas/eventos';
+import { CanalEventos, type OpcoesCanal } from './eventos/canal';
+import pg from 'pg';
 import { garantirParametros } from './servicos/parametros';
 import { carregarCid10 } from './banco/cid10';
 import { registrarTabelaCid, temTabelaCid } from '@medicore/dominio/utils/cid10-registro';
@@ -73,6 +76,8 @@ export interface DependenciasServidor {
   enviador?: Enviador;
   /** Rotas extras (os testes registram rotas de exemplo aqui). */
   rotasExtras?: (app: FastifyInstance) => Promise<void> | void;
+  /** Fase 42: tempos da rota de eventos e do canal (os testes encurtam). */
+  eventos?: OpcoesRotaEventos & Partial<OpcoesCanal>;
 }
 
 /**
@@ -98,6 +103,13 @@ export function origensPermitidas(lista: readonly string[]): (string | RegExp)[]
         )
       : o,
   );
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    /** Fase 42: o canal de tempo real desta instância. */
+    canalEventos: CanalEventos;
+  }
 }
 
 export async function criarServidor(dep: DependenciasServidor) {
@@ -147,6 +159,17 @@ export async function criarServidor(dep: DependenciasServidor) {
     ),
   );
   registrarGuarda(app, dep.banco);
+
+  // Fase 42 (BL-06): o canal de tempo real escuta o banco (`LISTEN`) numa conexão própria, com a
+  // mesma configuração do pool. Sem banco na subida, tenta de novo com espera crescente.
+  const canal = new CanalEventos({
+    novaConexao: () => new pg.Client({ ...dep.banco.$client.options }),
+    avisarErro: () => app.log.warn('Canal de eventos sem o banco: reconectando.'),
+    ...dep.eventos,
+  });
+  app.decorate('canalEventos', canal);
+  app.addHook('onReady', () => canal.iniciar());
+  app.addHook('onClose', () => canal.encerrar());
   // Fase 29: as leituras sensíveis entram na auditoria antes de a resposta sair.
   registrarLeiturasSensiveis(app, dep.banco);
 
@@ -245,6 +268,7 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasNotificacoes(dep.banco));
       await v1.register(rotasParametros(dep.banco));
       await v1.register(rotasPerfil(dep.banco));
+      await v1.register(rotasEventos(dep.banco, canal, dep.eventos));
       if (dep.bancoDeTeste) await v1.register(rotasDeTeste(dep.bancoDeTeste));
       if (dep.rotinas) {
         await v1.register(
