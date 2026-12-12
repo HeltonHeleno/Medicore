@@ -1,6 +1,7 @@
 /**
  * Fase 39 (BL-51.4) — Preferências: tema, página inicial, densidade e idioma. Com login, ficam na
  * conta; sem login, neste navegador. Valem na hora.
+ * Fase 42 (BL-06.3): o aviso sonoro opcional (desligado por padrão).
  */
 import {
   DENSIDADES,
@@ -18,6 +19,7 @@ import { COM_LOGIN } from '../../services/acesso';
 import { salvarPreferencias } from '../../services/perfil';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { Checkbox } from '../ui/form/Checkbox';
 import { Campo } from '../ui/form/Campo';
 import { Select } from '../ui/form/Select';
 import { mensagem } from './erros';
@@ -95,6 +97,14 @@ export function CartaoPreferencias({ iniciais }: { iniciais: Preferencias }) {
             opcoes={IDIOMAS.map((i) => ({ valor: i, rotulo: p.idiomas[i] }))}
           />
         </Campo>
+        <Checkbox
+          className="md:col-span-2"
+          name="somAlertas"
+          rotulo={p.somAlertas}
+          descricao={p.somAlertasAjuda}
+          checked={valor.somAlertas}
+          onChange={(e) => setValor((x) => ({ ...x, somAlertas: e.target.checked }))}
+        />
         <div className="flex justify-end md:col-span-2">
           <Button type="submit" iconeEsquerda={<Save size={17} />} disabled={salvando}>
             {p.salvar}

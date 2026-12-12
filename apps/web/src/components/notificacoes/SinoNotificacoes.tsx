@@ -11,8 +11,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { avisarMudancaNotificacoes, useNotificacoes } from '../../hooks/useNotificacoes';
 import { marcarLidas } from '../../services/notificacoes';
+import { lerPreferenciasLocais } from '../perfil/preferencias-locais';
 import { ItemNotificacao } from './ItemNotificacao';
 import { MAXIMO_NO_PAINEL, ordenarParaPainel } from './ordem';
+import { pedeSom, tocarAviso } from './som';
 
 export default function SinoNotificacoes({ classeBotao }: { classeBotao: string }) {
   const { data } = useNotificacoes();
@@ -24,13 +26,18 @@ export default function SinoNotificacoes({ classeBotao }: { classeBotao: string 
   const vistas = useRef<Set<string> | null>(null);
   const naoLidas = data?.naoLidas ?? 0;
 
-  // Anuncia uma vez as novas de alta prioridade (não na primeira carga).
+  // Anuncia uma vez as novas de alta prioridade (não na primeira carga). Fase 42 (BL-06.3): com
+  // a preferência ligada, o vermelho novo e o pedido de leito novo também tocam um aviso.
   useEffect(() => {
     if (!data) return;
     const altas = data.itens.filter((n) => n.prioridade === 'alta' && !n.lida);
     if (vistas.current) {
       const nova = altas.find((n) => !vistas.current!.has(n.chave));
       if (nova) setAnuncio(tn.nova(nova.titulo));
+      const comSom = data.itens.some(
+        (n) => !n.lida && pedeSom(n.chave) && !vistas.current!.has(n.chave),
+      );
+      if (comSom && lerPreferenciasLocais().somAlertas) tocarAviso();
     }
     vistas.current = new Set([...(vistas.current ?? []), ...data.itens.map((n) => n.chave)]);
   }, [data]);

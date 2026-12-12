@@ -360,7 +360,8 @@ export const encerrarOutrasSessoes = async (banco: Banco, sessao: Sessao) => ({
 export async function salvarPreferencias(
   banco: Banco,
   sessao: Sessao,
-  preferencias: Preferencias,
+  // Fase 42: o aviso sonoro pode faltar (cliente de antes); `normalizarPreferencias` completa.
+  preferencias: Omit<Preferencias, 'somAlertas'> & { somAlertas?: boolean },
 ): Promise<Preferencias> {
   const p = normalizarPreferencias(preferencias);
   await banco

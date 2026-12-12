@@ -1,7 +1,8 @@
 /**
  * Fase 37 (BL-44.2) — As notificações do usuário, recarregadas quando as coleções de que elas
- * dependem mudam (nesta aba, e a cada 30 s no modo API, D26) e a cada 30 s no navegador (os
- * prazos andam com o relógio). Marcar como lida em um lugar (sino ou página) atualiza o outro.
+ * dependem mudam (nesta aba; no modo API, pelo canal de tempo real da Fase 42, BL-06.3) e a cada
+ * 30 s nos dois modos (os prazos andam com o relógio, sem gravação nenhuma). Marcar como lida em
+ * um lugar (sino ou página) atualiza o outro.
  *
  * Não usa `useColecao` de propósito: o sino carrega à parte do pacote inicial, e importar daqui
  * os módulos do pacote inicial os separaria em arquivos próprios (o pacote cresceria).
@@ -19,8 +20,6 @@ const COLECOES = new Set<string>([
   'medicos',
 ]);
 export const INTERVALO_SINO_MS = 30_000;
-/** No modo API, o repositório já avisa a cada 30 s (D26); no navegador, o relógio daqui. */
-const NO_NAVEGADOR = !import.meta.env.VITE_API_URL;
 
 const recargas = new Set<() => void>();
 
@@ -64,15 +63,15 @@ export function useNotificacoes(): EstadoNotificacoes {
     const parar = assinar((alteradas) => {
       if ([...alteradas].some((c) => COLECOES.has(c))) recarregar();
     });
-    const relogio = NO_NAVEGADOR
-      ? setInterval(() => {
-          if (document.visibilityState !== 'hidden') recarregar();
-        }, INTERVALO_SINO_MS)
-      : undefined;
+    // Fase 42: com o canal, o repositório não avisa mais a cada 30 s; os prazos (espera acima do
+    // tempo-alvo, observação longa) continuam chegando por este relógio, nos dois modos.
+    const relogio = setInterval(() => {
+      if (document.visibilityState !== 'hidden') recarregar();
+    }, INTERVALO_SINO_MS);
     return () => {
       recargas.delete(recarregar);
       parar();
-      if (relogio) clearInterval(relogio);
+      clearInterval(relogio);
     };
   }, [recarregar]);
 

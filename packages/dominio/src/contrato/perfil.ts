@@ -15,6 +15,8 @@ export const preferencias = z
     paginaInicial: z.enum(PAGINAS_INICIAIS),
     densidade: z.enum(DENSIDADES),
     idioma: z.enum(IDIOMAS),
+    // Fase 42: pode faltar na entrada (clientes e contas de antes): vale o padrão, desligado.
+    somAlertas: z.boolean().default(false),
   })
   .strict();
 
