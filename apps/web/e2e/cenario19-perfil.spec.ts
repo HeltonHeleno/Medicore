@@ -1,7 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
-import { abrir, AGORA, entrarComo, expect, modoApi, novaAba, test, toast } from './fixtures.ts';
+import {
+  abrir,
+  AGORA,
+  entrarComo,
+  expect,
+  modoApi,
+  novaAba,
+  semTransicoes,
+  test,
+  toast,
+} from './fixtures.ts';
 
 const axe = async (page: import('@playwright/test').Page) => {
+  await semTransicoes(page);
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 };

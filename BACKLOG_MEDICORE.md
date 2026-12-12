@@ -1,7 +1,7 @@
 # 🗂️ MediCore — Backlog Futuro
 
 > **Projeto:** MediCore · Operações Hospitalares
-> **Versão publicada:** 1.2.0 (Painel, cadastros, leitos, emergência e farmácia; 13/11/2026). **Versão 2.0.0 pronta** (Onda 1: backend, login, auditoria, criptografia e backup; branch `release/2.0.0`); dados reais só depois da lista de liberação (`docs/backend/PUBLICACAO.md`, 9.7)
+> **Versão publicada:** 1.2.0 (Painel, cadastros, leitos, emergência e farmácia; 13/11/2026). **Versões 2.0.0 a 2.3.0 com o código pronto e na `main`** (Onda 1: backend, login, auditoria, criptografia e backup; Onda 2: agenda, documentos, alergias, estrutura, CID-10, relatórios, notificações, configurações, perfil e datas; `release/2.3.0`); dados reais só depois da lista de liberação (`docs/backend/PUBLICACAO.md`, 9.7)
 > **Concluído:** `docs/planos/PLANO_OPERACOES_MEDICORE.md` (Fases 15–21 e Encerramento, 12/11/2026)
 > **Em plano:** todos os 40 itens estão em `PLANO_MELHORIAS_MEDICORE.md` (especificação, processos `BL-xx.n`) e `PLANO_EXECUCAO_MELHORIAS.md` (tarefas, Fases 22–64). Status 🟨 = em plano; vira ✅ quando a fase fechar
 > **Fontes consolidadas:**
@@ -10,7 +10,7 @@
 > - `docs/planos/PLANO_OPERACOES_MEDICORE.md` (módulos operacionais, com a revisão do Encerramento)
 > - lições aprendidas registradas no Diário
 >
-> **Versão do documento:** 04/12/2026 (Encerramento 1, versão 2.0.0)
+> **Versão do documento:** 11/12/2026 (Encerramento 2, versão 2.3.0)
 
 ---
 
@@ -84,7 +84,8 @@
 | 15 | BL-51 | Tela "Meu perfil" — Fase 39 com o código pronto (dados e foto, senha, segundo fator, sessões abertas, preferências na conta) | Próximo | P | BL-02 | 🟨 |
 | 16 | BL-17 | Campo de data próprio (sempre `dd/mm/aaaa`) — Fase 40 com o código pronto (data, hora e data e hora com máscara; calendário acessível; nenhum campo nativo) | Próximo | P | — | 🟨 |
 | — | BL-11, BL-12, BL-14, BL-15, BL-16, BL-21, BL-24, BL-31, BL-32, BL-34, BL-35, BL-36, BL-41, BL-45, BL-06 | Ver as áreas | Depois | — | — | 🟨 |
-| — | BL-61 | Revisão por pull request | Depois | P | — | 🟨 |
+| — | BL-37, BL-38, BL-62 | Surgidos na Onda 2 (higienização, Configurações, carga com login) | Depois | P | — | ⬜ |
+| — | BL-61 | Revisão por pull request — Fase 41 com a regra pronta (ruleset em `.github/rulesets/main.json`, modelo de PR); falta aplicar no GitHub | Depois | P | — | 🟨 |
 | — | BL-20, BL-22, BL-33, BL-42, BL-43, BL-46, BL-52, BL-07 | Ver as áreas | Ideia | — | — | 🟨 |
 
 **Sequência combinada (revista no Encerramento da 1.2.0; detalhada nas Fases 22–64 do `PLANO_EXECUCAO_MELHORIAS.md`):**
@@ -478,9 +479,17 @@ flowchart LR
 |---|---|
 | **O que é** | Uma branch por fase e PR com revisão antes da `main` (proteção da branch). A Vercel publica uma prévia de cada PR |
 | **Por quê** | As Fases 8–14 foram um commit por fase direto na `main`, sem revisão |
-| **Situação** | 🟨 Uma branch e um PR por fase desde a Fase 15 (PRs #1 a #4 mesclados). Falta ativar a proteção da `main` (exigir PR e a integração contínua, BL-60) |
+| **Situação** | 🟨 Uma branch e um PR por fase desde a Fase 15 (PRs #1 a #25 mesclados). Falta ativar a proteção da `main` (exigir PR e a integração contínua, BL-60). **Encerramento 2:** cinco PRs foram mesclados com o `verificacoes` vermelho (#8, #9 na Onda 1; #23, #24, #25 na Onda 2), e a `main` ficou vermelha da Fase 38 até a 2.3.0 — fazer antes de qualquer fase da Onda 3. **Fase 41 (12/12):** regra pronta em `.github/rulesets/main.json` (PR, `verificacoes` verde com a branch atualizada, sem force-push, sem exceções; 0 aprovações enquanto houver uma pessoa) e modelo de PR; 👤 aplicar no GitHub e conferir (`docs/REVISAO_PR.md`). A prévia com a homologação depende do BL-01 (API publicada) |
 | **Esforço / horizonte** | P · Depois |
 | **Origem** | Lições aprendidas (Encerramento) |
+
+### BL-62 — Teste de carga com login e as rotas da Onda 2
+| | |
+|---|---|
+| **O que é** | Atualizar o script do k6 (`apps/api/carga/telas-operacionais.js`) para entrar com as contas de demonstração (cookie e código de segurança) e incluir o que toda tela passou a chamar na Onda 2: o sino (`GET /notificacoes` a cada 30 s), os parâmetros e as preferências. Medir de novo o p95 com 50 usuários |
+| **Por quê** | O script é da Fase 27, anterior ao login (Fase 28): contra a API de hoje recebe 401. O p95 de 35 ms é a última medida; a Onda 2 somou uma consulta a cada 30 s por usuário (o sino calcula as notificações na hora) |
+| **Esforço / horizonte** | P · Depois (antes da Fase 42, que muda o tráfego com o tempo real) |
+| **Origem** | Encerramento 2 (linha de base da 2.3.0) |
 
 ---
 
@@ -519,4 +528,6 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 04/12/2026 | **Encerramento 1 (2.0.0):** a Onda 1 (BL-60, BL-05, BL-01 a BL-04) fecha com o código pronto. Os itens continuam 🟨 até o que depende de configuração e do jurídico: Deployment Checks e Sentry (BL-60, BL-05), publicar a API (BL-01), ZAP (BL-02), prazo da auditoria (BL-03), KMS, bucket, restauração no Cloud SQL e aprovação das minutas (BL-04). Lição: antecipar o BL-61 antes da Onda 2 | |
 | 07/12/2026 | **Fase 36:** novo item BL-37 (histórico de higienização), porque o relatório de leitos só consegue mostrar as higienizações em andamento | |
 | 08/12/2026 | **Fase 38:** novo item BL-38 (retenção, segurança e duração nas Configurações), o que do BL-50.1 ficou de fora | |
+| 11/12/2026 | **Encerramento 2 (2.3.0):** a Onda 2 (BL-10, BL-13, BL-18, BL-30, BL-23, BL-40, BL-44, BL-50, BL-51, BL-17) fecha com o código pronto e na `main`. Os itens continuam 🟨 até o que depende de você: tags `v2.1.0`–`v2.3.0`, catálogo de substâncias (BL-18), versão do CID-10 (BL-23), Safari e Firefox (BL-17). Novo item BL-62 (carga com login: o script do k6 é anterior à Fase 28). BL-61 passa a ser obrigatório antes da Onda 3 | |
+| 12/12/2026 | **Fase 41:** BL-61 com a regra da `main` e o modelo de PR prontos no repositório; continua 🟨 até você aplicar a regra no GitHub (o Claude não tem acesso às configurações do repositório). Desvio: 0 aprovações enquanto houver uma pessoa | |
 | | | |

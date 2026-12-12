@@ -6,7 +6,16 @@
  */
 import { createHmac } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import { abrir, API_TESTE, entrarComo, expect, ler, test, toast } from './fixtures.ts';
+import {
+  abrir,
+  API_TESTE,
+  entrarComo,
+  expect,
+  ler,
+  semTransicoes,
+  test,
+  toast,
+} from './fixtures.ts';
 
 /** TOTP (RFC 6238) da chave base32, no instante informado. */
 function totp(chave: string, instante: number): string {
@@ -180,6 +189,7 @@ test.describe('acessibilidade das telas novas (28.F.1)', () => {
       }
       await page.goto(rota);
       await expect(page.locator('h1').first()).toBeVisible();
+      await semTransicoes(page);
       const r = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
         .analyze();

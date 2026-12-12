@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { expect, semTransicoes, test } from './fixtures.ts';
 
 /** 14.2.5 — axe em todas as rotas, nos temas claro e escuro. */
 const ROTAS = [
@@ -79,6 +79,7 @@ async function semViolacoes(page: Page) {
   // Espera os dados chegarem (sem esqueletos) antes de analisar.
   await expect(page.locator('main h1').first()).toBeVisible();
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+  await semTransicoes(page);
   const { violations } = await new AxeBuilder({ page }).withTags(REGRAS).analyze();
   const resumo = violations.map(
     (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,

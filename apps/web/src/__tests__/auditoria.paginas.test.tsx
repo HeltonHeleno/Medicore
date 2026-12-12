@@ -177,11 +177,15 @@ describe('no paciente (BL-03.3, BL-03.4)', () => {
     m.usarSessao(sessao(['gestao']));
     const { unmount } = renderizarComRotas('/pacientes/pac-ana-silva');
     expect(await screen.findByRole('region', { name: 'Histórico de acesso' })).toBeInTheDocument();
-    expect(au.listarAuditoria).toHaveBeenCalledWith({
-      pacienteId: 'pac-ana-silva',
-      pagina: 1,
-      porPagina: 10,
-    });
+    // Fase 41: a seção aparece antes do efeito que busca a trilha; sob carga (cobertura), a
+    // chamada vinha depois da conferência. Espera a chamada em vez de conferir na hora.
+    await waitFor(() =>
+      expect(au.listarAuditoria).toHaveBeenCalledWith({
+        pacienteId: 'pac-ana-silva',
+        pagina: 1,
+        porPagina: 10,
+      }),
+    );
     expect(screen.getByRole('link', { name: 'Ver tudo na auditoria' })).toHaveAttribute(
       'href',
       '/configuracoes?aba=auditoria&pacienteId=pac-ana-silva',

@@ -52,6 +52,21 @@ export async function novaAba(context: BrowserContext, relogio: Date = AGORA): P
   return aba;
 }
 
+/**
+ * Encerramento 2: espera as transições de CSS em andamento terminarem. Botões, campos e o `body`
+ * mudam de cor em 150–200 ms (ao trocar o tema, ao focar); o axe que mede o contraste no meio
+ * da transição acusa `color-contrast` só nas máquinas mais lentas (CI das Fases 39 e 40).
+ */
+export const semTransicoes = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSTransition)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+
 /** Espera um aviso (toast) com o texto informado. */
 export const toast = (page: Page, texto: string | RegExp) =>
   expect(page.getByRole('region', { name: 'Notificações' }).getByText(texto)).toBeVisible();
