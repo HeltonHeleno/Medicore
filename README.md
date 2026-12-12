@@ -576,6 +576,9 @@ navegador até a API ser publicada; acompanha a `main`).
 - O projeto `medicore` na Vercel está ligado a este repositório no GitHub.
 - Cada push na `main` gera uma nova versão de produção. Pushes em outras branches geram prévias,
   que só abrem para quem tem acesso ao time na Vercel.
+- **A `main` é protegida** (Fase 41): só entra por PR, com o check `verificacoes` verde e a branch
+  atualizada, sem exceções. A regra está em `.github/rulesets/main.json`; como aplicar e conferir,
+  e o modelo de PR, em `docs/REVISAO_PR.md`.
 
 ### Monitoramento de erros (Fase 23)
 
