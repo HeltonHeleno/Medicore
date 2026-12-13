@@ -183,6 +183,25 @@ Em **Project → Settings → Environment Variables**:
 
 Sem `VITE_API_URL`, o app continua com os dados no navegador e sem login (como até a 1.2.0). Com ela, no primeiro acesso aparece o aviso "Os dados de exemplo agora ficam no servidor" (D27), o navegador deixa de guardar dados (só tema e preferências) e o sistema pede login.
 
+## 7b. Tempo real (Fase 42)
+
+O app abre `GET /api/v1/eventos` (Server-Sent Events) pelo mesmo `/api` da Vercel. Nada a criar;
+só conferir os limites:
+
+| Onde                        | Limite                                         | Como o MediCore lida                                                    |
+| --------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------- |
+| Cloud Run, tempo da conexão | `--timeout 300` (explícito no workflow)        | A API fecha cada conexão aos 240 s com `renovar`; o navegador reconecta |
+| Cloud Run, concorrência     | `--concurrency 400` por instância (padrão: 80) | Cada aba aberta é uma conexão; 3 instâncias × 400 com folga             |
+| API, conexões por instância | 1.000 (`MAXIMO_CONEXOES`)                      | Acima disso, 503; o navegador tenta de novo com espera crescente        |
+| Vercel, Routing Middleware  | Duração máxima da função (300 s por padrão)    | Os mesmos 240 s; o repasse (`proxy-api.ts`) entrega o corpo em fluxo    |
+| Cloud SQL, conexões         | +1 por instância da API (o `LISTEN`)           | Sem mudança no tamanho da instância                                     |
+
+**Conferir depois de publicar:** abra a fila da emergência em dois navegadores com contas diferentes
+e registre uma chegada num deles: ela aparece no outro em segundos. Se só aparecer depois de ~30 s,
+o canal não está passando (a consulta de reserva é que trouxe): veja o log da API
+(`Canal de eventos sem o banco`) e se a resposta de `/api/v1/eventos` chega como
+`text/event-stream`.
+
 ## 8. Contas (Fase 28)
 
 - **Demonstração e homologação:** a tela de login tem as **contas de demonstração** (um botão por perfil e a "equipe completa"). Elas não existem com `AMBIENTE=producao` (nem com `LOGIN_DEMONSTRACAO=nao`).

@@ -6,9 +6,7 @@ const url = (pacienteId: string) =>
 
 /** 14.2.4 — duas abas agendando o mesmo horário: a segunda recebe E-04 e nada é gravado em dobro. */
 test('duas abas escolhem o mesmo horário; a segunda é avisada', async ({ page, context }) => {
-  // D26: no modo API não há aviso entre abas na agenda (só nas telas operacionais, a cada 30 s);
-  // a segunda descobre ao salvar, como no teste seguinte.
-  test.skip(modoApi, 'aviso entre abas é do modo navegador (D26)');
+  // Fase 42 (BL-06): no modo API, o aviso chega pelo canal de tempo real (antes, só ao salvar).
   const outra = await novaAba(context);
   await page.goto(url('pac-ana-silva'));
   await outra.goto(url('pac-lucas-ferreira'));
@@ -25,7 +23,7 @@ test('duas abas escolhem o mesmo horário; a segunda é avisada', async ({ page,
   await page.getByRole('button', { name: 'Agendar', exact: true }).click();
   await toast(page, /Consulta agendada: .* às 10:00/);
 
-  // A segunda é avisada pelo evento `storage` antes mesmo de salvar...
+  // A segunda é avisada (evento `storage`, ou o canal no modo API) antes mesmo de salvar...
   await expect(
     outra.getByText('O horário 10:00 não está mais disponível. Escolha outro.'),
   ).toBeVisible();
@@ -44,13 +42,15 @@ test('duas abas escolhem o mesmo horário; a segunda é avisada', async ({ page,
   expect(total).toBe(1);
 });
 
-/** Variante sem o evento `storage` (atrasado): a segunda aba só descobre ao salvar (E-04). */
+/** Variante sem o aviso (atrasado): a segunda aba só descobre ao salvar (E-04). */
 test('sem o aviso entre abas, a segunda recebe E-04 ao salvar', async ({ page, context }) => {
   const outra = await novaAba(context);
-  // A segunda aba deixa de reconhecer os avisos de outras abas (no modo API, eles não existem).
+  // A segunda aba deixa de reconhecer os avisos de outras abas (evento `storage`) e, no modo API,
+  // fica sem o canal de tempo real (Fase 42).
   await outra.addInitScript(() => {
     window.addEventListener('storage', (e) => e.stopImmediatePropagation(), { capture: true });
   });
+  if (modoApi) await outra.route('**/api/v1/eventos**', (r) => r.abort());
   await page.goto(url('pac-ana-silva'));
   await outra.goto(url('pac-lucas-ferreira'));
   for (const aba of [page, outra]) await aba.getByRole('radio', { name: /^10:00$/ }).click();

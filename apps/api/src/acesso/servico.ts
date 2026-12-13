@@ -209,6 +209,33 @@ export async function sessaoDoToken(
   };
 }
 
+/**
+ * Fase 42 (BL-06.1) — A sessão continua valendo? Para o canal de eventos conferir de tempos em
+ * tempos, **sem renovar** o último uso (uma conexão aberta não é a pessoa usando o sistema).
+ * Devolve os perfis em vigor (um Administrador pode tê-los mudado) ou `null`.
+ */
+export async function perfisDaSessaoAtiva(
+  banco: Banco,
+  sessaoId: string,
+): Promise<Perfil[] | null> {
+  const [linha] = await banco
+    .select({ s: sessoes, u: usuarios })
+    .from(sessoes)
+    .innerJoin(usuarios, eq(usuarios.id, sessoes.usuarioId))
+    .where(and(eq(sessoes.id, sessaoId), isNull(sessoes.encerradaEm)));
+  if (!linha) return null;
+  const agoraMs = agora().getTime();
+  const s = deLinha<typeof sessoes.$inferSelect>(sessoes, linha.s as never);
+  const u = deLinha<LinhaUsuario>(usuarios, linha.u as never);
+  const vencida =
+    s.etapa !== 'ativa' ||
+    ms(s.expiraEm) <= agoraMs ||
+    ms(s.ultimoUsoEm) + INATIVIDADE_MS <= agoraMs ||
+    !u.ativo;
+  if (vencida) return null;
+  return (await perfisDe(banco, [u.id])).get(u.id) ?? [];
+}
+
 export async function encerrarSessao(banco: Banco, sessaoId: string): Promise<void> {
   await banco.update(sessoes).set({ encerradaEm: momento() }).where(eq(sessoes.id, sessaoId));
 }

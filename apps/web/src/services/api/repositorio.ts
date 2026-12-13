@@ -3,12 +3,15 @@
  * ficam no servidor e o navegador só avisa as telas quando precisam recarregar.
  *
  * - Depois de cada gravação aceita pela API (desta aba), todas as coleções "mudaram".
- * - A cada 30 s, com a aba visível, as coleções dos módulos operacionais "mudaram": a fila, o mapa,
- *   o estoque e o Painel mostram o que outras pessoas fizeram (até o tempo real do BL-06).
+ * - Fase 42 (BL-06.2): o canal de tempo real (`tempo-real.ts`) avisa a coleção que outra pessoa
+ *   mudou, em segundos. Ligado enquanto alguma tela assina.
+ * - Reserva (D26): sem o canal conectado, a cada 30 s, com a aba visível, as coleções dos módulos
+ *   operacionais "mudaram" (a fila, o mapa, o estoque e o Painel continuam andando).
  * - Nada de dados no `localStorage` (só tema e preferências).
  */
 import { NOMES_OPERACOES } from '../nomes-colecoes-operacoes';
 import { aoConcluirGravacao } from './rede';
+import { desligarTempoReal, estadoTempoReal, ligarTempoReal } from './tempo-real';
 
 type Ouvinte = (colecoesAlteradas: ReadonlySet<string>) => void;
 
@@ -30,14 +33,18 @@ export function assinar(ouvinte: Ouvinte): () => void {
   ouvintes.add(ouvinte);
   if (!relogio) {
     relogio = setInterval(() => {
-      if (visivel()) avisar(new Set(OPERACIONAIS));
+      if (visivel() && estadoTempoReal() !== 'conectado') avisar(new Set(OPERACIONAIS));
     }, INTERVALO_RECARGA_MS);
+    ligarTempoReal((alteradas) =>
+      avisar(alteradas === 'todas' ? new Set([...CADASTROS, ...OPERACIONAIS]) : alteradas),
+    );
   }
   return () => {
     ouvintes.delete(ouvinte);
     if (ouvintes.size === 0 && relogio) {
       clearInterval(relogio);
       relogio = null;
+      desligarTempoReal();
     }
   };
 }

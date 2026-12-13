@@ -1,7 +1,7 @@
 /** API de teste: o servidor real, com um banco de teste e, opcionalmente, rotas extras. */
 import type { FastifyInstance } from 'fastify';
 import type { Banco } from '../../src/banco/conexao';
-import { criarServidor } from '../../src/servidor';
+import { criarServidor, type DependenciasServidor } from '../../src/servidor';
 import { criarBancoDeTeste, type BancoDeTeste } from './banco';
 import { comSessao } from './sessao';
 
@@ -14,6 +14,7 @@ export interface ApiDeTeste {
 
 export async function criarApiDeTeste(
   rotasExtras?: (app: FastifyInstance, banco: Banco) => Promise<void> | void,
+  extras: Pick<DependenciasServidor, 'eventos'> = {},
 ): Promise<ApiDeTeste> {
   const banco = await criarBancoDeTeste();
   const erros: unknown[] = [];
@@ -25,6 +26,7 @@ export async function criarApiDeTeste(
       return `evento${erros.length}`;
     },
     rotasExtras: rotasExtras ? (v1) => rotasExtras(v1, banco.app) : undefined,
+    ...extras,
   });
   await app.ready();
   comSessao(app);

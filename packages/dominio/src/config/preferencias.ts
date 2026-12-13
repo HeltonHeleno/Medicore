@@ -1,5 +1,6 @@
 /**
  * Fase 39 (BL-51.4) — Preferências do usuário: tema, página inicial, densidade das tabelas e idioma.
+ * Fase 42 (BL-06.3): aviso sonoro opcional (vermelho na fila, pedido de leito novo), desligado.
  * No modo API ficam na conta (seguem o usuário, não o navegador); no modo navegador, no próprio
  * navegador. O idioma só tem o português até a Fase 64 (BL-52).
  */
@@ -31,6 +32,8 @@ export interface Preferencias {
   paginaInicial: PaginaInicial;
   densidade: Densidade;
   idioma: Idioma;
+  /** Fase 42 (BL-06.3): toca um aviso curto com o vermelho novo e o pedido de leito novo. */
+  somAlertas: boolean;
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
@@ -38,6 +41,7 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   paginaInicial: '/',
   densidade: 'confortavel',
   idioma: 'pt-BR',
+  somAlertas: false,
 };
 
 const um = <T extends string>(lista: readonly T[], v: unknown, padrao: T): T =>
@@ -51,5 +55,6 @@ export function normalizarPreferencias(valor: unknown): Preferencias {
     paginaInicial: um(PAGINAS_INICIAIS, v.paginaInicial, PREFERENCIAS_PADRAO.paginaInicial),
     densidade: um(DENSIDADES, v.densidade, PREFERENCIAS_PADRAO.densidade),
     idioma: um(IDIOMAS, v.idioma, PREFERENCIAS_PADRAO.idioma),
+    somAlertas: typeof v.somAlertas === 'boolean' ? v.somAlertas : PREFERENCIAS_PADRAO.somAlertas,
   };
 }

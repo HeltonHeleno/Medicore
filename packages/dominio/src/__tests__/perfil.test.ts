@@ -32,6 +32,15 @@ describe('preferências (BL-51.4)', () => {
     ).toEqual({ ...PREFERENCIAS_PADRAO, tema: 'escuro', paginaInicial: '/farmacia' });
   });
 
+  it('Fase 42: aviso sonoro desligado por padrão; só booleano vale', () => {
+    expect(PREFERENCIAS_PADRAO.somAlertas).toBe(false);
+    expect(normalizarPreferencias({ somAlertas: true }).somAlertas).toBe(true);
+    expect(normalizarPreferencias({ somAlertas: 'sim' }).somAlertas).toBe(false);
+    const { somAlertas: _, ...semSom } = PREFERENCIAS_PADRAO;
+    expect(preferencias.safeParse(semSom).success).toBe(true);
+    expect(preferencias.safeParse({ ...PREFERENCIAS_PADRAO, somAlertas: 1 }).success).toBe(false);
+  });
+
   it('o contrato só aceita os valores da lista', () => {
     expect(preferencias.safeParse(PREFERENCIAS_PADRAO).success).toBe(true);
     expect(preferencias.safeParse({ ...PREFERENCIAS_PADRAO, idioma: 'en' }).success).toBe(false);

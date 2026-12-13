@@ -7,6 +7,7 @@ import { t } from '@medicore/dominio/i18n/pt-BR';
 import { ConfirmacaoProvider } from '../ui/feedback/DialogoConfirmacao';
 import { ToastProvider } from '../ui/feedback/ToastProvider';
 import { AvisoServidor } from './AvisoServidor';
+import { FaixaTempoReal } from './FaixaTempoReal';
 import { BannerDemonstracao } from './BannerDemonstracao';
 import { Header } from './Header';
 import { MobileDrawer } from './MobileDrawer';
@@ -102,6 +103,7 @@ export function AppLayout() {
               <div className="print:hidden">
                 <BannerDemonstracao />
                 <AvisoServidor />
+                <FaixaTempoReal />
               </div>
               <Outlet />
             </main>

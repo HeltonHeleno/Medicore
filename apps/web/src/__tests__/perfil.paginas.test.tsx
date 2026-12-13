@@ -276,11 +276,16 @@ describe('Meu perfil com login', { timeout: 30_000 }, () => {
     expect(screen.getByRole('combobox', { name: /Página inicial/ })).not.toHaveTextContent(
       'Relatórios',
     );
+    // Fase 42 (BL-06.3): o aviso sonoro começa desligado.
+    const som = screen.getByRole('checkbox', { name: /aviso sonoro/ });
+    expect(som).not.toBeChecked();
+    await user.click(som);
     await user.click(screen.getByRole('button', { name: 'Salvar preferências de uso' }));
     expect(p.salvarPreferencias).toHaveBeenCalledWith({
       ...PREFERENCIAS_PADRAO,
       tema: 'escuro',
       densidade: 'compacta',
+      somAlertas: true,
     });
     expect(await toast('Preferências salvas.')).toBeInTheDocument();
     expect(document.documentElement.dataset.densidade).toBe('compacta');

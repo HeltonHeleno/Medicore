@@ -22,6 +22,8 @@ export const SERVICOS_DO_MODO_API = [
   'parametros',
   // Fase 39: meu perfil.
   'perfil',
+  // Fase 42: tempo real (no navegador, as abas já se avisam).
+  'tempo-real',
   'atividades',
   'painel',
   'leitos',
