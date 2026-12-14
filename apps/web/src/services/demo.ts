@@ -9,7 +9,9 @@ import {
   repoConsultas,
   repoEspera,
   repoMedicos,
+  repoOperadoras,
   repoPacientes,
+  repoPadroes,
 } from './colecoes';
 import { garantirSemeadura } from './colecoes-operacoes';
 import { resetar } from './repositorio';
@@ -23,6 +25,8 @@ export function restaurarDadosExemplo(): void {
     repoAtividades,
     repoBloqueios,
     repoEspera,
+    repoOperadoras,
+    repoPadroes,
   ]) {
     repo.todos();
   }

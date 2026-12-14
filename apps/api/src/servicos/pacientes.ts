@@ -38,6 +38,7 @@ import { deLinha } from '../banco/conversao';
 import { consultas, pacientes } from '../banco/esquema';
 import { textoPtBr } from '../http/lista';
 import { registrarAtividade } from './atividades';
+import { conferirConvenioPaciente } from './convenios';
 import {
   atualizarRegistro,
   conferirVersao,
@@ -344,9 +345,12 @@ function semConsentimento(dados: DadosPaciente): Omit<DadosPaciente, 'consentime
 export function criarPaciente(banco: Banco, dados: DadosPaciente): Promise<Paciente> {
   return emTransacao(banco, async (tx) => {
     await garantirDocumentoUnico(tx, dados);
+    // Fase 45 (BL-14.2, R-CV3): operadora e plano cadastrados e ativos; o nome é o da operadora.
+    const convenio = await conferirConvenioPaciente(tx, dados.convenio);
     const agoraIso = momento();
     const paciente = await inserirRegistro<Paciente>(tx, pacientes, {
       ...semConsentimento(dados),
+      convenio,
       id: gerarId(),
       criadoEm: agoraIso,
       atualizadoEm: agoraIso,
@@ -378,9 +382,11 @@ export function atualizarPaciente(
     conferirVersao(atual, versao);
     await garantirDocumentoUnico(tx, dados, id);
     const identificado = semDocumentoAinda(atual) && Boolean(dados.cpf || dados.documento);
+    const convenio = await conferirConvenioPaciente(tx, dados.convenio, atual.convenio);
     const paciente = await atualizarRegistro<Paciente>(tx, pacientes, atual, {
       ...OPCIONAIS,
       ...semConsentimento(dados),
+      convenio,
       // Fase 32: o vínculo com o atendimento de origem fica enquanto ele seguir sem documento.
       ...(dados.semDocumento && atual.semDocumento?.atendimentoId
         ? {

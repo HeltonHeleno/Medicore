@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import { MOTIVOS_BLOQUEIO } from '../types/bloqueio';
+import { TIPOS_CONSULTA } from '../types/consulta';
 import { MOTIVOS_SAIDA_ESPERA, PERIODOS_ESPERA, PRIORIDADES_ESPERA } from '../types/espera';
 import {
   GRAVIDADES_ALERGIA,
@@ -127,6 +128,8 @@ export const paciente = z.object({
       nome: z.string(),
       carteirinha: z.string(),
       validade: data.optional(),
+      operadoraId: z.string().optional().describe('Fase 45: operadora cadastrada'),
+      planoId: z.string().optional(),
     }),
   ]),
   responsavel: z
@@ -227,6 +230,20 @@ export const consulta = z.object({
   motivo: z.string().optional(),
   motivoCancelamento: z.string().optional(),
   encaixe: z.object({ justificativa: z.string() }).optional().describe('Fase 44: fora da grade'),
+  procedimento: z
+    .object({ codigo: z.string(), descricao: z.string() })
+    .optional()
+    .describe('Fase 45: TUSS'),
+  autorizacao: z
+    .object({
+      operadoraId: z.string(),
+      planoId: z.string(),
+      numero: z.string().optional(),
+      informadaEm: instante.optional(),
+      autor: z.string().optional(),
+    })
+    .optional()
+    .describe('Fase 45: o plano exige autorização prévia para o procedimento'),
   eventos: z.array(
     z.object({
       tipo: z.enum(['agendada', 'reagendada', 'concluida', 'faltou', 'cancelada']),
@@ -339,6 +356,42 @@ export const filtrosAtingidas = z.object({
   bloqueioId: z.string().optional(),
   medicoId: z.string().optional(),
 });
+
+// ───────────────────────── convênios (Fase 45) ─────────────────────────
+
+export const planoOperadora = z.object({
+  id: z.string(),
+  nome: z.string(),
+  ativo: z.boolean(),
+  exigemAutorizacao: z.array(z.string()),
+});
+
+export const operadora = z.object({
+  ...base,
+  nome: z.string(),
+  registroAns: z.string(),
+  ativa: z.boolean(),
+  planos: z.array(planoOperadora),
+});
+
+export const operadoraDetalhada = operadora.extend({ pacientes: z.number().int() });
+
+export const procedimentoTuss = z.object({ codigo: z.string(), descricao: z.string() });
+
+export const versaoTuss = z.object({
+  versao: z.string(),
+  origem: z.string(),
+  codigos: z.number().int(),
+});
+
+export const padroesProcedimento = z.object(
+  Object.fromEntries(TIPOS_CONSULTA.map((tipo) => [tipo, z.string().nullable()])) as Record<
+    (typeof TIPOS_CONSULTA)[number],
+    z.ZodNullable<z.ZodString>
+  >,
+);
+
+export const buscaTuss = z.object({ busca: z.string().optional() });
 
 // ───────────────────────── lista de espera (Fase 44) ─────────────────────────
 

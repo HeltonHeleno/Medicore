@@ -7,6 +7,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { carregarChaves } from '../seguranca/chaves';
 import { cifrarDadosExistentes } from '../seguranca/cifrar-existentes';
 import { garantirCid10 } from './cid10';
+import { garantirTuss } from './tuss';
 import { conectar, desconectar } from './conexao';
 
 /** `apps/api/drizzle`, tanto rodando de `src/banco/` (tsx) quanto de `dist/` (build). */
@@ -20,6 +21,8 @@ export async function migrar(url: string, pasta = PASTA_MIGRACOES): Promise<void
     await migrate(banco, { migrationsFolder: pasta });
     // Fase 35 (BL-23.1): num banco sem CID-10, a versão que vem com o sistema (idempotente).
     await garantirCid10(banco);
+    // Fase 45: a amostra da TUSS num banco sem nenhuma versão.
+    await garantirTuss(banco);
   } finally {
     await desconectar(banco);
   }

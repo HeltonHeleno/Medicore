@@ -18,10 +18,17 @@ export type Convenio =
   | { tipo: 'particular' }
   | {
       tipo: 'convenio';
+      /**
+       * O nome da operadora. Fase 45 (BL-14.2): com `operadoraId`, é o da operadora cadastrada;
+       * sem ele, é o texto livre de antes ("a revisar", com sugestão de vínculo).
+       */
       nome: string;
       carteirinha: string;
       /** AAAA-MM-DD; vencida gera aviso, não erro. */
       validade?: string;
+      /** Fase 45 (BL-14.2): a operadora e o plano cadastrados (D48). */
+      operadoraId?: string;
+      planoId?: string;
     };
 
 /** Obrigatório para menores de 18 anos (R-P5). */

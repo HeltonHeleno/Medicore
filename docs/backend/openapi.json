@@ -3174,6 +3174,12 @@
                           "validade": {
                             "type": "string",
                             "minLength": 1
+                          },
+                          "operadoraId": {
+                            "type": "string"
+                          },
+                          "planoId": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -3466,6 +3472,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -3982,6 +3995,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -4473,6 +4493,12 @@
                           "validade": {
                             "type": "string",
                             "minLength": 1
+                          },
+                          "operadoraId": {
+                            "type": "string"
+                          },
+                          "planoId": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -4775,6 +4801,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -5474,6 +5507,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -6017,6 +6057,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -6545,6 +6592,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -7135,6 +7189,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -7808,6 +7869,13 @@
                                 "validade": {
                                   "type": "string",
                                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                },
+                                "operadoraId": {
+                                  "description": "Fase 45: operadora cadastrada",
+                                  "type": "string"
+                                },
+                                "planoId": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -8298,6 +8366,13 @@
                                 "validade": {
                                   "type": "string",
                                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                },
+                                "operadoraId": {
+                                  "description": "Fase 45: operadora cadastrada",
+                                  "type": "string"
+                                },
+                                "planoId": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -8964,6 +9039,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -9524,6 +9606,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -9946,6 +10035,50 @@
                         ],
                         "additionalProperties": false
                       },
+                      "procedimento": {
+                        "description": "Fase 45: TUSS",
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "descricao": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "descricao"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "autorizacao": {
+                        "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                        "type": "object",
+                        "properties": {
+                          "operadoraId": {
+                            "type": "string"
+                          },
+                          "planoId": {
+                            "type": "string"
+                          },
+                          "numero": {
+                            "type": "string"
+                          },
+                          "informadaEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "operadoraId",
+                          "planoId"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -10342,6 +10475,13 @@
                             "validade": {
                               "type": "string",
                               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "operadoraId": {
+                              "description": "Fase 45: operadora cadastrada",
+                              "type": "string"
+                            },
+                            "planoId": {
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -11722,6 +11862,50 @@
                         ],
                         "additionalProperties": false
                       },
+                      "procedimento": {
+                        "description": "Fase 45: TUSS",
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "descricao": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "descricao"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "autorizacao": {
+                        "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                        "type": "object",
+                        "properties": {
+                          "operadoraId": {
+                            "type": "string"
+                          },
+                          "planoId": {
+                            "type": "string"
+                          },
+                          "numero": {
+                            "type": "string"
+                          },
+                          "informadaEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "operadoraId",
+                          "planoId"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -11916,6 +12100,50 @@
                         },
                         "required": [
                           "justificativa"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "procedimento": {
+                        "description": "Fase 45: TUSS",
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "descricao": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "descricao"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "autorizacao": {
+                        "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                        "type": "object",
+                        "properties": {
+                          "operadoraId": {
+                            "type": "string"
+                          },
+                          "planoId": {
+                            "type": "string"
+                          },
+                          "numero": {
+                            "type": "string"
+                          },
+                          "informadaEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "operadoraId",
+                          "planoId"
                         ],
                         "additionalProperties": false
                       },
@@ -12508,6 +12736,50 @@
                         ],
                         "additionalProperties": false
                       },
+                      "procedimento": {
+                        "description": "Fase 45: TUSS",
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "descricao": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "descricao"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "autorizacao": {
+                        "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                        "type": "object",
+                        "properties": {
+                          "operadoraId": {
+                            "type": "string"
+                          },
+                          "planoId": {
+                            "type": "string"
+                          },
+                          "numero": {
+                            "type": "string"
+                          },
+                          "informadaEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "operadoraId",
+                          "planoId"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -12649,6 +12921,12 @@
                   },
                   "justificativaEncaixe": {
                     "type": "string"
+                  },
+                  "procedimentoCodigo": {
+                    "type": "string"
+                  },
+                  "numeroAutorizacao": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -12733,6 +13011,50 @@
                       },
                       "required": [
                         "justificativa"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "procedimento": {
+                      "description": "Fase 45: TUSS",
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "descricao": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "descricao"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "autorizacao": {
+                      "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                      "type": "object",
+                      "properties": {
+                        "operadoraId": {
+                          "type": "string"
+                        },
+                        "planoId": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "informadaEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "operadoraId",
+                        "planoId"
                       ],
                       "additionalProperties": false
                     },
@@ -12995,6 +13317,50 @@
                       ],
                       "additionalProperties": false
                     },
+                    "procedimento": {
+                      "description": "Fase 45: TUSS",
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "descricao": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "descricao"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "autorizacao": {
+                      "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                      "type": "object",
+                      "properties": {
+                        "operadoraId": {
+                          "type": "string"
+                        },
+                        "planoId": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "informadaEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "operadoraId",
+                        "planoId"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -13135,6 +13501,12 @@
                   },
                   "justificativaEncaixe": {
                     "type": "string"
+                  },
+                  "procedimentoCodigo": {
+                    "type": "string"
+                  },
+                  "numeroAutorizacao": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -13229,6 +13601,50 @@
                       },
                       "required": [
                         "justificativa"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "procedimento": {
+                      "description": "Fase 45: TUSS",
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "descricao": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "descricao"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "autorizacao": {
+                      "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                      "type": "object",
+                      "properties": {
+                        "operadoraId": {
+                          "type": "string"
+                        },
+                        "planoId": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "informadaEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "operadoraId",
+                        "planoId"
                       ],
                       "additionalProperties": false
                     },
@@ -13604,6 +14020,292 @@
                       ],
                       "additionalProperties": false
                     },
+                    "procedimento": {
+                      "description": "Fase 45: TUSS",
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "descricao": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "descricao"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "autorizacao": {
+                      "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                      "type": "object",
+                      "properties": {
+                        "operadoraId": {
+                          "type": "string"
+                        },
+                        "planoId": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "informadaEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "operadoraId",
+                        "planoId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "eventos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "agendada",
+                              "reagendada",
+                              "concluida",
+                              "faltou",
+                              "cancelada"
+                            ]
+                          },
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "detalhe": {
+                            "type": "string"
+                          },
+                          "de": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "para": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          }
+                        },
+                        "required": [
+                          "tipo",
+                          "em"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pacienteNome": {
+                      "type": "string"
+                    },
+                    "pacienteAlergias": {
+                      "type": "string"
+                    },
+                    "pacienteSemAlergias": {
+                      "type": "boolean"
+                    },
+                    "medicoNome": {
+                      "type": "string"
+                    },
+                    "departamentoNome": {
+                      "type": "string"
+                    },
+                    "fim": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atrasada": {
+                      "type": "boolean"
+                    },
+                    "emBloqueio": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "pacienteId",
+                    "medicoId",
+                    "departamentoId",
+                    "inicio",
+                    "duracaoMin",
+                    "tipo",
+                    "status",
+                    "eventos",
+                    "pacienteNome",
+                    "medicoNome",
+                    "departamentoNome",
+                    "fim",
+                    "atrasada"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/consultas/{id}/autorizacao": {
+      "post": {
+        "summary": "Fase 45 (BL-14.4): número da autorização do convênio (If-Match obrigatório)",
+        "tags": [
+          "agenda"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "numero": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numero"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "pacienteId": {
+                      "type": "string"
+                    },
+                    "medicoId": {
+                      "type": "string"
+                    },
+                    "departamentoId": {
+                      "type": "string"
+                    },
+                    "inicio": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "duracaoMin": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "tipo": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "agendada",
+                        "concluida",
+                        "cancelada",
+                        "faltou"
+                      ]
+                    },
+                    "motivo": {
+                      "type": "string"
+                    },
+                    "motivoCancelamento": {
+                      "type": "string"
+                    },
+                    "encaixe": {
+                      "description": "Fase 44: fora da grade",
+                      "type": "object",
+                      "properties": {
+                        "justificativa": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "justificativa"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "procedimento": {
+                      "description": "Fase 45: TUSS",
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "descricao": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "descricao"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "autorizacao": {
+                      "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                      "type": "object",
+                      "properties": {
+                        "operadoraId": {
+                          "type": "string"
+                        },
+                        "planoId": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "informadaEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "operadoraId",
+                        "planoId"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -13784,6 +14486,50 @@
                       ],
                       "additionalProperties": false
                     },
+                    "procedimento": {
+                      "description": "Fase 45: TUSS",
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "descricao": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "descricao"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "autorizacao": {
+                      "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                      "type": "object",
+                      "properties": {
+                        "operadoraId": {
+                          "type": "string"
+                        },
+                        "planoId": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "informadaEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "operadoraId",
+                        "planoId"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -13961,6 +14707,50 @@
                       },
                       "required": [
                         "justificativa"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "procedimento": {
+                      "description": "Fase 45: TUSS",
+                      "type": "object",
+                      "properties": {
+                        "codigo": {
+                          "type": "string"
+                        },
+                        "descricao": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "codigo",
+                        "descricao"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "autorizacao": {
+                      "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                      "type": "object",
+                      "properties": {
+                        "operadoraId": {
+                          "type": "string"
+                        },
+                        "planoId": {
+                          "type": "string"
+                        },
+                        "numero": {
+                          "type": "string"
+                        },
+                        "informadaEm": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "operadoraId",
+                        "planoId"
                       ],
                       "additionalProperties": false
                     },
@@ -14859,6 +15649,50 @@
                         },
                         "required": [
                           "justificativa"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "procedimento": {
+                        "description": "Fase 45: TUSS",
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "descricao": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "descricao"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "autorizacao": {
+                        "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                        "type": "object",
+                        "properties": {
+                          "operadoraId": {
+                            "type": "string"
+                          },
+                          "planoId": {
+                            "type": "string"
+                          },
+                          "numero": {
+                            "type": "string"
+                          },
+                          "informadaEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "operadoraId",
+                          "planoId"
                         ],
                         "additionalProperties": false
                       },
@@ -15947,6 +16781,1147 @@
                     "situacao",
                     "venceEm",
                     "diasEsperando"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/convenios": {
+      "get": {
+        "summary": "BL-14.1: operadoras (ativas primeiro), com os planos",
+        "tags": [
+          "convenios"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "criadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "atualizadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "nome": {
+                        "type": "string"
+                      },
+                      "registroAns": {
+                        "type": "string"
+                      },
+                      "ativa": {
+                        "type": "boolean"
+                      },
+                      "planos": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "nome": {
+                              "type": "string"
+                            },
+                            "ativo": {
+                              "type": "boolean"
+                            },
+                            "exigemAutorizacao": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "nome",
+                            "ativo",
+                            "exigemAutorizacao"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "pacientes": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "criadoEm",
+                      "atualizadoEm",
+                      "versao",
+                      "nome",
+                      "registroAns",
+                      "ativa",
+                      "planos",
+                      "pacientes"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "BL-14.1: nova operadora (R-CV1: registro na ANS único)",
+        "tags": [
+          "convenios"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "registroAns": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "registroAns"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "registroAns": {
+                      "type": "string"
+                    },
+                    "ativa": {
+                      "type": "boolean"
+                    },
+                    "planos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "ativo": {
+                            "type": "boolean"
+                          },
+                          "exigemAutorizacao": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome",
+                          "ativo",
+                          "exigemAutorizacao"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pacientes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "registroAns",
+                    "ativa",
+                    "planos",
+                    "pacientes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/convenios/{id}": {
+      "get": {
+        "tags": [
+          "convenios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "registroAns": {
+                      "type": "string"
+                    },
+                    "ativa": {
+                      "type": "boolean"
+                    },
+                    "planos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "ativo": {
+                            "type": "boolean"
+                          },
+                          "exigemAutorizacao": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome",
+                          "ativo",
+                          "exigemAutorizacao"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pacientes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "registroAns",
+                    "ativa",
+                    "planos",
+                    "pacientes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Editar a operadora (If-Match obrigatório)",
+        "tags": [
+          "convenios"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "registroAns": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "nome",
+                  "registroAns"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "registroAns": {
+                      "type": "string"
+                    },
+                    "ativa": {
+                      "type": "boolean"
+                    },
+                    "planos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "ativo": {
+                            "type": "boolean"
+                          },
+                          "exigemAutorizacao": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome",
+                          "ativo",
+                          "exigemAutorizacao"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pacientes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "registroAns",
+                    "ativa",
+                    "planos",
+                    "pacientes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/convenios/{id}/desativar": {
+      "post": {
+        "summary": "Desativar a operadora (If-Match obrigatório)",
+        "tags": [
+          "convenios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "registroAns": {
+                      "type": "string"
+                    },
+                    "ativa": {
+                      "type": "boolean"
+                    },
+                    "planos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "ativo": {
+                            "type": "boolean"
+                          },
+                          "exigemAutorizacao": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome",
+                          "ativo",
+                          "exigemAutorizacao"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pacientes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "registroAns",
+                    "ativa",
+                    "planos",
+                    "pacientes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/convenios/{id}/reativar": {
+      "post": {
+        "summary": "Reativar a operadora (If-Match obrigatório)",
+        "tags": [
+          "convenios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "registroAns": {
+                      "type": "string"
+                    },
+                    "ativa": {
+                      "type": "boolean"
+                    },
+                    "planos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "ativo": {
+                            "type": "boolean"
+                          },
+                          "exigemAutorizacao": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome",
+                          "ativo",
+                          "exigemAutorizacao"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pacientes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "registroAns",
+                    "ativa",
+                    "planos",
+                    "pacientes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/convenios/{id}/planos": {
+      "post": {
+        "summary": "BL-14.1/14.4: novo plano, com os procedimentos que exigem autorização",
+        "tags": [
+          "convenios"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "exigemAutorizacao": {
+                    "type": "string"
+                  },
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "nome"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "registroAns": {
+                      "type": "string"
+                    },
+                    "ativa": {
+                      "type": "boolean"
+                    },
+                    "planos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "ativo": {
+                            "type": "boolean"
+                          },
+                          "exigemAutorizacao": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome",
+                          "ativo",
+                          "exigemAutorizacao"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pacientes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "registroAns",
+                    "ativa",
+                    "planos",
+                    "pacientes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/convenios/{id}/planos/{planoId}": {
+      "put": {
+        "summary": "Editar o plano (R-CV2; If-Match da operadora)",
+        "tags": [
+          "convenios"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "exigemAutorizacao": {
+                    "type": "string"
+                  },
+                  "ativo": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "nome"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "planoId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "registroAns": {
+                      "type": "string"
+                    },
+                    "ativa": {
+                      "type": "boolean"
+                    },
+                    "planos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "ativo": {
+                            "type": "boolean"
+                          },
+                          "exigemAutorizacao": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "nome",
+                          "ativo",
+                          "exigemAutorizacao"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pacientes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "nome",
+                    "registroAns",
+                    "ativa",
+                    "planos",
+                    "pacientes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/procedimentos": {
+      "get": {
+        "summary": "BL-14.3: busca na tabela TUSS em vigor (código ou descrição, até 20)",
+        "tags": [
+          "convenios"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "busca",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "codigo": {
+                        "type": "string"
+                      },
+                      "descricao": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "codigo",
+                      "descricao"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/procedimentos/versao": {
+      "get": {
+        "summary": "A versão da tabela TUSS em vigor",
+        "tags": [
+          "convenios"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "versao": {
+                      "type": "string"
+                    },
+                    "origem": {
+                      "type": "string"
+                    },
+                    "codigos": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "versao",
+                    "origem",
+                    "codigos"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/procedimentos/padroes": {
+      "get": {
+        "summary": "BL-14.3: o procedimento padrão de cada tipo de consulta",
+        "tags": [
+          "convenios"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "primeira_vez": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "retorno": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "exame": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "teleconsulta": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "primeira_vez",
+                    "retorno",
+                    "exame",
+                    "teleconsulta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Mudar os procedimentos padrão (códigos da tabela em vigor)",
+        "tags": [
+          "convenios"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "primeira_vez": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "retorno": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "exame": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "teleconsulta": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "primeira_vez",
+                  "retorno",
+                  "exame",
+                  "teleconsulta"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "primeira_vez": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "retorno": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "exame": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "teleconsulta": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "primeira_vez",
+                    "retorno",
+                    "exame",
+                    "teleconsulta"
                   ],
                   "additionalProperties": false
                 }
@@ -19941,6 +21916,50 @@
                         },
                         "required": [
                           "justificativa"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "procedimento": {
+                        "description": "Fase 45: TUSS",
+                        "type": "object",
+                        "properties": {
+                          "codigo": {
+                            "type": "string"
+                          },
+                          "descricao": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "codigo",
+                          "descricao"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "autorizacao": {
+                        "description": "Fase 45: o plano exige autorização prévia para o procedimento",
+                        "type": "object",
+                        "properties": {
+                          "operadoraId": {
+                            "type": "string"
+                          },
+                          "planoId": {
+                            "type": "string"
+                          },
+                          "numero": {
+                            "type": "string"
+                          },
+                          "informadaEm": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "autor": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "operadoraId",
+                          "planoId"
                         ],
                         "additionalProperties": false
                       },
@@ -32981,6 +35000,13 @@
                                 "validade": {
                                   "type": "string",
                                   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                },
+                                "operadoraId": {
+                                  "description": "Fase 45: operadora cadastrada",
+                                  "type": "string"
+                                },
+                                "planoId": {
+                                  "type": "string"
                                 }
                               },
                               "required": [

@@ -9,6 +9,7 @@ import {
   loteRegistro,
 } from '@medicore/dominio/contrato/cadastros';
 import { esquemaAgendamento, esquemaCancelamento } from '@medicore/dominio/schemas/consulta';
+import { esquemaAutorizacao } from '@medicore/dominio/schemas/convenio';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Banco } from '../banco/conexao';
@@ -156,6 +157,29 @@ export function rotasConsultas(banco: Banco): FastifyPluginAsyncZod {
           banco,
           req.params.id,
           req.body.motivo,
+          versaoExigida(req),
+        );
+        responderComVersao(req, res, c.versao);
+        return c;
+      },
+    );
+
+    app.post(
+      '/consultas/:id/autorizacao',
+      {
+        schema: {
+          tags,
+          summary: 'Fase 45 (BL-14.4): número da autorização do convênio (If-Match obrigatório)',
+          params: comId,
+          body: esquemaAutorizacao,
+          response: { 200: consultaDetalhada },
+        },
+      },
+      async (req, res) => {
+        const c = await s.informarAutorizacao(
+          banco,
+          req.params.id,
+          req.body.numero,
           versaoExigida(req),
         );
         responderComVersao(req, res, c.versao);

@@ -244,12 +244,15 @@ export const consultasFuturasDoPaciente = (id: string): Promise<Consulta[]> =>
 export const criarPaciente = async (entrada: EntradaPaciente): Promise<Paciente> => {
   const dados = await validar(entrada);
   const regras = await regrasDocumentos();
+  const convenios = await import('./convenios-regras');
   return executar(() =>
     transacao(() => {
       garantirDocumentoUnico(regras, dados);
+      const convenio = convenios.conferirConvenioPaciente(dados.convenio);
       const momento = agora().toISOString();
       const paciente = repoPacientes.inserir({
         ...semConsentimento(dados),
+        convenio,
         id: gerarId(),
         criadoEm: momento,
         atualizadoEm: momento,
@@ -275,15 +278,18 @@ export const atualizarPaciente = async (
 ): Promise<Paciente> => {
   const dados = await validar(entrada);
   const regras = await regrasDocumentos();
+  const convenios = await import('./convenios-regras');
   return executar(() =>
     transacao(() => {
       const atual = obterOuFalhar(id);
       if (atual.versao !== versao) throw new ErroConcorrencia();
       garantirDocumentoUnico(regras, dados, id);
+      const convenio = convenios.conferirConvenioPaciente(dados.convenio, atual.convenio);
       const identificado = semDocumentoAinda(atual) && Boolean(dados.cpf || dados.documento);
       const paciente = repoPacientes.atualizar(id, {
         ...OPCIONAIS,
         ...semConsentimento(dados),
+        convenio,
         // Fase 32: o vínculo com o atendimento de origem fica enquanto ele seguir sem documento.
         ...(dados.semDocumento && atual.semDocumento?.atendimentoId
           ? {

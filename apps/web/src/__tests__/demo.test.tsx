@@ -41,6 +41,8 @@ describe('Restaurar dados de exemplo (13.5)', () => {
         'atividades',
         'bloqueios', // Fase 31: volta vazia
         'lista_espera', // Fase 44: também
+        'operadoras', // Fase 45: as fictícias de demonstração
+        'procedimentos_padrao',
         ...REPOS_OPERACOES.map((r) => r.nome),
       ]),
     );

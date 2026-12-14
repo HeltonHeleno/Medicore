@@ -50,6 +50,8 @@ import { SecaoFormulario } from '../ui/form/SecaoFormulario';
 import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
 import { SeletorHorario } from './SeletorHorario';
+import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
+import { SecaoProcedimento } from './SecaoProcedimento';
 import { DURACOES, type ValoresConsulta } from './valoresConsulta';
 import { ControleData, ControleHora } from '../ui/form/ControlesTemporais';
 import { Checkbox } from '../ui/form/Checkbox';
@@ -68,6 +70,8 @@ const ROTULOS: Record<string, string> = {
   motivo: c.motivo,
   encaixe: tle.encaixe,
   justificativaEncaixe: tle.justificativaEncaixe,
+  procedimentoCodigo: tcv.procedimento,
+  numeroAutorizacao: tcv.numeroAutorizacao,
 };
 
 interface FormConsultaProps {
@@ -102,6 +106,8 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
         motivo: consulta.motivo ?? '',
         encaixe: Boolean(consulta.encaixe),
         justificativaEncaixe: consulta.encaixe?.justificativa ?? '',
+        procedimentoCodigo: '',
+        numeroAutorizacao: '',
       }
     : {
         pacienteId: inicial.pacienteId ?? '',
@@ -113,6 +119,8 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
         motivo: '',
         encaixe: false,
         justificativaEncaixe: '',
+        procedimentoCodigo: '',
+        numeroAutorizacao: '',
       };
 
   const { form, enviar, enviando, resumo, tentativa } = useFormularioEntidade({
@@ -138,10 +146,20 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
   });
   const { register, control, setValue, getValues, getFieldState, formState } = form;
   const { errors } = formState;
-  const [pacienteId, medicoId, data, duracaoMin, encaixe, horaEscolhida] = useWatch({
-    control,
-    name: ['pacienteId', 'medicoId', 'data', 'duracaoMin', 'encaixe', 'hora'],
-  });
+  const [pacienteId, medicoId, data, duracaoMin, encaixe, horaEscolhida, tipo, procedimentoCodigo] =
+    useWatch({
+      control,
+      name: [
+        'pacienteId',
+        'medicoId',
+        'data',
+        'duracaoMin',
+        'encaixe',
+        'hora',
+        'tipo',
+        'procedimentoCodigo',
+      ],
+    });
 
   // Pré-requisitos (P9): existir paciente e médico ativos.
   const existentes = useColecao(
@@ -563,6 +581,16 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
           />
         )}
       </SecaoFormulario>
+
+      <SecaoProcedimento
+        register={register}
+        erroDe={erroDe}
+        paciente={dadosPaciente.data}
+        consulta={consulta}
+        tipo={tipo}
+        data={data}
+        codigo={procedimentoCodigo}
+      />
 
       <SecaoFormulario titulo={a.secoes.detalhes} colunas={1}>
         <Campo rotulo={c.motivo} nome="motivo" erro={erroDe('motivo')}>

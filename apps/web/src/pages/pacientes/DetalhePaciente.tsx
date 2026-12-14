@@ -19,6 +19,8 @@ import {
   UserX,
 } from 'lucide-react';
 import { tdoc } from '@medicore/dominio/i18n/pt-BR/documentos';
+import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
+import { useOperadoras } from '../../hooks/useConvenios';
 import { CardDuplicados } from '../../components/pacientes/CardDuplicados';
 import { DialogoRecemNascido } from '../../components/pacientes/DialogoRecemNascido';
 import { SeloIdentificacao } from '../../components/pacientes/SeloIdentificacao';
@@ -68,6 +70,7 @@ export default function DetalhePaciente() {
   const { id = '' } = useParams();
   const { data: paciente, erro, recarregar } = usePaciente(id);
   const agenda = useAgenda({ pacienteId: id });
+  const operadoras = useOperadoras();
   const acoes = useAcoesPaciente();
   const voltarPara = useVoltarPara('/pacientes');
   const [mostrarCpf, setMostrarCpf] = useState(false);
@@ -103,6 +106,12 @@ export default function DetalhePaciente() {
   const podeExcluir = agenda.data !== null && consultas.length === 0;
   const conv = paciente.convenio;
   const vencido = conv.tipo === 'convenio' && conv.validade && conv.validade < hojeNoFuso();
+  const nomePlano =
+    conv.tipo === 'convenio' && conv.planoId
+      ? operadoras.data
+          ?.find((o) => o.id === conv.operadoraId)
+          ?.planos.find((pl) => pl.id === conv.planoId)?.nome
+      : undefined;
   const doc = paciente.documento;
   const semDoc = paciente.semDocumento;
   const botaoMostrar = (
@@ -401,7 +410,22 @@ export default function DetalhePaciente() {
               itens={
                 conv.tipo === 'convenio'
                   ? [
-                      { termo: p.campos.convenioNome, descricao: conv.nome },
+                      conv.operadoraId
+                        ? { termo: tcv.operadora, descricao: conv.nome }
+                        : {
+                            termo: p.campos.convenioNome,
+                            descricao: (
+                              <>
+                                {conv.nome}
+                                <span className="mt-0.5 block text-[13px] text-warning">
+                                  {tcv.aRevisar}
+                                </span>
+                              </>
+                            ),
+                          },
+                      ...(conv.operadoraId
+                        ? [{ termo: tcv.plano, descricao: nomePlano ?? tcv.semPlano }]
+                        : []),
                       { termo: p.campos.carteirinha, descricao: conv.carteirinha },
                       {
                         termo: p.campos.validade,

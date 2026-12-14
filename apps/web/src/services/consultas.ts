@@ -324,11 +324,13 @@ export const proximoDiaDisponivel = (
 /** P9 */
 export const agendarConsulta = async (entrada: EntradaAgendamento): Promise<ConsultaDetalhada> => {
   const dados = await validar(entrada);
+  const convenios = await import('./convenios-regras');
   return executar(() =>
     transacao(() => {
       const paciente = pacienteAtivo(dados.pacienteId);
       const medico = medicoAtivo(dados.medicoId);
       const inicio = validarAgenda(dados, medico, paciente.id);
+      const { procedimento, autorizacao } = convenios.procedimentoDaConsulta(paciente, dados);
       const momento = agora().toISOString();
       const consulta = repoConsultas.inserir({
         id: gerarId(),
@@ -344,6 +346,8 @@ export const agendarConsulta = async (entrada: EntradaAgendamento): Promise<Cons
         status: 'agendada',
         ...(dados.motivo ? { motivo: dados.motivo } : {}),
         ...(dados.encaixe ? { encaixe: encaixeDe(dados) } : {}),
+        ...(procedimento ? { procedimento } : {}),
+        ...(autorizacao ? { autorizacao } : {}),
         eventos: [
           {
             tipo: 'agendada',
@@ -380,6 +384,7 @@ export const reagendarConsulta = async (
   versao: number,
 ): Promise<ConsultaDetalhada> => {
   const dados = await validar(entrada);
+  const convenios = await import('./convenios-regras');
   return executar(() =>
     transacao(() => {
       const consulta = obterOuFalhar(id);
@@ -387,9 +392,10 @@ export const reagendarConsulta = async (
         throw new ErroConflito('transicao_invalida', c.transicaoInvalida);
       }
       if (consulta.versao !== versao) throw new ErroConcorrencia();
-      pacienteAtivo(consulta.pacienteId);
+      const paciente = pacienteAtivo(consulta.pacienteId);
       const medico = medicoAtivo(dados.medicoId);
       const inicio = validarAgenda(dados, medico, consulta.pacienteId, id);
+      const convenio = convenios.procedimentoDaConsulta(paciente, dados, consulta);
       const momento = agora().toISOString();
       const eventos =
         inicio !== consulta.inicio || medico.id !== consulta.medicoId
@@ -414,6 +420,8 @@ export const reagendarConsulta = async (
         tipo: dados.tipo,
         motivo: dados.motivo,
         encaixe: encaixeDe(dados),
+        procedimento: convenio.procedimento,
+        autorizacao: convenio.autorizacao,
         eventos,
       });
       const n = nomes(atualizada);

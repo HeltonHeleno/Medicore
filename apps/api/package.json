@@ -18,7 +18,8 @@
     "cid10:importar": "tsx --env-file-if-exists=.env src/banco/cid10-importar-cli.ts",
     "db:semear": "tsx --env-file-if-exists=.env src/banco/semear-cli.ts",
     "acesso:primeiro-admin": "tsx --env-file-if-exists=.env src/acesso/primeiro-administrador-cli.ts",
-    "backup:conferir": "tsx --env-file-if-exists=.env src/seguranca/conferir-restauracao-cli.ts"
+    "backup:conferir": "tsx --env-file-if-exists=.env src/seguranca/conferir-restauracao-cli.ts",
+    "tuss:importar": "tsx --env-file-if-exists=.env src/banco/tuss-importar-cli.ts"
   },
   "dependencies": {
     "@fastify/cors": "11.3.1",

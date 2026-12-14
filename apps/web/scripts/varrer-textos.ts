@@ -25,6 +25,8 @@ const IGNORAR = [
   /i18n[\\/]/,
   /data[\\/]/,
   /seeds[\\/]/,
+  // Fase 45: tabelas de referência (TUSS, CID-10), não textos de interface.
+  /dominio[\\/]src[\\/]dados[\\/]/,
   /\.d\.ts$/,
   /setupTests/,
   /UiShowcase/,

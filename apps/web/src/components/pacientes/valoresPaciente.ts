@@ -38,6 +38,9 @@ export interface ValoresPaciente {
     nome: string;
     carteirinha: string;
     validade: string;
+    /** Fase 45 (BL-14.2): vazio é "Outra (não cadastrada)". */
+    operadoraId: string;
+    planoId: string;
   };
   responsavel: { nome: string; cpf: string; parentesco: string; telefone: string };
   tipoSanguineo: string;
@@ -84,8 +87,17 @@ export function valoresDoPaciente(pac?: Paciente): ValoresPaciente {
             nome: conv.nome,
             carteirinha: conv.carteirinha,
             validade: conv.validade ?? '',
+            operadoraId: conv.operadoraId ?? '',
+            planoId: conv.planoId ?? '',
           }
-        : { tipo: 'particular', nome: '', carteirinha: '', validade: '' },
+        : {
+            tipo: 'particular',
+            nome: '',
+            carteirinha: '',
+            validade: '',
+            operadoraId: '',
+            planoId: '',
+          },
     responsavel: {
       nome: pac?.responsavel?.nome ?? '',
       cpf: pac?.responsavel?.cpf ?? '',

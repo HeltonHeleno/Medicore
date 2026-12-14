@@ -1,11 +1,13 @@
 /**
  * Configurações (Fase 38, BL-50): um lugar só para administrar. Abas: Parâmetros (Administrador
  * altera, Gestão lê), Histórico, Feriados (bloqueios do hospital todo), Usuários (Fase 28) e
- * Auditoria (Fase 29), e o atalho para a Estrutura hospitalar (Fase 34). Cada aba aparece só para
+ * Auditoria (Fase 29), Convênios e Procedimentos (Fase 45, BL-14), e o atalho para a Estrutura
+ * hospitalar (Fase 34). Cada aba aparece só para
  * quem pode usá-la; sem login (modo navegador), todas menos Usuários e Auditoria.
  */
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tcf } from '@medicore/dominio/i18n/pt-BR/configuracoes';
+import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AbasModulo } from '../components/ui/AbasModulo';
@@ -18,17 +20,34 @@ import { COM_LOGIN } from '../services/acesso';
 const Parametros = lazy(() => import('./configuracoes/Parametros'));
 const HistoricoParametros = lazy(() => import('./configuracoes/HistoricoParametros'));
 const Feriados = lazy(() => import('./configuracoes/Feriados'));
+const Convenios = lazy(() => import('./configuracoes/Convenios'));
+const Procedimentos = lazy(() => import('./configuracoes/Procedimentos'));
 const Usuarios = lazy(() => import('./acesso/Usuarios'));
 const Auditoria = lazy(() => import('./acesso/Auditoria'));
 
-type Aba = 'parametros' | 'historico' | 'feriados' | 'usuarios' | 'auditoria';
+type Aba =
+  | 'parametros'
+  | 'historico'
+  | 'feriados'
+  | 'convenios'
+  | 'procedimentos'
+  | 'usuarios'
+  | 'auditoria';
 const PAGINAS = {
   parametros: Parametros,
   historico: HistoricoParametros,
   feriados: Feriados,
+  convenios: Convenios,
+  procedimentos: Procedimentos,
   usuarios: Usuarios,
   auditoria: Auditoria,
 } satisfies Record<Aba, unknown>;
+
+const ROTULOS: Record<Aba, string> = {
+  ...tcf.abas,
+  convenios: tcv.aba,
+  procedimentos: tcv.abaProcedimentos,
+};
 
 const destino = (aba: Aba, primeira: boolean) =>
   primeira ? '/configuracoes' : `/configuracoes?aba=${aba}`;
@@ -41,6 +60,8 @@ export default function Configuracoes() {
       ['parametros', podeFazer('parametros.ver')],
       ['historico', podeFazer('parametros.ver')],
       ['feriados', podeFazer('medicos.editar')],
+      ['convenios', podeFazer('convenios.editar')],
+      ['procedimentos', podeFazer('convenios.editar')],
       ['usuarios', COM_LOGIN && podeFazer('usuarios.administrar')],
       ['auditoria', COM_LOGIN && podeFazer('auditoria.ver')],
     ] as const
@@ -60,7 +81,7 @@ export default function Configuracoes() {
   const pedida = busca.get('aba') as Aba | null;
   const aba = pedida && permitidas.includes(pedida) ? pedida : permitidas[0]!;
   const abas = [
-    ...permitidas.map((a, i) => ({ rotulo: tcf.abas[a], para: destino(a, i === 0) })),
+    ...permitidas.map((a, i) => ({ rotulo: ROTULOS[a], para: destino(a, i === 0) })),
     ...(podeFazer('estrutura.editar')
       ? [{ rotulo: tcf.abas.estrutura, para: '/leitos/estrutura' }]
       : []),

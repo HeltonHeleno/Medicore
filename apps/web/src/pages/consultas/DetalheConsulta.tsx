@@ -1,4 +1,12 @@
-import { ArrowLeft, CalendarClock, CalendarX } from 'lucide-react';
+import { ArrowLeft, CalendarClock, CalendarX, FileCheck } from 'lucide-react';
+import { useState } from 'react';
+import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
+import type { ConsultaDetalhada } from '@medicore/dominio/types';
+import { aguardandoAutorizacao } from '@medicore/dominio/utils/convenios';
+import { SePode } from '../../components/acesso/SePode';
+import { SeloAutorizacao } from '../../components/consultas/SeloAutorizacao';
+import { DialogoAutorizacao } from '../../components/convenios/DialogoAutorizacao';
+import { Button } from '../../components/ui/Button';
 import { Link, useParams } from 'react-router-dom';
 import { AcoesConsulta } from '../../components/consultas/AcoesConsulta';
 import { LinhaDoTempoConsulta } from '../../components/consultas/LinhaDoTempoConsulta';
@@ -29,6 +37,7 @@ export default function DetalheConsulta() {
   const { id = '' } = useParams();
   const { data: c, erro, recarregar } = useConsulta(id);
   const acoes = useAcoesConsulta();
+  const [autorizar, setAutorizar] = useState<ConsultaDetalhada | null>(null);
   const voltarPara = useVoltarPara(
     c ? `/consultas?data=${dataDoInstante(c.inicio)}` : '/consultas',
   );
@@ -47,6 +56,7 @@ export default function DetalheConsulta() {
   if (!c) return <SkeletonLinhas />;
 
   const titulo = a.tituloDetalhe(c.pacienteNome);
+  const aguardando = aguardandoAutorizacao(c);
 
   return (
     <>
@@ -64,6 +74,7 @@ export default function DetalheConsulta() {
           <span className="inline-flex flex-wrap items-center gap-2">
             <StatusBadge status={c.status} />
             {c.encaixe && <SeloEncaixe />}
+            {aguardando && <SeloAutorizacao />}
           </span>
         }
         descricao={`${capitalizar(formatarDataExtenso(dataDoInstante(c.inicio)))} · ${horaDoInstante(c.inicio)}–${horaDoInstante(c.fim)}`}
@@ -123,6 +134,27 @@ export default function DetalheConsulta() {
                       },
                     ]
                   : []),
+                ...(c.procedimento
+                  ? [
+                      {
+                        termo: tcv.procedimento,
+                        descricao: `${c.procedimento.codigo} — ${c.procedimento.descricao}`,
+                        largo: true,
+                      },
+                    ]
+                  : []),
+                ...(c.autorizacao
+                  ? [
+                      {
+                        termo: tcv.autorizacaoCampo,
+                        descricao: c.autorizacao.numero ? (
+                          tcv.autorizada(c.autorizacao.numero)
+                        ) : (
+                          <SeloAutorizacao />
+                        ),
+                      },
+                    ]
+                  : []),
                 { termo: a.campoSituacao, descricao: <StatusBadge status={c.status} /> },
                 { termo: a.campoMotivo, descricao: c.motivo, largo: true },
                 ...(c.motivoCancelamento
@@ -138,6 +170,19 @@ export default function DetalheConsulta() {
             />
           </Card>
           <Card titulo={a.cards.acoes}>
+            {aguardando && (
+              <SePode acao="agenda.editar">
+                <div className="mb-3">
+                  <Button
+                    variante="contorno"
+                    iconeEsquerda={<FileCheck size={16} />}
+                    onClick={() => setAutorizar(c)}
+                  >
+                    {tcv.informarAutorizacao}
+                  </Button>
+                </div>
+              </SePode>
+            )}
             <AcoesConsulta
               consulta={c}
               aoConcluir={() => void acoes.concluir(c)}
@@ -152,6 +197,7 @@ export default function DetalheConsulta() {
         </Card>
       </div>
       {acoes.dialogo}
+      <DialogoAutorizacao consulta={autorizar} aoFechar={() => setAutorizar(null)} />
     </>
   );
 }

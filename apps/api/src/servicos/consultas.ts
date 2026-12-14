@@ -11,9 +11,18 @@ import { nomeDepartamento } from '@medicore/dominio/config/departamentos';
 import type { filtrosAgenda } from '@medicore/dominio/contrato/cadastros';
 import { LIMITE_AGENDA } from '@medicore/dominio/contrato/cadastros';
 import { parametro } from '@medicore/dominio/config/registro-parametros';
-import { ErroConflito, ErroNaoEncontrado, type CodigoConflito } from '@medicore/dominio/erros';
+import {
+  ErroConflito,
+  ErroNaoEncontrado,
+  ErroValidacao,
+  type CodigoConflito,
+} from '@medicore/dominio/erros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tle } from '@medicore/dominio/i18n/pt-BR/espera';
+import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
+import { procedimentoEAutorizacao } from '@medicore/dominio/utils/convenios';
+import { tabelaTuss } from '@medicore/dominio/utils/tuss-registro';
+import { autoria } from '@medicore/dominio/utils/autor';
 import type { DadosAgendamento } from '@medicore/dominio/schemas/consulta';
 import type {
   FiltrosContagemAgenda,
@@ -62,6 +71,7 @@ import type { Banco } from '../banco/conexao';
 import { deLinha } from '../banco/conversao';
 import { bloqueiosAgenda, consultas, medicos, pacientes } from '../banco/esquema';
 import { registrarAtividade } from './atividades';
+import { obterPadroes, todasAsOperadoras } from './convenios';
 import { encerrarAtendidos } from './espera';
 import {
   atualizarRegistro,
@@ -217,6 +227,33 @@ async function medicoAtivo(tx: Executor, id: string): Promise<Medico> {
   if (!medico) throw new ErroNaoEncontrado(t.erros.medicoNaoEncontrado);
   if (!medico.ativo) throw conflito('medico_inativo', t.erros.medicoInativo, 'medicoId');
   return medico;
+}
+
+/**
+ * Fase 45 (BL-14.3, BL-14.4): o procedimento (escolhido, de antes ou padrão do tipo) e a
+ * autorização que o plano do paciente exige — a regra do domínio, a mesma do navegador.
+ */
+async function procedimentoDaConsulta(
+  tx: Executor,
+  paciente: Paciente,
+  dados: DadosAgendamento,
+  anterior?: Consulta,
+): Promise<Pick<Consulta, 'procedimento' | 'autorizacao'>> {
+  const r = procedimentoEAutorizacao({
+    padroes: await obterPadroes(tx),
+    tabela: tabelaTuss().porCodigo,
+    operadoras: await todasAsOperadoras(tx),
+    convenio: paciente.convenio,
+    tipo: dados.tipo,
+    escolhido: dados.procedimentoCodigo,
+    numero: dados.numeroAutorizacao,
+    anterior,
+    agora: momento(),
+    autor: autoria().autor,
+  });
+  if (r === 'invalido')
+    throw new ErroValidacao({ procedimentoCodigo: tcv.procedimentoDesconhecido });
+  return r;
 }
 
 /** R-EN2: encaixes do médico no dia (canceladas não contam). */
@@ -479,8 +516,10 @@ export function agendarConsulta(banco: Banco, dados: DadosAgendamento): Promise<
     const paciente = await pacienteAtivo(tx, dados.pacienteId);
     const medico = await medicoAtivo(tx, dados.medicoId);
     const inicio = await validarAgenda(tx, dados, medico, paciente.id);
+    const convenio = await procedimentoDaConsulta(tx, paciente, dados);
     const agoraIso = momento();
     const consulta = await inserirRegistro<Consulta>(tx, consultas, {
+      ...convenio,
       id: gerarId(),
       criadoEm: agoraIso,
       atualizadoEm: agoraIso,
@@ -541,6 +580,7 @@ export function reagendarConsulta(
     const paciente = await pacienteAtivo(tx, consulta.pacienteId);
     const medico = await medicoAtivo(tx, dados.medicoId);
     const inicio = await validarAgenda(tx, dados, medico, consulta.pacienteId, id);
+    const convenio = await procedimentoDaConsulta(tx, paciente, dados, consulta);
     const agoraIso = momento();
     const eventos =
       inicio !== consulta.inicio || medico.id !== consulta.medicoId
@@ -566,6 +606,8 @@ export function reagendarConsulta(
       tipo: dados.tipo,
       motivo: dados.motivo,
       encaixe: encaixeDe(dados),
+      procedimento: convenio.procedimento,
+      autorizacao: convenio.autorizacao,
       eventos,
     });
     const detalhada = detalhar(
@@ -605,6 +647,34 @@ export function cancelarConsulta(
       tx,
       'consulta_cancelada',
       t.textosAtividade.consultaCancelada(detalhada.pacienteNome),
+      id,
+    );
+    return detalhada;
+  });
+}
+
+/** Fase 45 (BL-14.4): o número da autorização, quando a consulta aguarda. */
+export function informarAutorizacao(
+  banco: Banco,
+  id: string,
+  numero: string,
+  versao: number,
+): Promise<ConsultaDetalhada> {
+  return emTransacao(banco, async (tx) => {
+    const consulta = await obterOuFalhar(tx, id);
+    conferirVersao(consulta, versao);
+    if (consulta.status !== 'agendada' || !consulta.autorizacao) {
+      throw new ErroConflito('autorizacao_nao_exigida', tcv.conflitos.autorizacaoNaoExigida);
+    }
+    const { autor: nome } = autoria();
+    await atualizarRegistro(tx, consultas, consulta, {
+      autorizacao: { ...consulta.autorizacao, numero, informadaEm: momento(), autor: nome },
+    });
+    const detalhada = await detalharUma(tx, id);
+    await registrarAtividade(
+      tx,
+      'autorizacao_informada',
+      tcv.atividades.autorizacaoInformada(detalhada.pacienteNome),
       id,
     );
     return detalhada;

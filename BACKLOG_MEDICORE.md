@@ -87,6 +87,7 @@
 | — | BL-37, BL-38, BL-62 | Surgidos na Onda 2 (higienização, Configurações, carga com login) | Depois | P | — | ⬜ |
 | — | BL-63 | Inatividade da sessão com o app aberto (surgido na Fase 42) | Próximo | P | BL-02 | ⬜ |
 | — | BL-64 | Médico anterior no reagendamento (surgido na Fase 44) | Depois | P | BL-12 | ⬜ |
+| — | BL-65 | Revisão em lote dos convênios em texto livre (surgido na Fase 45) | Depois | P | BL-14 | ⬜ |
 | — | BL-61 | Revisão por pull request — Fase 41 com a regra pronta (ruleset em `.github/rulesets/main.json`, modelo de PR); falta aplicar no GitHub | Depois | P | — | 🟨 |
 | — | BL-20, BL-22, BL-33, BL-42, BL-43, BL-46, BL-52, BL-07 | Ver as áreas | Ideia | — | — | 🟨 |
 
@@ -243,6 +244,15 @@ flowchart LR
 | **O que é** | Lista de convênios (hoje é texto livre no paciente), planos, procedimentos e regras de cobertura e autorização |
 | **Esforço / horizonte** | M · Depois |
 | **Origem** | Cadastros |
+| **Situação** | 🟨 Fase 45 com o código pronto (D48): operadoras e planos com o registro na ANS, convênio do paciente escolhido da lista (o texto livre fica "a revisar"), tabela TUSS versionada com importação, procedimento na consulta com o padrão por tipo, autorização prévia por plano com o selo "Aguardando autorização"; 👤 falta o merge, as operadoras reais e a TUSS oficial do faturamento |
+
+### BL-65 — Revisão em lote dos convênios em texto livre
+| | |
+|---|---|
+| **O que é** | Uma tela com os pacientes cujo convênio ainda é texto livre ("a revisar"), agrupados pelo texto, com a operadora sugerida, para vincular vários de uma vez (com confirmação e auditoria) |
+| **Por quê** | Na Fase 45 cada paciente é revisado no próprio cadastro. Com a base real, centenas de pacientes podem ter o mesmo texto ("Unimed", "unimed bh"), e um a um fica lento |
+| **Esforço / horizonte** | P · Depois |
+| **Origem** | Fase 45 (BL-14.2) |
 
 ### BL-15 — Lembretes por WhatsApp, SMS ou e-mail
 | | |
@@ -556,4 +566,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 12/12/2026 | **Fase 42:** BL-06 com o código pronto (tempo real por SSE e `LISTEN/NOTIFY`); continua 🟨 até o merge e a conferência com a API publicada. Novo item BL-63 (a inatividade de 30 min não expira com o app aberto: a recarga automática renova a sessão desde a Fase 28) | |
 | 14/12/2026 | **Fase 43:** BL-11 com o código pronto (semana com arrastar e "Mover para…", mês com a contagem por dia); continua 🟨 até o NVDA e o merge. Nenhum item novo | |
 | 14/12/2026 | **Fase 44:** BL-12 com o código pronto (encaixe e lista de espera); continua 🟨 até o merge. Novo item BL-64 (o evento de reagendamento não guarda o médico de antes, e o horário liberado sai com o médico novo) | |
+| 14/12/2026 | **Fase 45:** BL-14 com o código pronto (operadoras e planos, convênio do paciente, TUSS versionada, autorização prévia); continua 🟨 até o merge e as operadoras e a TUSS oficial do faturamento. Novo item BL-65 (revisão em lote dos convênios em texto livre) | |
 | | | |

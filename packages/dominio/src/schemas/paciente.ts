@@ -48,6 +48,15 @@ const convenio = z.discriminatedUnion(
       nome: textoObrigatorio(2, 80),
       carteirinha: textoObrigatorio(3, 30),
       validade: opcional(dataIso),
+      /** Fase 45 (BL-14.2): operadora e plano cadastrados (o serviço confere, R-CV3). */
+      operadoraId: z
+        .string()
+        .optional()
+        .transform((x) => x || undefined),
+      planoId: z
+        .string()
+        .optional()
+        .transform((x) => x || undefined),
     }),
   ],
   { error: v.selecione },

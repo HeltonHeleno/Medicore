@@ -26,6 +26,7 @@ import type {
   Crm,
   Desativacao,
   Diagnostico,
+  AutorizacaoConsulta,
   EncaixeConsulta,
   Desfecho,
   AlergiaPaciente,
@@ -36,6 +37,8 @@ import type {
   EventoConsulta,
   EventoInternacao,
   PeriodoEspera,
+  PlanoOperadora,
+  ProcedimentoConsulta,
   IdentificacaoProvisoria,
   ItemDispensacao,
   Reavaliacao,
@@ -189,6 +192,10 @@ export const consultas = pgTable(
     motivoCancelamento: text(),
     /** Fase 44 (BL-12.1): `{ justificativa }`; nulo = consulta da grade. O `EXCLUDE` ignora encaixes. */
     encaixe: jsonb().$type<EncaixeConsulta>(),
+    /** Fase 45 (BL-14.3): `{ codigo, descricao }` (TUSS). */
+    procedimento: jsonb().$type<ProcedimentoConsulta>(),
+    /** Fase 45 (BL-14.4): só quando o plano exige; sem `numero`, aguarda. */
+    autorizacao: jsonb().$type<AutorizacaoConsulta>(),
     eventos: jsonb().$type<EventoConsulta[]>().notNull().default([]),
   },
   (t) => [
@@ -265,6 +272,24 @@ export const listaEspera = pgTable(
     index('lista_espera_paciente').on(t.pacienteId),
     index('lista_espera_medico').on(t.medicoId),
   ],
+);
+
+// ---------------------------------------------------------------- Convênios (Fase 45, BL-14)
+
+/**
+ * Operadoras (D48), com os planos e as regras de autorização de cada plano em JSONB (uma versão
+ * só, R-G1). Desativadas, nunca apagadas. O registro na ANS é único (R-CV1).
+ */
+export const operadoras = pgTable(
+  'operadoras',
+  {
+    ...base,
+    nome: text().notNull(),
+    registroAns: text().notNull(),
+    ativa: boolean().notNull().default(true),
+    planos: jsonb().$type<PlanoOperadora[]>().notNull().default([]),
+  },
+  (t) => [uniqueIndex('operadoras_registro_ans').on(t.registroAns)],
 );
 
 // ---------------------------------------------------------------- Estrutura (Fase 34, BL-30)
@@ -731,6 +756,8 @@ export const TABELAS = {
   bloqueios: bloqueiosAgenda,
   // Fase 44 (BL-12.2)
   espera: listaEspera,
+  // Fase 45 (BL-14.1)
+  operadoras,
   setores,
   leitos,
   atendimentos,
@@ -790,6 +817,38 @@ export const cid10Versoes = pgTable('cid10_versoes', {
   importadaEm: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
   codigos: integer().notNull(),
   origem: text().notNull(),
+});
+
+// ---------------------------------------------------------------- TUSS (Fase 45, BL-14.3)
+
+/**
+ * A tabela TUSS (procedimentos da ANS). Dado de referência como a CID-10: fora de `TABELAS`, só
+ * leitura para o papel da aplicação, importada por `garantirTuss` (a amostra que vem com o
+ * sistema, num banco sem nenhuma) ou pelo comando `tuss:importar`. O código que sai numa versão
+ * nova fica `vigente = false` (as consultas guardam a descrição).
+ */
+export const tuss = pgTable('tuss', {
+  codigo: text().primaryKey(),
+  descricao: text().notNull(),
+  vigente: boolean().notNull().default(true),
+  versao: text().notNull(),
+});
+
+export const tussVersoes = pgTable('tuss_versoes', {
+  versao: text().primaryKey(),
+  importadaEm: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
+  codigos: integer().notNull(),
+  origem: text().notNull(),
+});
+
+/**
+ * BL-14.3: o procedimento padrão de cada tipo de consulta (`id` = o tipo). Sem linha, vale o
+ * padrão inicial do domínio; com `codigo` nulo, o tipo fica sem padrão. Auditada.
+ */
+export const procedimentosPadrao = pgTable('procedimentos_padrao', {
+  id: text().primaryKey(),
+  codigo: text(),
+  atualizadoEm: timestamp({ withTimezone: true, mode: 'string' }).notNull(),
 });
 
 // ─────────── Fase 37 (BL-44, D42): notificações do sino ───────────

@@ -37,7 +37,28 @@ export interface Consulta extends EntidadeBase {
    * outra consulta do médico e ficar fora do expediente, nunca num bloqueio (R-EN1).
    */
   encaixe?: EncaixeConsulta;
+  /** Fase 45 (BL-14.3): o procedimento (TUSS), com a descrição da época. */
+  procedimento?: ProcedimentoConsulta;
+  /**
+   * Fase 45 (BL-14.4): presente só quando o plano do paciente exige autorização prévia para o
+   * procedimento (regra conferida ao agendar). Sem `numero`, a consulta aguarda a autorização.
+   */
+  autorizacao?: AutorizacaoConsulta;
   eventos: EventoConsulta[];
+}
+
+export interface ProcedimentoConsulta {
+  codigo: string;
+  descricao: string;
+}
+
+export interface AutorizacaoConsulta {
+  /** A operadora e o plano que exigiram (o paciente pode trocar de plano depois). */
+  operadoraId: string;
+  planoId: string;
+  numero?: string;
+  informadaEm?: string;
+  autor?: string;
 }
 
 /** Fase 44 (BL-12.1): por que a consulta entrou fora da grade. */
@@ -76,6 +97,10 @@ export interface EntradaConsulta {
   /** Fase 44 (BL-12.1): agendar como encaixe (fora da grade). */
   encaixe?: boolean;
   justificativaEncaixe?: string;
+  /** Fase 45 (BL-14.3): código TUSS; sem ele, o padrão do tipo de consulta. */
+  procedimentoCodigo?: string;
+  /** Fase 45 (BL-14.4): número da autorização, quando o plano exige. */
+  numeroAutorizacao?: string;
 }
 
 export interface FiltrosAgenda {

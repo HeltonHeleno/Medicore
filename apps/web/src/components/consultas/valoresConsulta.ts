@@ -12,6 +12,10 @@ export interface ValoresConsulta {
   /** Fase 44 (BL-12.1): fora da grade, com justificativa. */
   encaixe: boolean;
   justificativaEncaixe: string;
+  /** Fase 45 (BL-14.3): vazio é o padrão do tipo (ou o de antes, no reagendamento). */
+  procedimentoCodigo: string;
+  /** Fase 45 (BL-14.4): só quando o plano exige autorização. */
+  numeroAutorizacao: string;
 }
 
 /** Durações oferecidas (R-C9: 5–120, múltiplas de 5). */

@@ -25,6 +25,7 @@ import { rotasAcesso } from './rotas/acesso';
 import { rotasAuditoria } from './rotas/auditoria';
 import { rotasBloqueios } from './rotas/bloqueios';
 import { rotasEspera } from './rotas/espera';
+import { rotasConvenios } from './rotas/convenios';
 import { rotasConsultas } from './rotas/consultas';
 import { rotasEmergencia } from './rotas/emergencia';
 import { rotasFarmacia } from './rotas/farmacia';
@@ -38,6 +39,8 @@ import { CanalEventos, type OpcoesCanal } from './eventos/canal';
 import pg from 'pg';
 import { garantirParametros } from './servicos/parametros';
 import { carregarCid10 } from './banco/cid10';
+import { carregarTuss } from './banco/tuss';
+import { registrarTabelaTuss } from '@medicore/dominio/utils/tuss-registro';
 import { registrarTabelaCid, temTabelaCid } from '@medicore/dominio/utils/cid10-registro';
 import { rotasEstrutura } from './rotas/estrutura';
 import { rotasLeitos } from './rotas/leitos';
@@ -140,9 +143,12 @@ export async function criarServidor(dep: DependenciasServidor) {
   let carregandoCid: Promise<void> | undefined;
   const carregarCid = () =>
     (carregandoCid ??= carregarCid10(dep.banco)
-      .then((tabela) => {
+      .then(async (tabela) => {
         if (tabela) registrarTabelaCid(tabela);
         else app.log.warn('Tabela CID-10 vazia: rode as migrações (db:migrar) para importar.');
+        // Fase 45 (BL-14.3): a TUSS do banco (sem ela, vale a amostra embutida).
+        const tuss = await carregarTuss(dep.banco);
+        if (tuss) registrarTabelaTuss(tuss);
       })
       .catch(() => app.log.warn('Tabela CID-10 não carregada: o banco não respondeu.'))
       .finally(() => {
@@ -259,6 +265,7 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasConsultas(dep.banco));
       await v1.register(rotasBloqueios(dep.banco));
       await v1.register(rotasEspera(dep.banco));
+      await v1.register(rotasConvenios(dep.banco));
       await v1.register(rotasPainel(dep.banco));
       await v1.register(rotasLeitos(dep.banco));
       await v1.register(rotasEstrutura(dep.banco));

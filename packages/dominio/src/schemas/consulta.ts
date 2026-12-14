@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DURACAO_MAX, DURACAO_MIN } from '../config/limites';
 import { t } from '../i18n/pt-BR';
+import { tcv } from '../i18n/pt-BR/convenios';
 import { dataIso, horaHHmm, idSelecionado, textoObrigatorio, textoOpcional } from './comuns';
 
 const v = t.validacao;
@@ -30,6 +31,13 @@ export const esquemaAgendamento = z
     /** Fase 44 (BL-12.1): fora da grade, com justificativa (as regras R-EN ficam no serviço). */
     encaixe: z.boolean().optional(),
     justificativaEncaixe: textoOpcional(300),
+    /** Fase 45 (BL-14.3, BL-14.4): o serviço confere o código na tabela em vigor. */
+    procedimentoCodigo: z
+      .string()
+      .optional()
+      .transform((x) => (x ?? '').replace(/[.\-\s]/g, '') || undefined)
+      .refine((x) => x === undefined || /^\d{8}$/.test(x), tcv.procedimentoDesconhecido),
+    numeroAutorizacao: textoOpcional(40),
   })
   .superRefine((d, ctx) => {
     if (!d.encaixe) return;

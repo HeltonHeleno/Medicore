@@ -8,3 +8,5 @@ export const repoConsultas = { nome: 'consultas' } as const;
 export const repoAtividades = { nome: 'atividades' } as const;
 export const repoBloqueios = { nome: 'bloqueios' } as const;
 export const repoEspera = { nome: 'lista_espera' } as const;
+export const repoOperadoras = { nome: 'operadoras' } as const;
+export const repoPadroes = { nome: 'procedimentos_padrao' } as const;
