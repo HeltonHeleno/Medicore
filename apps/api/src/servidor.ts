@@ -24,6 +24,7 @@ import type { RegistrarErro } from './monitoramento';
 import { rotasAcesso } from './rotas/acesso';
 import { rotasAuditoria } from './rotas/auditoria';
 import { rotasBloqueios } from './rotas/bloqueios';
+import { rotasEspera } from './rotas/espera';
 import { rotasConsultas } from './rotas/consultas';
 import { rotasEmergencia } from './rotas/emergencia';
 import { rotasFarmacia } from './rotas/farmacia';
@@ -257,6 +258,7 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasMedicos(dep.banco));
       await v1.register(rotasConsultas(dep.banco));
       await v1.register(rotasBloqueios(dep.banco));
+      await v1.register(rotasEspera(dep.banco));
       await v1.register(rotasPainel(dep.banco));
       await v1.register(rotasLeitos(dep.banco));
       await v1.register(rotasEstrutura(dep.banco));

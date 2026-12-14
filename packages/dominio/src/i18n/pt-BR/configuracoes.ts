@@ -72,6 +72,15 @@ export const tcf = {
       nome: 'Tolerância para horário passado',
       ajuda: 'Quantos minutos depois do início uma consulta de hoje ainda pode ser marcada.',
     },
+    'agenda.encaixesPorDia': {
+      nome: 'Encaixes por médico e dia',
+      ajuda:
+        'Quantas consultas fora da grade cada médico pode ter num dia (0 desliga os encaixes).',
+    },
+    'agenda.esperaValidadeDias': {
+      nome: 'Validade da lista de espera',
+      ajuda: 'Depois de quantos dias um pedido na lista de espera vence e deixa de ser sugerido.',
+    },
     'emergencia.tempoAlvo.vermelho': {
       nome: 'Tempo-alvo do vermelho',
       ajuda: 'Prazo para o atendimento médico depois da classificação (emergência).',

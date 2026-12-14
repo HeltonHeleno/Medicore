@@ -6,7 +6,10 @@ import { t } from '@medicore/dominio/i18n/pt-BR';
 import { agendarConsulta } from '../../services/consultas';
 import { dataDoInstante, formatarDataCurta, horaDoInstante } from '@medicore/dominio/utils/datas';
 
-/** /consultas/nova — P9, com pré-preenchimento por `?pacienteId=`, `?medicoId=`, `?data=`. */
+/**
+ * /consultas/nova — P9, com pré-preenchimento por `?pacienteId=`, `?medicoId=`, `?data=` e (Fase 44,
+ * vindo de um horário liberado da lista de espera) `?hora=`.
+ */
 export default function NovaConsulta() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -15,6 +18,7 @@ export default function NovaConsulta() {
     pacienteId: params.get('pacienteId') ?? undefined,
     medicoId: params.get('medicoId') ?? undefined,
     data: params.get('data') ?? undefined,
+    hora: params.get('hora') ?? undefined,
   };
 
   return (

@@ -10,6 +10,10 @@ export type TipoAtividade =
   // Fase 31 (BL-10.2, BL-10.4)
   | 'agenda_bloqueada'
   | 'bloqueio_desfeito'
+  // Fase 44 (BL-12.1–12.4)
+  | 'encaixe_agendado'
+  | 'espera_incluida'
+  | 'espera_retirada'
   // Fase 32 (BL-13.2–13.4)
   | 'recem_nascido_cadastrado'
   | 'paciente_identificado'

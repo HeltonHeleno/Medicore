@@ -16,6 +16,7 @@ import type {
 } from '../schemas/alergia';
 import type { EntradaFormBloqueio } from '../schemas/bloqueio';
 import type { EntradaAgendamento } from '../schemas/consulta';
+import type { EntradaFormEspera, EntradaFormSaidaEspera } from '../schemas/espera';
 import type { EntradaMedico } from '../schemas/medico';
 import type { EntradaPaciente, EntradaRecemNascido, EntradaUniao } from '../schemas/paciente';
 import type { PendenciaModulo } from '../erros';
@@ -43,6 +44,9 @@ import type {
   Paginado,
   ResultadoBloqueio,
   UF,
+  FiltrosEspera,
+  ItemEsperaDetalhado,
+  VagaComSugestoes,
 } from '../types';
 import { erroDeResposta } from '../contrato/erros';
 
@@ -358,6 +362,33 @@ export function criarClienteCadastros(transporte: TransporteApi) {
     },
   };
 
+  // ─────────── lista de espera (Fase 44) ───────────
+  const espera = {
+    listarEspera: (filtros: FiltrosEspera = {}) =>
+      chamar<ItemEsperaDetalhado[]>({
+        metodo: 'GET',
+        caminho: '/espera',
+        consulta: { ...filtros },
+      }),
+    obterEspera: (id: string) =>
+      chamar<ItemEsperaDetalhado>({ metodo: 'GET', caminho: `/espera/${enc(id)}` }),
+    incluirEspera: (entrada: EntradaFormEspera) =>
+      chamar<ItemEsperaDetalhado>({ metodo: 'POST', caminho: '/espera', corpo: entrada }),
+    retirarEspera: (id: string, entrada: EntradaFormSaidaEspera, versao: number) =>
+      chamar<ItemEsperaDetalhado>({
+        metodo: 'POST',
+        caminho: `/espera/${enc(id)}/retirar`,
+        corpo: entrada,
+        versao,
+      }),
+    listarVagasLiberadas: (filtros: { consultaId?: string; medicoId?: string } = {}) =>
+      chamar<VagaComSugestoes[]>({
+        metodo: 'GET',
+        caminho: '/espera/vagas',
+        consulta: { ...filtros },
+      }),
+  };
+
   // ─────────── Painel ───────────
   const painel = {
     listarAtividades: ({ limite = 10 }: { limite?: number } = {}) =>
@@ -369,7 +400,7 @@ export function criarClienteCadastros(transporte: TransporteApi) {
       }),
   };
 
-  return { ...pacientes, ...medicos, ...consultas, ...bloqueios, ...painel };
+  return { ...pacientes, ...medicos, ...consultas, ...bloqueios, ...espera, ...painel };
 }
 
 export type ClienteCadastros = ReturnType<typeof criarClienteCadastros>;

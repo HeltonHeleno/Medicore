@@ -93,6 +93,8 @@ const CONFIG = {
   atividades: { tabela: e.atividades, leitura: 'parcial', ordem: porMomento },
   // Fase 31: os módulos não gravam bloqueios; a entrada existe porque a ordem segue `TABELAS`.
   bloqueios: { tabela: e.bloqueiosAgenda, leitura: 'inteira', ordem: porCriacao },
+  // Fase 44: as notificações da agenda leem a lista de espera (os módulos não gravam).
+  espera: { tabela: e.listaEspera, leitura: 'inteira', ordem: porCriacao },
   // Fase 34 (BL-30): os setores cadastrados (poucos: lidos inteiros).
   setores: { tabela: e.setores, leitura: 'inteira', ordem: porCriacao },
   leitos: { tabela: e.leitos, leitura: 'inteira', ordem: porCriacao },

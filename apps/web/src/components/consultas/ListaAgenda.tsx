@@ -18,6 +18,7 @@ import { dataDoInstante, formatarDataExtenso, horaDoInstante } from '@medicore/d
 import { agora } from '@medicore/dominio/utils/relogio';
 import { MenuAcoes } from '../ui/lista/MenuAcoes';
 import { StatusBadge } from '../ui/StatusBadge';
+import { SeloEncaixe } from './SeloEncaixe';
 
 const a = t.agenda;
 
@@ -161,6 +162,7 @@ function ItemAgenda({
               {a.emBloqueio}
             </p>
           )}
+          {c.encaixe && <SeloEncaixe className="mt-1" />}
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge status={c.status} />

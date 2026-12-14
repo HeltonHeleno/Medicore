@@ -13,6 +13,7 @@ import { LIMITE_AGENDA } from '@medicore/dominio/contrato/cadastros';
 import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { ErroConflito, ErroNaoEncontrado, type CodigoConflito } from '@medicore/dominio/erros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
+import { tle } from '@medicore/dominio/i18n/pt-BR/espera';
 import type { DadosAgendamento } from '@medicore/dominio/schemas/consulta';
 import type {
   FiltrosContagemAgenda,
@@ -38,14 +39,30 @@ import { estaEmBloqueio, intervalosBloqueados } from '@medicore/dominio/utils/bl
 import { nomeExibicaoMedico, nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
 import { hojeNoFuso, instanteNoFuso, somarDias } from '@medicore/dominio/utils/datas';
 import { contarPorDia, type ContagemDia } from '@medicore/dominio/utils/contagem-agenda';
+import { encaixeEmBloqueio } from '@medicore/dominio/utils/encaixe';
 import { gerarId } from '@medicore/dominio/utils/id';
 import { agora } from '@medicore/dominio/utils/relogio';
-import { and, asc, eq, gt, gte, inArray, isNull, lt, ne, or, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Banco } from '../banco/conexao';
 import { deLinha } from '../banco/conversao';
 import { bloqueiosAgenda, consultas, medicos, pacientes } from '../banco/esquema';
 import { registrarAtividade } from './atividades';
+import { encerrarAtendidos } from './espera';
 import {
   atualizarRegistro,
   conferirVersao,
@@ -202,6 +219,35 @@ async function medicoAtivo(tx: Executor, id: string): Promise<Medico> {
   return medico;
 }
 
+/** R-EN2: encaixes do médico no dia (canceladas não contam). */
+async function contarEncaixes(
+  tx: Executor,
+  medicoId: string,
+  data: string,
+  ignorarId?: string,
+): Promise<number> {
+  const [linha] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(consultas)
+    .where(
+      and(
+        eq(consultas.medicoId, medicoId),
+        isNotNull(consultas.encaixe),
+        ne(consultas.status, 'cancelada'),
+        gte(consultas.inicio, meiaNoite(data)),
+        lt(consultas.inicio, meiaNoite(somarDias(data, 1))),
+        ignorarId ? ne(consultas.id, ignorarId) : undefined,
+      ),
+    );
+  return linha?.n ?? 0;
+}
+
+/** Fase 44: o encaixe gravado na consulta, e a linha do evento com a justificativa. */
+const encaixeDe = (dados: DadosAgendamento) =>
+  dados.encaixe && dados.justificativaEncaixe
+    ? { justificativa: dados.justificativaEncaixe }
+    : undefined;
+
 /** R-C1 a R-C4 e R-C8 (R-C9 já foi validada pelo esquema). Devolve o início em ISO. */
 async function validarAgenda(
   tx: Executor,
@@ -224,20 +270,33 @@ async function validarAgenda(
       'data',
     );
   }
-  const fora = motivoForaDaDisponibilidade(
-    medico.disponibilidade,
-    inicio,
-    dados.duracaoMin,
-    intervalosBloqueados(await bloqueiosVigentes(tx, medico.id), medico.id),
-  );
-  if (fora === 'bloqueio') throw conflito('agenda_bloqueada', c.bloqueio, 'hora');
-  if (fora) {
-    throw conflito('fora_expediente', fora === 'pausa' ? c.pausa : c.foraExpediente, 'hora');
-  }
+  const bloqueios = intervalosBloqueados(await bloqueiosVigentes(tx, medico.id), medico.id);
   const intervalo = intervaloDe(inicio, dados.duracaoMin);
-  const doMedico = await ocupacoes(tx, eq(consultas.medicoId, medico.id), ignorarId);
-  if (doMedico.some((o) => sobrepoe(o, intervalo))) {
-    throw conflito('medico_ocupado', c.medicoOcupado, 'hora');
+  if (dados.encaixe) {
+    // Fase 44: fora da grade e sobre outra consulta pode; num bloqueio, não (R-EN1).
+    if (encaixeEmBloqueio(inicio, dados.duracaoMin, bloqueios)) {
+      throw conflito('agenda_bloqueada', c.bloqueio, 'hora');
+    }
+    const limite = parametro('agenda.encaixesPorDia');
+    if ((await contarEncaixes(tx, medico.id, dados.data, ignorarId)) >= limite) {
+      throw conflito('limite_encaixes', tle.conflitos.limiteEncaixes(limite), 'encaixe');
+    }
+  } else {
+    const fora = motivoForaDaDisponibilidade(
+      medico.disponibilidade,
+      inicio,
+      dados.duracaoMin,
+      bloqueios,
+    );
+    if (fora === 'bloqueio') throw conflito('agenda_bloqueada', c.bloqueio, 'hora');
+    if (fora) {
+      throw conflito('fora_expediente', fora === 'pausa' ? c.pausa : c.foraExpediente, 'hora');
+    }
+    // A consulta da grade também não sobrepõe um encaixe (o `EXCLUDE` só olha as da grade).
+    const doMedico = await ocupacoes(tx, eq(consultas.medicoId, medico.id), ignorarId);
+    if (doMedico.some((o) => sobrepoe(o, intervalo))) {
+      throw conflito('medico_ocupado', c.medicoOcupado, 'hora');
+    }
   }
   const doPaciente = await ocupacoes(tx, eq(consultas.pacienteId, pacienteId), ignorarId);
   if (doPaciente.some((o) => sobrepoe(o, intervalo))) {
@@ -435,15 +494,29 @@ export function agendarConsulta(banco: Banco, dados: DadosAgendamento): Promise<
       tipo: dados.tipo,
       status: 'agendada',
       motivo: dados.motivo || undefined,
-      eventos: [{ tipo: 'agendada', em: agoraIso }],
+      encaixe: encaixeDe(dados),
+      eventos: [
+        {
+          tipo: 'agendada',
+          em: agoraIso,
+          ...(dados.encaixe
+            ? { detalhe: tle.encaixeJustificado(dados.justificativaEncaixe!) }
+            : {}),
+        },
+      ],
     });
     const detalhada = detalhar(consulta, paciente, medico, await bloqueiosVigentes(tx, medico.id));
     await registrarAtividade(
       tx,
-      'consulta_agendada',
-      t.textosAtividade.consultaAgendada(detalhada.pacienteNome, detalhada.medicoNome),
+      dados.encaixe ? 'encaixe_agendado' : 'consulta_agendada',
+      (dados.encaixe ? tle.atividades.encaixeAgendado : t.textosAtividade.consultaAgendada)(
+        detalhada.pacienteNome,
+        detalhada.medicoNome,
+      ),
       consulta.id,
     );
+    // BL-12.4: os pedidos do paciente na lista de espera que esta consulta atende saem.
+    await encerrarAtendidos(tx, consulta);
     return detalhada;
   });
 }
@@ -473,7 +546,15 @@ export function reagendarConsulta(
       inicio !== consulta.inicio || medico.id !== consulta.medicoId
         ? [
             ...consulta.eventos,
-            { tipo: 'reagendada' as const, em: agoraIso, de: consulta.inicio, para: inicio },
+            {
+              tipo: 'reagendada' as const,
+              em: agoraIso,
+              de: consulta.inicio,
+              para: inicio,
+              ...(dados.encaixe
+                ? { detalhe: tle.encaixeJustificado(dados.justificativaEncaixe!) }
+                : {}),
+            },
           ]
         : consulta.eventos;
     const atualizada = await atualizarRegistro(tx, consultas, consulta, {
@@ -484,6 +565,7 @@ export function reagendarConsulta(
       duracaoMin: dados.duracaoMin,
       tipo: dados.tipo,
       motivo: dados.motivo,
+      encaixe: encaixeDe(dados),
       eventos,
     });
     const detalhada = detalhar(

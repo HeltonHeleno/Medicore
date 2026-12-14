@@ -68,6 +68,9 @@ export const ROTAS: Record<string, Exigencia> = {
   'POST /api/v1/consultas/:id/cancelar': 'agenda.editar',
   'POST /api/v1/consultas/:id/concluir': 'agenda.editar',
   'POST /api/v1/consultas/:id/faltou': 'agenda.editar',
+  // Fase 44 (BL-12.2–12.4): a lista de espera é da agenda (Recepção, Médico, Administrador).
+  'POST /api/v1/espera': 'agenda.editar',
+  'POST /api/v1/espera/:id/retirar': 'agenda.editar',
 
   // Bloqueios de agenda (BL-10.2–10.4, Fase 31): quem cuida da disponibilidade do médico. A prévia
   // é uma pergunta (POST pelo corpo). As consultas a reagendar são uma leitura (`ver`); reagendar

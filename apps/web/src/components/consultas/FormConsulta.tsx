@@ -1,4 +1,4 @@
-import { BedDouble, CalendarCheck, UserPlus } from 'lucide-react';
+import { AlertTriangle, BedDouble, CalendarCheck, UserPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
@@ -10,6 +10,8 @@ import { useFormularioEntidade } from '../../hooks/useFormularioEntidade';
 import { useSituacaoResumida } from '../../hooks/useHistoricoHospitalar';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { th } from '@medicore/dominio/i18n/pt-BR/hospitalar';
+import { tle } from '@medicore/dominio/i18n/pt-BR/espera';
+import { parametro } from '@medicore/dominio/config/registro-parametros';
 import {
   esquemaAgendamento,
   TIPOS_CONSULTA,
@@ -20,7 +22,8 @@ import { ErroConflito } from '@medicore/dominio/erros';
 import { listarMedicos, nomeExibicaoMedico, obterMedico } from '../../services/medicos';
 import { listarPacientes, obterPaciente, nomeExibicaoPaciente } from '../../services/pacientes';
 import type { ConsultaDetalhada } from '@medicore/dominio/types';
-import { atendeNoDia } from '@medicore/dominio/utils/agenda';
+import { atendeNoDia, motivoForaDaDisponibilidade } from '@medicore/dominio/utils/agenda';
+import { consultasSobrepostas, encaixesDoDia } from '@medicore/dominio/utils/encaixe';
 import {
   dataValida,
   diaDaSemana,
@@ -28,6 +31,7 @@ import {
   hojeNoFuso,
   horaDoInstante,
   dataDoInstante,
+  instanteNoFuso,
   somarDias,
 } from '@medicore/dominio/utils/datas';
 import { rotuloDocumentoOculto } from '@medicore/dominio/utils/documentos-texto';
@@ -47,7 +51,8 @@ import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
 import { SeletorHorario } from './SeletorHorario';
 import { DURACOES, type ValoresConsulta } from './valoresConsulta';
-import { ControleData } from '../ui/form/ControlesTemporais';
+import { ControleData, ControleHora } from '../ui/form/ControlesTemporais';
+import { Checkbox } from '../ui/form/Checkbox';
 
 const a = t.agenda;
 const c = a.campos;
@@ -61,13 +66,15 @@ const ROTULOS: Record<string, string> = {
   duracaoMin: c.duracao,
   tipo: c.tipo,
   motivo: c.motivo,
+  encaixe: tle.encaixe,
+  justificativaEncaixe: tle.justificativaEncaixe,
 };
 
 interface FormConsultaProps {
   /** Consulta em reagendamento (P10). Ausente = agendamento novo (P9). */
   consulta?: ConsultaDetalhada;
-  /** Pré-preenchimento pela URL (`?pacienteId=`, `?medicoId=`, `?data=`). */
-  inicial?: { pacienteId?: string; medicoId?: string; data?: string };
+  /** Pré-preenchimento pela URL (`?pacienteId=`, `?medicoId=`, `?data=`, `?hora=`). */
+  inicial?: { pacienteId?: string; medicoId?: string; data?: string; hora?: string };
   aoSalvar: (dados: DadosAgendamento) => Promise<void | boolean>;
   aoCancelar: () => void;
 }
@@ -93,15 +100,19 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
         duracaoMin: consulta.duracaoMin,
         tipo: consulta.tipo,
         motivo: consulta.motivo ?? '',
+        encaixe: Boolean(consulta.encaixe),
+        justificativaEncaixe: consulta.encaixe?.justificativa ?? '',
       }
     : {
         pacienteId: inicial.pacienteId ?? '',
         medicoId: inicial.medicoId ?? '',
         data: inicial.data && dataValida(inicial.data) ? inicial.data : hoje,
-        hora: '',
+        hora: inicial.hora && /^\d{2}:\d{2}$/.test(inicial.hora) ? inicial.hora : '',
         duracaoMin: 30,
         tipo: 'primeira_vez',
         motivo: '',
+        encaixe: false,
+        justificativaEncaixe: '',
       };
 
   const { form, enviar, enviando, resumo, tentativa } = useFormularioEntidade({
@@ -127,9 +138,9 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
   });
   const { register, control, setValue, getValues, getFieldState, formState } = form;
   const { errors } = formState;
-  const [pacienteId, medicoId, data, duracaoMin] = useWatch({
+  const [pacienteId, medicoId, data, duracaoMin, encaixe, horaEscolhida] = useWatch({
     control,
-    name: ['pacienteId', 'medicoId', 'data', 'duracaoMin'],
+    name: ['pacienteId', 'medicoId', 'data', 'duracaoMin', 'encaixe', 'hora'],
   });
 
   // Pré-requisitos (P9): existir paciente e médico ativos.
@@ -213,9 +224,9 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
     if (sugeriuRetorno && !getFieldState('tipo').isDirty) setValue('tipo', 'retorno');
   }, [sugeriuRetorno, getFieldState, setValue]);
 
-  // P9 passo 8: horário escolhido deixou de valer → limpa e avisa.
+  // P9 passo 8: horário escolhido deixou de valer → limpa e avisa (no encaixe, a hora é livre).
   useEffect(() => {
-    if (!horarios.data || horarios.carregando || horarios.atualizando) return;
+    if (encaixe || !horarios.data || horarios.carregando || horarios.atualizando) return;
     const escolhido = getValues('hora');
     if (!escolhido) return;
     const ainda = horarios.data.find((h) => h.hora === escolhido);
@@ -224,7 +235,41 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
       // Guardado como "erro" do campo (aviso), para sumir quando outro horário for escolhido.
       form.setError('hora', { type: 'invalidado', message: a.horarioInvalidado(escolhido) });
     }
-  }, [horarios.data, horarios.carregando, horarios.atualizando, getValues, setValue, form]);
+  }, [
+    horarios.data,
+    horarios.carregando,
+    horarios.atualizando,
+    getValues,
+    setValue,
+    form,
+    encaixe,
+  ]);
+
+  // Fase 44 (BL-12.1, D47): o encaixe mostra o que ele sobrepõe e quantos o médico já tem no dia.
+  const doDiaDoMedico = useAgenda(
+    encaixe && medicoId && dataValida(data) ? { medicoId, data } : { medicoId: '__nenhum__' },
+  );
+  const limiteEncaixes = parametro('agenda.encaixesPorDia');
+  const usados = encaixe
+    ? encaixesDoDia(doDiaDoMedico.data ?? [], medicoId, data, consulta?.id)
+    : 0;
+  const inicioEncaixe =
+    encaixe && dataValida(data) && /^\d{2}:\d{2}$/.test(horaEscolhida ?? '')
+      ? instanteNoFuso(data, horaEscolhida).toISOString()
+      : null;
+  const sobrepostas = inicioEncaixe
+    ? consultasSobrepostas(
+        doDiaDoMedico.data ?? [],
+        medicoId,
+        inicioEncaixe,
+        duracaoMin,
+        consulta?.id,
+      )
+    : [];
+  const foraDaGrade =
+    inicioEncaixe && medico.data
+      ? motivoForaDaDisponibilidade(medico.data.disponibilidade, inicioEncaixe, duracaoMin) !== null
+      : false;
 
   // Dia sem atendimento: aviso + próximo dia em que o médico atende.
   const disp = medico.data?.disponibilidade;
@@ -427,38 +472,96 @@ export function FormConsulta({ consulta, inicial = {}, aoSalvar, aoCancelar }: F
       <SecaoFormulario titulo={a.secoes.horario} colunas={1}>
         <Controller
           control={control}
-          name="hora"
+          name="encaixe"
           render={({ field }) => (
-            <SeletorHorario
-              ref={(el) =>
-                field.ref({
-                  focus: () =>
-                    (el?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]') ?? el)?.focus(),
-                })
-              }
-              horarios={parametrosOk ? horarios.data : null}
-              carregando={horarios.carregando || horarios.atualizando}
-              valor={field.value}
-              aoMudar={(h) => {
-                form.clearErrors('hora');
-                field.onChange(h);
+            <Checkbox
+              ref={field.ref}
+              name={field.name}
+              checked={field.value}
+              onChange={(e) => {
+                field.onChange(e.target.checked);
+                form.clearErrors(['hora', 'encaixe']);
+                setValue('hora', '', { shouldDirty: true });
               }}
-              horarioAtual={
-                consulta &&
-                medicoId === consulta.medicoId &&
-                data === dataDoInstante(consulta.inicio)
-                  ? horaDoInstante(consulta.inicio)
-                  : undefined
-              }
-              erro={errors.hora?.type === 'invalidado' ? undefined : erroDe('hora')}
-              aviso={errors.hora?.type === 'invalidado' ? errors.hora.message : undefined}
-              semParametros={!parametrosOk}
-              aoBuscarProximoDia={buscarProximoDia}
-              buscandoProximoDia={proximoDia.buscando}
-              mensagemProximoDia={proximoDia.mensagem}
+              rotulo={tle.agendarComoEncaixe}
+              descricao={tle.encaixeDica}
+              erro={erroDe('encaixe')}
             />
           )}
         />
+        {encaixe ? (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Campo rotulo={tle.horaEncaixe} nome="hora" obrigatorio erro={erroDe('hora')}>
+              <ControleHora control={control} name="hora" />
+            </Campo>
+            <Campo
+              rotulo={tle.justificativaEncaixe}
+              nome="justificativaEncaixe"
+              obrigatorio
+              dica={tle.justificativaEncaixeDica}
+              erro={erroDe('justificativaEncaixe')}
+              className="sm:col-span-2"
+            >
+              <Textarea {...register('justificativaEncaixe')} maxLength={300} rows={2} />
+            </Campo>
+            {medicoId && dataValida(data) && (
+              <div role="status" className="space-y-1 text-[13px] sm:col-span-3">
+                <p className="text-text-muted">{tle.encaixesNoDia(usados, limiteEncaixes)}</p>
+                {sobrepostas.length > 0 && (
+                  <p className="flex items-start gap-1.5 font-medium text-warning">
+                    <AlertTriangle size={15} aria-hidden className="mt-0.5 shrink-0" />
+                    {tle.sobrepoe(
+                      sobrepostas
+                        .map(
+                          (x) =>
+                            `${horaDoInstante(x.inicio)}–${horaDoInstante(x.fim)} ${x.pacienteNome}`,
+                        )
+                        .join('; '),
+                    )}
+                  </p>
+                )}
+                {foraDaGrade && <p className="text-warning">{tle.foraDoExpediente}</p>}
+              </div>
+            )}
+          </div>
+        ) : (
+          <Controller
+            control={control}
+            name="hora"
+            render={({ field }) => (
+              <SeletorHorario
+                ref={(el) =>
+                  field.ref({
+                    focus: () =>
+                      (
+                        el?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]') ?? el
+                      )?.focus(),
+                  })
+                }
+                horarios={parametrosOk ? horarios.data : null}
+                carregando={horarios.carregando || horarios.atualizando}
+                valor={field.value}
+                aoMudar={(h) => {
+                  form.clearErrors('hora');
+                  field.onChange(h);
+                }}
+                horarioAtual={
+                  consulta &&
+                  medicoId === consulta.medicoId &&
+                  data === dataDoInstante(consulta.inicio)
+                    ? horaDoInstante(consulta.inicio)
+                    : undefined
+                }
+                erro={errors.hora?.type === 'invalidado' ? undefined : erroDe('hora')}
+                aviso={errors.hora?.type === 'invalidado' ? errors.hora.message : undefined}
+                semParametros={!parametrosOk}
+                aoBuscarProximoDia={buscarProximoDia}
+                buscandoProximoDia={proximoDia.buscando}
+                mensagemProximoDia={proximoDia.mensagem}
+              />
+            )}
+          />
+        )}
       </SecaoFormulario>
 
       <SecaoFormulario titulo={a.secoes.detalhes} colunas={1}>

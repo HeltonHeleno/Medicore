@@ -86,6 +86,7 @@
 | — | BL-11, BL-12, BL-14, BL-15, BL-16, BL-21, BL-24, BL-31, BL-32, BL-34, BL-35, BL-36, BL-41, BL-45, BL-06 | Ver as áreas | Depois | — | — | 🟨 |
 | — | BL-37, BL-38, BL-62 | Surgidos na Onda 2 (higienização, Configurações, carga com login) | Depois | P | — | ⬜ |
 | — | BL-63 | Inatividade da sessão com o app aberto (surgido na Fase 42) | Próximo | P | BL-02 | ⬜ |
+| — | BL-64 | Médico anterior no reagendamento (surgido na Fase 44) | Depois | P | BL-12 | ⬜ |
 | — | BL-61 | Revisão por pull request — Fase 41 com a regra pronta (ruleset em `.github/rulesets/main.json`, modelo de PR); falta aplicar no GitHub | Depois | P | — | 🟨 |
 | — | BL-20, BL-22, BL-33, BL-42, BL-43, BL-46, BL-52, BL-07 | Ver as áreas | Ideia | — | — | 🟨 |
 
@@ -218,6 +219,15 @@ flowchart LR
 | **O que é** | Encaixe fora da grade (com aviso de sobreposição) e lista de espera por médico ou especialidade, avisando quando um horário for liberado por cancelamento |
 | **Esforço / horizonte** | M · Depois |
 | **Origem** | Cadastros |
+| **Situação** | 🟨 Fase 44 com o código pronto (D47): encaixe com justificativa, nunca num bloqueio, com limite por dia (parâmetro); lista de espera por médico ou departamento, que sai ao agendar; horários liberados com a sugestão de quem chamar e o aviso para a Recepção; 👤 falta o merge (depois do da Fase 43) e a tag `v2.4.0` |
+
+### BL-64 — Médico anterior no reagendamento
+| | |
+|---|---|
+| **O que é** | O evento "reagendada" da consulta passa a guardar também o médico de antes (`deMedicoId`), e o horário liberado por um reagendamento que trocou de médico vai para a lista de espera do médico certo |
+| **Por quê** | Hoje o evento guarda só os horários (`de`, `para`): o horário de antes aparece como liberado com o médico novo. É raro (mover na semana mantém o médico), mas a sugestão sai errada nesse caso |
+| **Esforço / horizonte** | P · Depois |
+| **Origem** | Fase 44 (BL-12.3) |
 
 ### BL-13 — Pacientes sem CPF
 | | |
@@ -545,4 +555,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 12/12/2026 | **Fase 41:** BL-61 com a regra da `main` e o modelo de PR prontos no repositório; continua 🟨 até você aplicar a regra no GitHub (o Claude não tem acesso às configurações do repositório). Desvio: 0 aprovações enquanto houver uma pessoa | |
 | 12/12/2026 | **Fase 42:** BL-06 com o código pronto (tempo real por SSE e `LISTEN/NOTIFY`); continua 🟨 até o merge e a conferência com a API publicada. Novo item BL-63 (a inatividade de 30 min não expira com o app aberto: a recarga automática renova a sessão desde a Fase 28) | |
 | 14/12/2026 | **Fase 43:** BL-11 com o código pronto (semana com arrastar e "Mover para…", mês com a contagem por dia); continua 🟨 até o NVDA e o merge. Nenhum item novo | |
+| 14/12/2026 | **Fase 44:** BL-12 com o código pronto (encaixe e lista de espera); continua 🟨 até o merge. Novo item BL-64 (o evento de reagendamento não guarda o médico de antes, e o horário liberado sai com o médico novo) | |
 | | | |

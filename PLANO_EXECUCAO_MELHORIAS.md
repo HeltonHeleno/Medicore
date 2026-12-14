@@ -83,7 +83,7 @@
 | Fase 41 | BL-61 Revisão por PR | 3 | 4 | 0,5 | 🟨 | 12/12 | |
 | Fase 42 | BL-06 Tempo real | 4 | 9 | 5 | 🟨 | 12/12 | |
 | Fase 43 | BL-11 Calendário semanal e mensal | 3 | 8 | 5 | 🟨 | 14/12 | |
-| Fase 44 | BL-12 Encaixes e lista de espera | 4 | 7 | 4 | ⬜ | | |
+| Fase 44 | BL-12 Encaixes e lista de espera | 4 | 7 | 4 | 🟨 | 14/12 | |
 | Fase 45 | BL-14 Convênios e procedimentos | 4 | 7 | 5 | ⬜ | | |
 | Fase 46 | BL-15 Lembretes | 5 | 10 | 9 | ⬜ | | |
 | Fase 47 | BL-16 Importação e exportação CSV | 3 | 7 | 4 | ⬜ | | |
@@ -900,25 +900,25 @@ flowchart LR
 **Objetivo:** atender fora do horário com controle e aproveitar horários liberados. **Duração:** 4 dias. **Branch:** `feat/fase-44-encaixes`. **Especificação:** BL-12, D47, R-EN1.
 
 ### 44.0 Abertura
-- [ ] **44.0.1** 👤 Criar a branch; conferir a D47 (limite de encaixes por dia)
+- [x] **44.0.1** 👤 Criar a branch; conferir a D47 (limite de encaixes por dia) — *14/12: branch sobre a `feat/fase-43-calendario` (o PR da 43 ainda não foi mesclado; a BL-12 depende dela); D47 seguida como recomendada (o pedido de executar a fase); limite como parâmetro `agenda.encaixesPorDia` (2; 0 desliga)*
 
 ### 44.1 Encaixe · BL-12.1
-- [ ] **44.1.1** Consulta marcada como encaixe, fora da grade, com limite por médico e dia (R-EN1, E-16 ao passar); selo na agenda
+- [x] **44.1.1** Consulta marcada como encaixe, fora da grade, com limite por médico e dia (R-EN1, E-16 ao passar); selo na agenda — *campo `encaixe { justificativa }` (migração `0016`; o `EXCLUDE` vale só para as da grade); pode sobrepor e ficar fora do expediente, nunca num bloqueio (R-EN1, conferido à parte); R-EN2 `limite_encaixes`; aviso de sobreposição e contagem do dia no formulário; selo no dia, na semana e no detalhe*
 
 ### 44.2 Entrar na lista de espera · BL-12.2
-- [ ] **44.2.1** Paciente, médico ou especialidade, períodos aceitos e prioridade
+- [x] **44.2.1** Paciente, médico ou especialidade, períodos aceitos e prioridade — *tabela `lista_espera` (auditada e no canal de tempo real); "qualquer médico" = departamento; manhã/tarde; urgente/alta/normal; R-LE1 sem pedido repetido; `/consultas/espera` com filtros; `agenda.editar` para gravar*
 
 ### 44.3 Avisar quando liberar · BL-12.3
-- [ ] **44.3.1** Ao cancelar uma consulta, o sistema sugere os primeiros da lista compatíveis (notificação para a Recepção, Fase 37)
+- [x] **44.3.1** Ao cancelar uma consulta, o sistema sugere os primeiros da lista compatíveis (notificação para a Recepção, Fase 37) — *horários liberados por cancelamento ou reagendamento, ainda livres (fora de bloqueio, dentro da disponibilidade, médico ativo); A25 por prioridade e espera; aviso ao cancelar com "Ver a lista de espera"; sugestão com "Agendar" (dia e hora preenchidos); notificação derivada no grupo agenda*
 
 ### 44.4 Sair da lista · BL-12.4
-- [ ] **44.4.1** Sair ao agendar ou por pedido, com motivo
+- [x] **44.4.1** Sair ao agendar ou por pedido, com motivo — *automática ao agendar (motivo "agendado", com a consulta, na mesma transação); por pedido "desistiu" ou "outro" (com detalhe); vence pelo parâmetro `agenda.esperaValidadeDias` (90), calculado*
 
 ### 44.T Testes
-- [ ] **44.T.1** Limite de encaixes; ordem da sugestão; e2e cancelar → sugestão → agendar; permissões e auditoria
+- [x] **44.T.1** Limite de encaixes; ordem da sugestão; e2e cancelar → sugestão → agendar; permissões e auditoria — *domínio 11, serviços 11 nos dois modos (mesmas asserções), telas 7; `e2e/cenario23-encaixes.spec.ts` nos dois modos; 403 para a Enfermagem incluir; matriz, contrato e auditoria automáticos; `EXCLUDE` com o encaixe sobreposto*
 
 ### 44.F Fechamento
-- [ ] **44.F.1** `docs/PR_FASE_44.md`; painel; backlog (BL-12 ✅); 👤 PR mesclado; **versão 2.4.0** (👤 tag)
+- [ ] **44.F.1** `docs/PR_FASE_44.md`; painel; backlog (BL-12 ✅); 👤 PR mesclado; **versão 2.4.0** (👤 tag) — *`docs/PR_FASE_44.md` (com os comandos da tag); painel e backlog atualizados (BL-12 🟨 até o merge); novo BL-64; a 2.4.0 fica só na tag (como a 2.1 e a 2.2); 👤 merge da 43 e da 44 e tag*
 
 ## Fase 45 — BL-14 Convênios e procedimentos
 
@@ -1409,4 +1409,5 @@ flowchart LR
 | 12/12/2026 | Fase 41 | Proteger a `main` (BL-61): regra pronta como ruleset em `.github/rulesets/main.json` (PR, check `verificacoes` com a branch atualizada, conversas resolvidas, sem force-push nem exclusão, só merge commit, sem exceções), modelo de PR com a Definição de pronto, `docs/REVISAO_PR.md` (aplicar, conferir, ordem, prévia) e o teste que liga a regra ao job agregado (18 testes; conferido quebrando o workflow e a regra). Desvio: 0 aprovações enquanto houver uma pessoa. Achados: (1) a `release/2.3.0` não foi enviada e a tag `v2.3.0` foi criada em `7f950d0` (merge da Fase 40, versão 2.0.0, `main` vermelha): mover depois do merge; a `v2.0.0` já está em `4882936`; (2) a `main` não tinha regra nenhuma; daqui o GitHub recusa ler ou mudar a proteção (403), por isso a regra fica para você aplicar; (3) as prévias da Vercel aparecem em todo PR, mas sem variáveis rodam no modo navegador (41.3.1 depende de 27.2.1). (4) teste instável na cobertura do app (`auditoria.paginas`: a seção do histórico aparecia antes da chamada à trilha): espera a chamada. Domínio 458 testes (97,6%), app 728 (92,1%), API 493 (98,2%), contrato 61; e2e navegador 176 + 2 pulados, API 36 + 1 pulado; pacote 161,4 kB / 152,8 kB (sem mudança); sem tela nova (sem capturas nem axe) |
 | 12/12/2026 | Fase 42 | Tempo real (BL-06): D45 seguida como recomendada — SSE em `GET /api/v1/eventos` alimentado por `LISTEN/NOTIFY` (gatilho `medicore_avisar` nas 15 tabelas das telas, migração `0015`); eventos só com coleção, id e versão (R-TR1), filtrados pela leitura de cada coleção; histórico por instância para `Last-Event-ID`/`?desde=`; ping, sessão conferida sem renovar, `renovar` aos 240 s; no app, reconexão crescente, consulta de 30 s só de reserva, faixa "Reconectando…" depois de 10 s, aviso sonoro opcional (`somAlertas`, desligado). Achados: (1) o Cloud Run conta cada conexão SSE na concorrência (padrão 80): workflow com `--concurrency 400` e `--timeout 300` explícito; (2) o Cloud Run e a Vercel cortam em 300 s: a API renova aos 240 s; (3) com o canal, o sino perderia as notificações por prazo no modo API: relógio de 30 s nos dois modos; (4) **a inatividade de 30 min nunca expira com o app aberto** (a recarga automática renova a sessão desde a Fase 28) → BL-63. (5) com o canal, as variantes "sem aviso" dos cenários 4 e 8 passaram a ser avisadas no modo API: bloqueiam também o canal, e o cenário 4 "com aviso" deixou de ser pulado. Domínio 462 testes (97,6%), app 741 (92,2%), API 508 (98,2%), contrato 61; e2e navegador 176 + 6 pulados, API 41; pacote 161,8 kB (+0,4; a Onda 3 começa em 161,4, teto +5) e 153,8 kB no modo API (+1,0); capturas da faixa e da preferência em 375 e 1280, claro e escuro, conferidas; axe com a faixa aberta |
 | 14/12/2026 | Fase 43 | Calendário (BL-11): D46 seguida como recomendada — visões semana (grade de 30 min como tabela, blocos com paciente e situação, arrastar para um horário livre e "Mover para…" pelo teclado, ambos pelo P10) e mês (contagem por dia, bloqueios e feriados, link para o dia), carregadas sob demanda; no celular, a semana vira a lista do dia. Achados: (1) a agenda para em 1.000 consultas e o mês passaria disso → rota `GET /consultas/contagem` (até 42 dias), mesma contagem nos dois modos; (2) a grade do médico varia (15–30 min): ao soltar, vale o primeiro horário livre da linha; (3) axe: `aria-label` diferente do texto visível nos blocos, dias do mês e botões de dia → nome pelo conteúdo; bloco cancelado esmaecido sem contraste → sem opacidade. Domínio 470 testes (97,6%), app 751 (92,3%), API 512 (98,2%), contrato 61; e2e navegador 181 + 6 pulados, API 46; pacote 161,4 kB (−0,4: a contagem do mês ficou num módulo à parte, `contagem-agenda`, e as visões em pedaços próprios) e 154,1 kB no modo API (+0,3); capturas da semana e do mês em 375 e 1280, claro e escuro, conferidas; 👤 NVDA |
+| 14/12/2026 | Fase 44 | Encaixes e lista de espera (BL-12): D47 seguida como recomendada — encaixe como campo da consulta (`encaixe { justificativa }`, migração `0016`, `EXCLUDE` só para as da grade), fora da grade e sobre outra consulta, nunca num bloqueio (R-EN1), até `agenda.encaixesPorDia` por médico e dia (R-EN2, novo parâmetro, 2); lista de espera por médico ou departamento, com períodos e prioridade, sem pedido repetido (R-LE1), saída automática ao agendar e por pedido, vencimento calculado (`agenda.esperaValidadeDias`, 90); horários liberados por cancelamento ou reagendamento com a sugestão A25, aviso ao cancelar e notificação para a Recepção; nada é agendado sozinho. Achados: (1) o pacote inicial saltou 8,2 kB (o serviço de consultas puxava a lista de espera e, pelo `utils/autor`, os textos dos módulos operacionais): saída num módulo mínimo, textos-base, `dominio-base` → +0,9 kB; (2) a lista não recarregava (o hook não assinava a própria coleção), pego pelo teste de tela; (3) o evento de reagendamento não guarda o médico de antes → BL-64. Branch sobre a da Fase 43 (não mesclada). Domínio 481 testes (97,5%), app 771 (92,3%), API 524 (98,2%), contrato 61; e2e navegador 185 + 6 pulados, API 50; pacote 162,3 kB (+0,9; a Onda 3 em +0,9 de 5) e 154,8 kB no modo API (+0,7); capturas da lista, do diálogo e do encaixe em 375 e 1280, claro e escuro, conferidas; 👤 NVDA, merges e tag `v2.4.0` |
 | | | |

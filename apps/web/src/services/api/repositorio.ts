@@ -15,7 +15,15 @@ import { desligarTempoReal, estadoTempoReal, ligarTempoReal } from './tempo-real
 
 type Ouvinte = (colecoesAlteradas: ReadonlySet<string>) => void;
 
-export const CADASTROS = ['pacientes', 'medicos', 'consultas', 'atividades', 'bloqueios'] as const;
+export const CADASTROS = [
+  'pacientes',
+  'medicos',
+  'consultas',
+  'atividades',
+  'bloqueios',
+  // Fase 44
+  'lista_espera',
+] as const;
 export const OPERACIONAIS: readonly string[] = Object.values(NOMES_OPERACOES);
 export const INTERVALO_RECARGA_MS = 30_000;
 

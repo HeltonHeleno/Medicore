@@ -17,6 +17,8 @@ const COLECOES = new Set<string>([
   ...Object.values(NOMES_OPERACOES),
   'consultas',
   'bloqueios',
+  // Fase 44: horários liberados com a lista de espera.
+  'lista_espera',
   'medicos',
 ]);
 export const INTERVALO_SINO_MS = 30_000;

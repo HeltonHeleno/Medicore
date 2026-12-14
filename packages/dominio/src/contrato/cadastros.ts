@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import { MOTIVOS_BLOQUEIO } from '../types/bloqueio';
+import { MOTIVOS_SAIDA_ESPERA, PERIODOS_ESPERA, PRIORIDADES_ESPERA } from '../types/espera';
 import {
   GRAVIDADES_ALERGIA,
   MOTIVOS_SEM_DOCUMENTO,
@@ -225,6 +226,7 @@ export const consulta = z.object({
   status: statusConsulta,
   motivo: z.string().optional(),
   motivoCancelamento: z.string().optional(),
+  encaixe: z.object({ justificativa: z.string() }).optional().describe('Fase 44: fora da grade'),
   eventos: z.array(
     z.object({
       tipo: z.enum(['agendada', 'reagendada', 'concluida', 'faltou', 'cancelada']),
@@ -335,6 +337,64 @@ export const filtrosBloqueios = z.object({
 
 export const filtrosAtingidas = z.object({
   bloqueioId: z.string().optional(),
+  medicoId: z.string().optional(),
+});
+
+// ───────────────────────── lista de espera (Fase 44) ─────────────────────────
+
+export const itemEspera = z.object({
+  ...base,
+  pacienteId: z.string(),
+  medicoId: z.string().nullable().describe('null = qualquer médico do departamento'),
+  departamentoId: z.string(),
+  periodos: z.array(z.enum(PERIODOS_ESPERA)),
+  prioridade: z.enum(PRIORIDADES_ESPERA),
+  observacao: z.string().optional(),
+  autor: z.string(),
+  autorId: z.string().optional(),
+  saida: z
+    .object({
+      motivo: z.enum(MOTIVOS_SAIDA_ESPERA),
+      em: instante,
+      detalhe: z.string().optional(),
+      consultaId: z.string().optional(),
+      autor: z.string(),
+      autorId: z.string().optional(),
+    })
+    .optional(),
+});
+
+export const itemEsperaDetalhado = itemEspera.extend({
+  pacienteNome: z.string(),
+  medicoNome: z.string().optional(),
+  departamentoNome: z.string(),
+  situacao: z.enum(['aguardando', 'vencida', 'encerrada']),
+  venceEm: data,
+  diasEsperando: z.number().int(),
+});
+
+export const filtrosEspera = z.object({
+  situacao: z.enum(['aguardando', 'encerradas', 'todas']).optional(),
+  medicoId: z.string().optional(),
+  departamentoId: z.string().optional(),
+  pacienteId: z.string().optional(),
+});
+
+export const vagaComSugestoes = z.object({
+  consultaId: z.string(),
+  medicoId: z.string(),
+  medicoNome: z.string(),
+  departamentoId: z.string(),
+  inicio: instante,
+  duracaoMin: z.number().int(),
+  causa: z.enum(['cancelada', 'reagendada']),
+  em: instante,
+  sugestoes: z.array(itemEsperaDetalhado),
+  compativeis: z.number().int(),
+});
+
+export const filtrosVagas = z.object({
+  consultaId: z.string().optional().describe('Só o horário liberado por esta consulta'),
   medicoId: z.string().optional(),
 });
 

@@ -6,6 +6,8 @@
 import {
   AGUARDANDO_LEITO_ALERTA_H,
   ANTECEDENCIA_MAX_DIAS,
+  ENCAIXES_POR_DIA,
+  ESPERA_VALIDADE_DIAS,
   EVASAO_MIN,
   HIGIENIZACAO_REF_MIN,
   LIMITE_CONFIRMACAO_QUANTIDADE,
@@ -23,6 +25,8 @@ import {
 export const PADROES_PARAMETROS = {
   'agenda.antecedenciaMaxDias': ANTECEDENCIA_MAX_DIAS,
   'agenda.toleranciaPassadoMin': TOLERANCIA_PASSADO_MIN,
+  'agenda.encaixesPorDia': ENCAIXES_POR_DIA,
+  'agenda.esperaValidadeDias': ESPERA_VALIDADE_DIAS,
   'emergencia.tempoAlvo.vermelho': TEMPO_ALVO_MIN.vermelho,
   'emergencia.tempoAlvo.laranja': TEMPO_ALVO_MIN.laranja,
   'emergencia.tempoAlvo.amarelo': TEMPO_ALVO_MIN.amarelo,

@@ -39,6 +39,7 @@ import {
   instanteNoFuso,
   somarDias,
 } from '@medicore/dominio/utils/datas';
+import { encaixeEmBloqueio, encaixesDoDia } from '@medicore/dominio/utils/encaixe';
 import { gerarId } from '@medicore/dominio/utils/id';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { registrarAtividade } from './atividades';
@@ -50,6 +51,7 @@ import {
   ErroValidacao,
   type CodigoConflito,
 } from '@medicore/dominio/erros';
+import { encerrarAtendidos } from './espera-saida';
 import { executar } from './infra';
 import { nomeDepartamento, nomeExibicaoMedico } from './medicos';
 import { nomeExibicaoPaciente } from './pacientes';
@@ -145,22 +147,35 @@ function validarAgenda(
       'data',
     );
   }
-  // R-C2 / R-AG1 / A19 (bloqueios)
-  const fora = motivoForaDaDisponibilidade(
-    medico.disponibilidade,
-    inicio,
-    dados.duracaoMin,
-    intervalosBloqueados(repoBloqueios.todos(), medico.id),
-  );
-  if (fora === 'bloqueio') throw conflito('agenda_bloqueada', c.bloqueio, 'hora');
-  if (fora) {
-    throw conflito('fora_expediente', fora === 'pausa' ? c.pausa : c.foraExpediente, 'hora');
-  }
-  // R-C3 e R-C4 (A2)
+  const bloqueios = intervalosBloqueados(repoBloqueios.todos(), medico.id);
   const intervalo = intervaloDe(inicio, dados.duracaoMin);
-  if (ocupacoes((x) => x.medicoId === medico.id, ignorarId).some((o) => sobrepoe(o, intervalo))) {
-    throw conflito('medico_ocupado', c.medicoOcupado, 'hora');
+  if (dados.encaixe) {
+    // Fase 44: fora da grade e sobre outra consulta pode; num bloqueio, não (R-EN1); R-EN2.
+    if (encaixeEmBloqueio(inicio, dados.duracaoMin, bloqueios)) {
+      throw conflito('agenda_bloqueada', c.bloqueio, 'hora');
+    }
+    const limite = parametro('agenda.encaixesPorDia');
+    if (encaixesDoDia(repoConsultas.todos(), medico.id, dados.data, ignorarId) >= limite) {
+      throw conflito('limite_encaixes', t.agenda.limiteEncaixes(limite), 'encaixe');
+    }
+  } else {
+    // R-C2 / R-AG1 / A19 (bloqueios)
+    const fora = motivoForaDaDisponibilidade(
+      medico.disponibilidade,
+      inicio,
+      dados.duracaoMin,
+      bloqueios,
+    );
+    if (fora === 'bloqueio') throw conflito('agenda_bloqueada', c.bloqueio, 'hora');
+    if (fora) {
+      throw conflito('fora_expediente', fora === 'pausa' ? c.pausa : c.foraExpediente, 'hora');
+    }
+    // R-C3 (A2): também não sobrepõe um encaixe.
+    if (ocupacoes((x) => x.medicoId === medico.id, ignorarId).some((o) => sobrepoe(o, intervalo))) {
+      throw conflito('medico_ocupado', c.medicoOcupado, 'hora');
+    }
   }
+  // R-C4 (A2)
   if (
     ocupacoes((x) => x.pacienteId === pacienteId, ignorarId).some((o) => sobrepoe(o, intervalo))
   ) {
@@ -168,6 +183,12 @@ function validarAgenda(
   }
   return inicio;
 }
+
+/** Fase 44: o encaixe gravado na consulta. */
+const encaixeDe = (dados: DadosAgendamento) =>
+  dados.encaixe && dados.justificativaEncaixe
+    ? { justificativa: dados.justificativaEncaixe }
+    : undefined;
 
 const nomes = (consulta: Consulta) => {
   const d = detalhar(consulta);
@@ -322,14 +343,28 @@ export const agendarConsulta = async (entrada: EntradaAgendamento): Promise<Cons
         tipo: dados.tipo,
         status: 'agendada',
         ...(dados.motivo ? { motivo: dados.motivo } : {}),
-        eventos: [{ tipo: 'agendada', em: momento }],
+        ...(dados.encaixe ? { encaixe: encaixeDe(dados) } : {}),
+        eventos: [
+          {
+            tipo: 'agendada',
+            em: momento,
+            ...(dados.encaixe
+              ? { detalhe: t.agenda.encaixeJustificado(dados.justificativaEncaixe!) }
+              : {}),
+          },
+        ],
       });
       const n = nomes(consulta);
       registrarAtividade(
-        'consulta_agendada',
-        t.textosAtividade.consultaAgendada(n.paciente, n.medico),
+        dados.encaixe ? 'encaixe_agendado' : 'consulta_agendada',
+        (dados.encaixe ? t.agenda.encaixeAgendado : t.textosAtividade.consultaAgendada)(
+          n.paciente,
+          n.medico,
+        ),
         consulta.id,
       );
+      // BL-12.4: os pedidos do paciente na lista de espera que esta consulta atende saem.
+      encerrarAtendidos(consulta);
       return detalhar(consulta);
     }),
   );
@@ -360,7 +395,15 @@ export const reagendarConsulta = async (
         inicio !== consulta.inicio || medico.id !== consulta.medicoId
           ? [
               ...consulta.eventos,
-              { tipo: 'reagendada' as const, em: momento, de: consulta.inicio, para: inicio },
+              {
+                tipo: 'reagendada' as const,
+                em: momento,
+                de: consulta.inicio,
+                para: inicio,
+                ...(dados.encaixe
+                  ? { detalhe: t.agenda.encaixeJustificado(dados.justificativaEncaixe!) }
+                  : {}),
+              },
             ]
           : consulta.eventos;
       const atualizada = repoConsultas.atualizar(id, {
@@ -370,6 +413,7 @@ export const reagendarConsulta = async (
         duracaoMin: dados.duracaoMin,
         tipo: dados.tipo,
         motivo: dados.motivo,
+        encaixe: encaixeDe(dados),
         eventos,
       });
       const n = nomes(atualizada);

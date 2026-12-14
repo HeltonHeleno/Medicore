@@ -20,13 +20,14 @@ import {
   type DadosNotificacoes,
 } from '@medicore/dominio/utils/notificacoes';
 import { agora } from '@medicore/dominio/utils/relogio';
-import { and, eq, gte, lt, notInArray, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, lt, notInArray, sql } from 'drizzle-orm';
 import type { Banco } from '../banco/conexao';
 import { consultas, notificacoesLidas, notificacoesPreferencias } from '../banco/esquema';
 import {
   repoAtendimentos,
   repoBloqueios,
   repoConsultas,
+  repoEspera,
   repoLeitos,
   repoLotes,
   repoMedicamentos,
@@ -72,13 +73,16 @@ function notificacoesDeAgora(grupos: readonly GrupoNotificacao[]): Notificacao[]
   if (precisa.has('lotes')) d.lotes = repoLotes.todos();
   if (precisa.has('bloqueios')) d.bloqueios = repoBloqueios.todos();
   if (precisa.has('medicos')) d.medicos = repoMedicos.todos();
+  if (precisa.has('espera')) d.espera = repoEspera.todos().filter((i) => !i.saida);
   if (precisa.has('consultas')) {
-    // As agendadas que ainda podem estar por acontecer (uma consulta dura até 2 h).
+    // As agendadas que ainda podem estar por acontecer (uma consulta dura até 2 h) e, da Fase 44,
+    // as canceladas (horários liberados para a lista de espera).
     const desde = new Date(momento.getTime() - 86_400_000).toISOString();
     d.consultas = repoConsultas.onde(
-      `notificacoes:agendadas:${desde.slice(0, 13)}`,
-      () => and(eq(consultas.status, 'agendada'), gte(consultas.inicio, desde))!,
-      (c) => c.status === 'agendada' && c.inicio >= desde,
+      `notificacoes:agenda:${desde.slice(0, 13)}`,
+      () =>
+        and(inArray(consultas.status, ['agendada', 'cancelada']), gte(consultas.inicio, desde))!,
+      (c) => (c.status === 'agendada' || c.status === 'cancelada') && c.inicio >= desde,
     );
   }
   return gerarNotificacoes(d, grupos, momento);

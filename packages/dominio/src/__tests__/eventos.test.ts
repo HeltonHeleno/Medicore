@@ -13,7 +13,7 @@ import { ACOES } from '../permissoes';
 
 describe('canal de eventos', () => {
   it('cada tabela vira uma coleção com a ação de leitura definida', () => {
-    expect(TABELAS_COM_EVENTOS).toHaveLength(15);
+    expect(TABELAS_COM_EVENTOS).toHaveLength(16); // Fase 44: + lista_espera
     for (const t of TABELAS_COM_EVENTOS) {
       const colecao = COLECAO_DA_TABELA[t];
       expect(ACOES).toContain(LEITURA_DA_COLECAO[colecao]);
@@ -22,6 +22,7 @@ describe('canal de eventos', () => {
     expect(COLECAO_DA_TABELA.bloqueios_agenda).toBe('bloqueios');
     expect(COLECAO_DA_TABELA.solicitacoes).toBe('solicitacoes_leito');
     expect(COLECAO_DA_TABELA.resumos).toBe('resumos_mensais');
+    expect(COLECAO_DA_TABELA.lista_espera).toBe('lista_espera');
   });
 
   it('o aviso do banco e o evento só têm coleção, id e versão (R-TR1)', () => {

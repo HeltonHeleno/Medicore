@@ -15,7 +15,7 @@ import { semearConsultas } from '@medicore/dominio/seeds/consultas';
 import { semearMedicos } from '@medicore/dominio/seeds/medicos';
 import { gerarDadosOperacionais } from '@medicore/dominio/seeds/operacoes';
 import { semearPacientes } from '@medicore/dominio/seeds/pacientes';
-import type { Atendimento, BloqueioAgenda, Consulta } from '@medicore/dominio/types';
+import type { Atendimento, BloqueioAgenda, ItemEspera, Consulta } from '@medicore/dominio/types';
 import { dataDoInstante } from '@medicore/dominio/utils/datas';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { count, getTableName, sql } from 'drizzle-orm';
@@ -46,6 +46,8 @@ export function dadosDeExemplo(momento: Date = agora()) {
     atividades: semearAtividades(),
     /** Fase 31: os dados de exemplo não têm bloqueios de agenda. */
     bloqueios: [] as BloqueioAgenda[],
+    /** Fase 44: a lista de espera também começa vazia. */
+    espera: [] as ItemEspera[],
     ...operacoes,
   };
 }
@@ -113,6 +115,7 @@ export async function semear(
       consultas: d.consultas.length,
       atividades: d.atividades.length,
       bloqueios: d.bloqueios.length,
+      espera: d.espera.length,
       setores: d.setores.length,
       leitos: d.leitos.length,
       atendimentos: d.atendimentos.length,

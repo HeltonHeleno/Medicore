@@ -10,6 +10,8 @@ import { DescricaoLista } from '../../components/ui/lista/DescricaoLista';
 import { NaoEncontrado } from '../../components/ui/NaoEncontrado';
 import { SkeletonLinhas } from '../../components/ui/Skeleton';
 import { StatusBadge } from '../../components/ui/StatusBadge';
+import { SeloEncaixe } from '../../components/consultas/SeloEncaixe';
+import { tle } from '@medicore/dominio/i18n/pt-BR/espera';
 import { useAcoesConsulta } from '../../hooks/useAcoesConsulta';
 import { useConsulta } from '../../hooks/useDados';
 import { useVoltarPara } from '../../hooks/useFiltrosUrl';
@@ -58,7 +60,12 @@ export default function DetalheConsulta() {
       <CabecalhoPagina
         titulo={titulo}
         breadcrumbFinal={titulo}
-        aoLadoDoTitulo={<StatusBadge status={c.status} />}
+        aoLadoDoTitulo={
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <StatusBadge status={c.status} />
+            {c.encaixe && <SeloEncaixe />}
+          </span>
+        }
         descricao={`${capitalizar(formatarDataExtenso(dataDoInstante(c.inicio)))} · ${horaDoInstante(c.inicio)}–${horaDoInstante(c.fim)}`}
       />
 
@@ -107,6 +114,15 @@ export default function DetalheConsulta() {
                   descricao: `${horaDoInstante(c.inicio)}–${horaDoInstante(c.fim)} (${a.minutos(c.duracaoMin)})`,
                 },
                 { termo: a.campoTipo, descricao: a.tipos[c.tipo] },
+                ...(c.encaixe
+                  ? [
+                      {
+                        termo: tle.encaixe,
+                        descricao: c.encaixe.justificativa,
+                        largo: true,
+                      },
+                    ]
+                  : []),
                 { termo: a.campoSituacao, descricao: <StatusBadge status={c.status} /> },
                 { termo: a.campoMotivo, descricao: c.motivo, largo: true },
                 ...(c.motivoCancelamento

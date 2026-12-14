@@ -99,6 +99,13 @@ describe('restrições do banco (D25)', () => {
     await b.app
       .insert(e.consultas)
       .values(linhaConsulta({ ...agendada, id: 'con-seguinte', inicio: fim.toISOString() }));
+
+    // Fase 44 (R-EN1): o encaixe pode sobrepor; a regra (E-04) é que protege a grade dele.
+    await b.app.insert(e.consultas).values({
+      ...nova,
+      id: 'con-encaixe',
+      encaixe: { justificativa: 'Pedido do médico' },
+    });
   });
 
   it('uma internação ativa por leito e por paciente (R-L1)', async () => {

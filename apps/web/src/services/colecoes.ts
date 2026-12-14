@@ -10,6 +10,7 @@ import type {
   Atividade,
   BloqueioAgenda,
   Consulta,
+  ItemEspera,
   Medico,
   Paciente,
 } from '@medicore/dominio/types';
@@ -21,3 +22,5 @@ export const repoConsultas = criarRepositorio<Consulta>('consultas', semearConsu
 export const repoAtividades = criarRepositorio<Atividade>('atividades', semearAtividades);
 /** Fase 31 (BL-10.2): começa vazia (os dados de exemplo não têm bloqueios). */
 export const repoBloqueios = criarRepositorio<BloqueioAgenda>('bloqueios', () => []);
+/** Fase 44 (BL-12.2): a lista de espera também começa vazia. */
+export const repoEspera = criarRepositorio<ItemEspera>('lista_espera', () => []);

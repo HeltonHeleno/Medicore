@@ -13,7 +13,7 @@ import type {
 import { gerarNotificacoes, notificacoesDoUsuario } from '@medicore/dominio/utils/notificacoes';
 import { GRUPOS_NOTIFICACAO } from '@medicore/dominio/types/notificacao';
 import { agora } from '@medicore/dominio/utils/relogio';
-import { repoBloqueios, repoConsultas, repoMedicos, repoPacientes } from './colecoes';
+import { repoBloqueios, repoConsultas, repoEspera, repoMedicos, repoPacientes } from './colecoes';
 import {
   repoAtendimentos,
   repoLeitos,
@@ -58,8 +58,12 @@ function calcular(): ListaNotificacoes {
       medicamentos: repoMedicamentos.todos(),
       lotes: repoLotes.todos(),
       bloqueios: repoBloqueios.todos(),
-      consultas: repoConsultas.todos().filter((c) => c.status === 'agendada'),
+      // Fase 44: as canceladas entram para os horários liberados (lista de espera).
+      consultas: repoConsultas
+        .todos()
+        .filter((c) => c.status === 'agendada' || c.status === 'cancelada'),
       medicos: repoMedicos.todos(),
+      espera: repoEspera.todos().filter((i) => !i.saida),
     },
     GRUPOS,
     agora(),

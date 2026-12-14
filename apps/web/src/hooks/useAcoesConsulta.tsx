@@ -82,6 +82,24 @@ export function useAcoesConsulta() {
               navigate(`/consultas/nova?pacienteId=${c.pacienteId}&medicoId=${c.medicoId}`),
           },
         });
+        // Fase 44 (BL-12.3): o horário liberado tem gente compatível na lista de espera?
+        // Carregado só aqui: o serviço e os textos da lista de espera ficam fora das páginas.
+        void Promise.all([
+          import('../services/espera'),
+          import('@medicore/dominio/i18n/pt-BR/espera'),
+        ])
+          .then(async ([{ listarVagasLiberadas }, { tle }]) => {
+            const [vaga] = await listarVagasLiberadas({ consultaId: c.id });
+            if (!vaga) return;
+            toast.aviso(tle.sugestoesAposCancelar(vaga.compativeis), {
+              duracao: 10_000,
+              acao: {
+                rotulo: tle.verSugestoes,
+                aoClicar: () => navigate(`/consultas/espera?vaga=${c.id}`),
+              },
+            });
+          })
+          .catch(() => undefined);
       }}
     />
   );
