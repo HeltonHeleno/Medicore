@@ -9,6 +9,7 @@ import { trl } from '../i18n/pt-BR/relatorios';
 import type {
   Atendimento,
   Consulta,
+  Lembrete,
   Dispensacao,
   FiltrosRelatorio,
   Internacao,
@@ -48,6 +49,8 @@ export interface DadosRelatorio {
   medicos: readonly Medico[];
   /** Só as do período. */
   consultas: readonly Consulta[];
+  /** Fase 46 (46.4.1): os lembretes das consultas do período (faltas com e sem lembrete). */
+  lembretes: readonly Pick<Lembrete, 'consultaId' | 'situacao'>[];
 }
 
 export type ColecaoRelatorio = keyof DadosRelatorio;
@@ -64,7 +67,7 @@ export const COLECOES_DO_TIPO: Record<TipoRelatorio, readonly ColecaoRelatorio[]
     'movimentacoes',
     'dispensacoes',
   ],
-  agenda: ['medicos', 'consultas'],
+  agenda: ['medicos', 'consultas', 'lembretes'],
   diagnosticos: ['setores', 'leitos', 'internacoes', 'atendimentos'],
 };
 
@@ -80,6 +83,7 @@ export const DADOS_VAZIOS: DadosRelatorio = {
   dispensacoes: [],
   medicos: [],
   consultas: [],
+  lembretes: [],
 };
 
 export interface OpcoesRelatorio {
@@ -151,7 +155,14 @@ export function gerarRelatorio(
       case 'farmacia':
         return relatorioFarmacia(d, p, f.medicamentoId, f.lista);
       case 'agenda':
-        return relatorioAgenda(d.consultas, d.medicos, p, f.medicoId, f.departamentoId);
+        return relatorioAgenda(
+          d.consultas,
+          d.medicos,
+          p,
+          f.medicoId,
+          f.departamentoId,
+          d.lembretes,
+        );
       case 'diagnosticos':
         return relatorioDiagnosticos(d, opcoes.tabelaCid ?? tabelaCid(), p, f.setorId);
     }

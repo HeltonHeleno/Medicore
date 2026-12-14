@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { MOTIVOS_BLOQUEIO } from '../types/bloqueio';
 import { TIPOS_CONSULTA } from '../types/consulta';
+import { CANAIS_LEMBRETE, RESPOSTAS_LEMBRETE, SITUACOES_LEMBRETE } from '../types/lembrete';
 import { MOTIVOS_SAIDA_ESPERA, PERIODOS_ESPERA, PRIORIDADES_ESPERA } from '../types/espera';
 import {
   GRAVIDADES_ALERGIA,
@@ -151,6 +152,15 @@ export const paciente = z.object({
     .optional(),
   observacoes: z.string().optional(),
   consentimentoLgpd: z.object({ aceito: z.literal(true), em: instante }).optional(),
+  consentimentoContato: z
+    .object({
+      canais: z.array(z.enum(CANAIS_LEMBRETE)),
+      em: instante,
+      autor: z.string(),
+      autorId: z.string().optional(),
+    })
+    .optional()
+    .describe('Fase 46: canais aceitos para lembretes (vazio = revogado)'),
   obito: z
     .object({
       em: instante,
@@ -244,6 +254,14 @@ export const consulta = z.object({
     })
     .optional()
     .describe('Fase 45: o plano exige autorização prévia para o procedimento'),
+  confirmacao: z
+    .object({
+      em: instante,
+      origem: z.enum(['mensagem', 'link']),
+      canal: z.enum(CANAIS_LEMBRETE),
+    })
+    .optional()
+    .describe('Fase 46: confirmada pelo paciente, pelo lembrete'),
   eventos: z.array(
     z.object({
       tipo: z.enum(['agendada', 'reagendada', 'concluida', 'faltou', 'cancelada']),
@@ -502,3 +520,59 @@ export const previaUniao = z.object({
   }),
   conflitos: z.array(z.object({ tipo: z.string(), manter: z.string(), outro: z.string() })),
 });
+
+// ─────────── lembretes (Fase 46, BL-15) ───────────
+
+/** O lembrete como a tela da consulta vê (sem o token do link nem o destino). */
+export const lembrete = z.object({
+  ...base,
+  consultaId: z.string(),
+  pacienteId: z.string(),
+  canal: z.enum(CANAIS_LEMBRETE),
+  antecedenciaHoras: z.number().int(),
+  inicioConsulta: instante,
+  situacao: z.enum(SITUACOES_LEMBRETE),
+  tentativas: z.number().int(),
+  proximaTentativa: instante.optional(),
+  enviadoEm: instante.optional(),
+  situacaoEm: instante.optional(),
+  erro: z.string().optional(),
+  resposta: z
+    .object({
+      tipo: z.enum(RESPOSTAS_LEMBRETE),
+      em: instante,
+      origem: z.enum(['mensagem', 'link']),
+    })
+    .optional(),
+});
+
+/** A página pública do link (sem nome do paciente nem motivo). */
+export const lembretePublico = z.object({
+  medicoNome: z.string(),
+  inicio: instante,
+  situacaoConsulta: z.enum(['agendada', 'confirmada', 'encerrada']),
+  resposta: z.enum(RESPOSTAS_LEMBRETE).optional(),
+});
+
+export const respostaLembretePublico = z.object({
+  acao: z.enum(['confirmar', 'cancelar', 'sair']),
+});
+
+/**
+ * O retorno do provedor (formato neutro; o adaptador do provedor contratado traduz para ele):
+ * a situação da entrega (`status`) ou a resposta do paciente (`resposta`).
+ */
+export const retornoProvedor = z.discriminatedUnion('tipo', [
+  z.object({
+    tipo: z.literal('status'),
+    idProvedor: z.string().min(1).max(200),
+    situacao: z.enum(['enviado', 'entregue', 'lido', 'falhou']),
+    em: instante.optional(),
+  }),
+  z.object({
+    tipo: z.literal('resposta'),
+    idProvedor: z.string().min(1).max(200),
+    texto: z.string().max(1000),
+    em: instante.optional(),
+  }),
+]);

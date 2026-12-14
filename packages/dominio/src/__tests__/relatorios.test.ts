@@ -345,6 +345,7 @@ const consultas = [
 ];
 
 const DADOS: DadosRelatorio = {
+  lembretes: [],
   setores,
   leitos,
   internacoes,

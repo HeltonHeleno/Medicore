@@ -16,6 +16,9 @@ export type TipoAtividade =
   | 'espera_retirada'
   // Fase 45 (BL-14.4)
   | 'autorizacao_informada'
+  // Fase 46 (BL-15)
+  | 'consulta_confirmada'
+  | 'contato_revogado'
   // Fase 32 (BL-13.2–13.4)
   | 'recem_nascido_cadastrado'
   | 'paciente_identificado'

@@ -5,7 +5,9 @@
  */
 import { nomeDepartamento } from '../config/departamentos';
 import { trl } from '../i18n/pt-BR/relatorios';
-import type { Consulta, Medico, SecaoRelatorio, ValorCelula } from '../types';
+import { tlb } from '../i18n/pt-BR/lembretes';
+import type { Consulta, Lembrete, Medico, SecaoRelatorio, ValorCelula } from '../types';
+import { lembreteChegou } from '../utils/lembretes';
 import { normalizar } from '../utils/busca';
 import { calcularIndicadores } from '../utils/indicadores';
 import { col, noPeriodo, porcento, soma, type Periodo } from './comum';
@@ -45,6 +47,7 @@ export function relatorioAgenda(
   p: Periodo,
   medicoId: string | undefined,
   departamentoId: string | undefined,
+  lembretes: readonly Pick<Lembrete, 'consultaId' | 'situacao'>[] = [],
 ) {
   const lista = consultas.filter(
     (x) =>
@@ -154,6 +157,44 @@ export function relatorioAgenda(
       },
       { rotulo: ta.cancelamentos, valor: geral.cancelamentos, tipo: 'inteiro' as const },
     ],
-    secoes: [porMedico, porDepartamento, porMotivo],
+    secoes: [porMedico, porDepartamento, porMotivo, faltasPorLembrete(lista, lembretes)],
+  };
+}
+
+/**
+ * Fase 46 (46.4.1): faltas com e sem lembrete entregue, entre as consultas que aconteceram ou
+ * faltaram no período; e, à parte, as confirmadas pelo paciente.
+ */
+function faltasPorLembrete(
+  lista: readonly Consulta[],
+  lembretes: readonly Pick<Lembrete, 'consultaId' | 'situacao'>[],
+): SecaoRelatorio {
+  const r = tlb.relatorio;
+  const comLembrete = new Set(
+    lembretes.filter((l) => lembreteChegou(l.situacao)).map((l) => l.consultaId),
+  );
+  const ocorridas = lista.filter((x) => x.status === 'concluida' || x.status === 'faltou');
+  const linha = (rotulo: string, grupo: readonly Consulta[]): ValorCelula[] => {
+    const faltas = grupo.filter((x) => x.status === 'faltou').length;
+    return [rotulo, grupo.length, faltas, porcento(faltas, grupo.length)];
+  };
+  return {
+    id: 'faltas-lembrete',
+    titulo: r.secao,
+    colunas: [col(r.grupo, 'texto'), col(r.consultas), col(r.faltas), col(r.taxa, 'percentual')],
+    linhas: [
+      linha(
+        r.comLembrete,
+        ocorridas.filter((x) => comLembrete.has(x.id)),
+      ),
+      linha(
+        r.semLembrete,
+        ocorridas.filter((x) => !comLembrete.has(x.id)),
+      ),
+      linha(
+        r.confirmadas,
+        ocorridas.filter((x) => x.confirmacao),
+      ),
+    ],
   };
 }

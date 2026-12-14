@@ -1,3 +1,4 @@
+import type { ConfirmacaoConsulta } from './lembrete';
 import type { EntidadeBase } from './comuns';
 
 /** Situação de uma consulta. */
@@ -44,6 +45,8 @@ export interface Consulta extends EntidadeBase {
    * procedimento (regra conferida ao agendar). Sem `numero`, a consulta aguarda a autorização.
    */
   autorizacao?: AutorizacaoConsulta;
+  /** Fase 46 (BL-15.3): confirmada pelo paciente, pelo lembrete. */
+  confirmacao?: ConfirmacaoConsulta;
   eventos: EventoConsulta[];
 }
 
