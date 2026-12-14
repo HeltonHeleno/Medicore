@@ -2,7 +2,9 @@
 import {
   consultaDetalhada,
   consultaHorarios,
+  contagemDia,
   filtrosAgenda,
+  filtrosContagemAgenda,
   horarioAgenda,
   loteRegistro,
 } from '@medicore/dominio/contrato/cadastros';
@@ -29,6 +31,19 @@ export function rotasConsultas(banco: Banco): FastifyPluginAsyncZod {
         },
       },
       async (req) => s.listarConsultas(banco, req.query),
+    );
+
+    app.get(
+      '/consultas/contagem',
+      {
+        schema: {
+          tags,
+          summary: 'Fase 43 (BL-11.2): consultas por dia (visão do mês), até 42 dias, sem limite',
+          querystring: filtrosContagemAgenda,
+          response: { 200: z.array(contagemDia) },
+        },
+      },
+      async (req) => s.contarConsultasPorDia(banco, req.query),
     );
 
     app.get(

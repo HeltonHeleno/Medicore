@@ -15,6 +15,7 @@ import { ErroConflito, ErroNaoEncontrado, type CodigoConflito } from '@medicore/
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { DadosAgendamento } from '@medicore/dominio/schemas/consulta';
 import type {
+  FiltrosContagemAgenda,
   BloqueioAgenda,
   Consulta,
   ConsultaDetalhada,
@@ -36,6 +37,7 @@ import {
 import { estaEmBloqueio, intervalosBloqueados } from '@medicore/dominio/utils/bloqueios';
 import { nomeExibicaoMedico, nomeExibicaoPaciente } from '@medicore/dominio/utils/cadastros';
 import { hojeNoFuso, instanteNoFuso, somarDias } from '@medicore/dominio/utils/datas';
+import { contarPorDia, type ContagemDia } from '@medicore/dominio/utils/contagem-agenda';
 import { gerarId } from '@medicore/dominio/utils/id';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { and, asc, eq, gt, gte, inArray, isNull, lt, ne, or, type SQL } from 'drizzle-orm';
@@ -312,6 +314,35 @@ export function listarConsultas(
 }
 
 export const obterConsulta = (banco: Executor, id: string) => detalharUma(banco, id);
+
+/**
+ * Fase 43 (BL-11.2): consultas por dia para a visão do mês — sem o limite da agenda (lê só o
+ * início e a situação) e com a mesma conta do navegador (`contarPorDia`).
+ */
+export async function contarConsultasPorDia(
+  banco: Executor,
+  filtros: FiltrosContagemAgenda,
+): Promise<ContagemDia[]> {
+  const linhas = await banco
+    .select({ inicio: consultas.inicio, status: consultas.status })
+    .from(consultas)
+    .where(
+      and(
+        gte(consultas.inicio, meiaNoite(filtros.de)),
+        lt(consultas.inicio, meiaNoite(somarDias(filtros.ate, 1))),
+        filtros.medicoId ? eq(consultas.medicoId, filtros.medicoId) : undefined,
+        filtros.departamentoId ? eq(consultas.departamentoId, filtros.departamentoId) : undefined,
+      ),
+    );
+  return contarPorDia(
+    linhas.map((l) => ({
+      inicio: new Date(l.inicio).toISOString(),
+      status: l.status as StatusConsulta,
+    })),
+    filtros.de,
+    filtros.ate,
+  );
+}
 
 async function calcularHorarios(
   tx: Executor,

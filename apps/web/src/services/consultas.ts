@@ -7,6 +7,7 @@ import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import type { DadosAgendamento, EntradaAgendamento } from '@medicore/dominio/schemas/consulta';
 import type {
+  FiltrosContagemAgenda,
   Consulta,
   ConsultaDetalhada,
   EventoConsulta,
@@ -26,6 +27,12 @@ import {
   sobrepoe,
 } from '@medicore/dominio/utils/agenda';
 import { estaEmBloqueio, intervalosBloqueados } from '@medicore/dominio/utils/bloqueios';
+import {
+  contarPorDia,
+  MENSAGEM_PERIODO_CONTAGEM,
+  periodoDeContagemValido,
+  type ContagemDia,
+} from '@medicore/dominio/utils/contagem-agenda';
 import {
   dataDoInstante,
   hojeNoFuso,
@@ -216,6 +223,25 @@ export const listarConsultas = (filtros: FiltrosAgenda = {}): Promise<ConsultaDe
       .filter((x) => !filtros.pendentes || x.atrasada)
       .sort((a, b) => a.inicio.localeCompare(b.inicio) || a.id.localeCompare(b.id)),
   );
+
+/** Fase 43 (BL-11.2): consultas por dia (visão do mês), de `de` a `ate` (até 42 dias). */
+export const contarConsultasPorDia = (filtros: FiltrosContagemAgenda): Promise<ContagemDia[]> =>
+  executar(() => {
+    if (!periodoDeContagemValido(filtros.de, filtros.ate)) {
+      throw new ErroValidacao({ ate: MENSAGEM_PERIODO_CONTAGEM });
+    }
+    return contarPorDia(
+      repoConsultas
+        .todos()
+        .filter(
+          (x) =>
+            (!filtros.medicoId || x.medicoId === filtros.medicoId) &&
+            (!filtros.departamentoId || x.departamentoId === filtros.departamentoId),
+        ),
+      filtros.de,
+      filtros.ate,
+    );
+  });
 
 export const obterConsulta = (id: string): Promise<ConsultaDetalhada> =>
   executar(() => detalhar(obterOuFalhar(id)));

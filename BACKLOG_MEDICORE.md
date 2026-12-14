@@ -210,6 +210,7 @@ flowchart LR
 | **O que é** | Visões de semana e mês na agenda, além da lista por dia (D7), com arrastar para reagendar e acesso completo por teclado |
 | **Esforço / horizonte** | M · Depois |
 | **Origem** | Cadastros (D7) |
+| **Situação** | 🟨 Fase 43 com o código pronto (D46): semana em grade acessível com arrastar e "Mover para…" pelo teclado, mês com a contagem por dia (rota `GET /consultas/contagem`), bloqueios e feriados, lista do dia no celular; 👤 falta o NVDA e o merge |
 
 ### BL-12 — Encaixes e lista de espera
 | | |
@@ -543,4 +544,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 11/12/2026 | **Encerramento 2 (2.3.0):** a Onda 2 (BL-10, BL-13, BL-18, BL-30, BL-23, BL-40, BL-44, BL-50, BL-51, BL-17) fecha com o código pronto e na `main`. Os itens continuam 🟨 até o que depende de você: tags `v2.1.0`–`v2.3.0`, catálogo de substâncias (BL-18), versão do CID-10 (BL-23), Safari e Firefox (BL-17). Novo item BL-62 (carga com login: o script do k6 é anterior à Fase 28). BL-61 passa a ser obrigatório antes da Onda 3 | |
 | 12/12/2026 | **Fase 41:** BL-61 com a regra da `main` e o modelo de PR prontos no repositório; continua 🟨 até você aplicar a regra no GitHub (o Claude não tem acesso às configurações do repositório). Desvio: 0 aprovações enquanto houver uma pessoa | |
 | 12/12/2026 | **Fase 42:** BL-06 com o código pronto (tempo real por SSE e `LISTEN/NOTIFY`); continua 🟨 até o merge e a conferência com a API publicada. Novo item BL-63 (a inatividade de 30 min não expira com o app aberto: a recarga automática renova a sessão desde a Fase 28) | |
+| 14/12/2026 | **Fase 43:** BL-11 com o código pronto (semana com arrastar e "Mover para…", mês com a contagem por dia); continua 🟨 até o NVDA e o merge. Nenhum item novo | |
 | | | |

@@ -79,6 +79,15 @@ export interface FiltrosAgenda {
   pendentes?: boolean;
 }
 
+/** Fase 43 (BL-11.2): filtros da contagem por dia (visão do mês). */
+export interface FiltrosContagemAgenda {
+  /** AAAA-MM-DD; o período tem até 42 dias. */
+  de: string;
+  ate: string;
+  medicoId?: string;
+  departamentoId?: string;
+}
+
 /** Motivo pelo qual um horário não está livre (A1). */
 export type MotivoHorarioIndisponivel =
   | 'passado'

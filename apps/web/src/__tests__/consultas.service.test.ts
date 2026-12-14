@@ -1,5 +1,6 @@
 import { repoAtividades, repoConsultas } from '../services/colecoes';
 import {
+  contarConsultasPorDia,
   agendarConsulta,
   cancelarConsulta,
   concluirConsulta,
@@ -248,5 +249,35 @@ describe('listarConsultas', () => {
     expect(
       (await listarConsultas({ de: '2026-11-23', ate: '2026-11-23', status: 'cancelada' })).length,
     ).toBe(0);
+  });
+});
+
+describe('Fase 43 (BL-11.2) — contagem por dia', () => {
+  it('bate com a agenda dia a dia, com os filtros; até 42 dias', async () => {
+    const de = '2026-11-02';
+    const ate = '2026-11-16';
+    const lista = await listarConsultas({ de, ate });
+    const r = await contarConsultasPorDia({ de, ate });
+    expect(r).toHaveLength(15);
+    expect(r.reduce((s, d) => s + d.total, 0)).toBe(lista.length);
+    for (const dia of r) {
+      const doDia = await listarConsultas({ data: dia.data });
+      expect(dia.total).toBe(doDia.length);
+      expect(dia.agendadas).toBe(doDia.filter((c) => c.status === 'agendada').length);
+    }
+    const dePaulo = await contarConsultasPorDia({ de, ate, medicoId: PAULO });
+    expect(dePaulo.reduce((s, d) => s + d.total, 0)).toBe(
+      (await listarConsultas({ de, ate, medicoId: PAULO })).length,
+    );
+    const cardio = await contarConsultasPorDia({ de, ate, departamentoId: 'neurologia' });
+    expect(cardio.reduce((s, d) => s + d.total, 0)).toBe(
+      (await listarConsultas({ de, ate, departamentoId: 'neurologia' })).length,
+    );
+    expect(
+      await erroDe(contarConsultasPorDia({ de: '2026-11-01', ate: '2026-12-13' })),
+    ).toBeInstanceOf(ErroValidacao);
+    expect(
+      await erroDe(contarConsultasPorDia({ de: '2026-11-10', ate: '2026-11-09' })),
+    ).toBeInstanceOf(ErroValidacao);
   });
 });

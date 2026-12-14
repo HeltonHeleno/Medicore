@@ -16,6 +16,7 @@ import {
   TIPOS_IDENTIFICACAO,
 } from '../types/paciente';
 import { comOrdenacao, filtroStatus } from './lista';
+import { MENSAGEM_PERIODO_CONTAGEM, periodoDeContagemValido } from '../utils/contagem-agenda';
 
 // ───────────────────────── peças comuns ─────────────────────────
 
@@ -263,6 +264,28 @@ export const filtrosAgenda = z.object({
   departamentoId: z.string().optional(),
   status: statusConsulta.optional(),
   pendentes: booleanoDaQuery,
+});
+
+/**
+ * Fase 43 (BL-11.2) — Visão do mês: contagem por dia (sem o limite da agenda). Até 42 dias, a
+ * grade de 6 semanas.
+ */
+export const filtrosContagemAgenda = z
+  .object({
+    de: data,
+    ate: data,
+    medicoId: z.string().optional(),
+    departamentoId: z.string().optional(),
+  })
+  .refine((f) => periodoDeContagemValido(f.de, f.ate), {
+    message: MENSAGEM_PERIODO_CONTAGEM,
+    path: ['ate'],
+  });
+
+export const contagemDia = z.object({
+  data: z.string(),
+  total: z.number().int(),
+  agendadas: z.number().int(),
 });
 
 export const horarioAgenda = z.object({
