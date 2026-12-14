@@ -32,6 +32,8 @@ import { EmptyState, ErrorState } from '../../ui/EmptyState';
 import { MenuAcoes } from '../../ui/lista/MenuAcoes';
 import { SkeletonLinhas } from '../../ui/Skeleton';
 import { StatusBadge } from '../../ui/StatusBadge';
+import { aguardandoAutorizacao } from '@medicore/dominio/utils/convenios';
+import { SeloAutorizacao } from '../SeloAutorizacao';
 import { SeloEncaixe } from '../SeloEncaixe';
 import { ListaAgenda, type AcoesItemAgenda } from '../ListaAgenda';
 import { DialogoMoverConsulta } from './DialogoMoverConsulta';
@@ -366,6 +368,12 @@ function Bloco({
           <>
             <span className="sr-only">, </span>
             <SeloEncaixe className="mt-0.5 px-1.5 text-[11px]" />
+          </>
+        )}
+        {aguardandoAutorizacao(c) && (
+          <>
+            <span className="sr-only">, </span>
+            <SeloAutorizacao className="mt-0.5 px-1.5 text-[11px]" />
           </>
         )}
       </Link>

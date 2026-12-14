@@ -15,6 +15,7 @@ import { buscarCep } from '../../services/cep';
 import { ErroConflito } from '@medicore/dominio/erros';
 import { pacienteComCpf, pacienteComDocumento } from '../../services/pacientes';
 import { tdoc } from '@medicore/dominio/i18n/pt-BR/documentos';
+import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
 import {
   MOTIVOS_SEM_DOCUMENTO,
   TIPOS_IDENTIFICACAO,
@@ -42,11 +43,11 @@ import { Checkbox } from '../ui/form/Checkbox';
 import { idDoCampo } from '../ui/form/estilos';
 import { Input } from '../ui/form/Input';
 import { InputMascarado } from '../ui/form/InputMascarado';
-import { RadioGroup } from '../ui/form/RadioGroup';
 import { ResumoErros } from '../ui/form/ResumoErros';
 import { SecaoFormulario } from '../ui/form/SecaoFormulario';
 import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
+import { SecaoConvenio } from './SecaoConvenio';
 import { valoresDoPaciente, type ValoresPaciente } from './valoresPaciente';
 import { ControleData, ControleHora } from '../ui/form/ControlesTemporais';
 
@@ -78,6 +79,8 @@ const ROTULOS: Record<string, string> = {
   'convenio.nome': c.convenioNome,
   'convenio.carteirinha': c.carteirinha,
   'convenio.validade': c.validade,
+  'convenio.operadoraId': tcv.operadora,
+  'convenio.planoId': tcv.plano,
   responsavel: p.secoes.responsavel,
   'responsavel.nome': c.responsavelNome,
   'responsavel.cpf': c.responsavelCpf,
@@ -640,60 +643,12 @@ export function FormPaciente({
         </Campo>
       </SecaoFormulario>
 
-      <SecaoFormulario titulo={p.secoes.convenio} colunas={3}>
-        <Controller
-          control={control}
-          name="convenio.tipo"
-          render={({ field }) => (
-            <RadioGroup
-              legenda={c.tipoConvenio}
-              nome="convenio.tipo"
-              obrigatorio
-              horizontal
-              valor={field.value}
-              aoMudar={field.onChange}
-              aoSair={field.onBlur}
-              opcoes={[
-                { valor: 'particular', rotulo: c.particular },
-                { valor: 'convenio', rotulo: c.convenio },
-              ]}
-              className="sm:col-span-full"
-            />
-          )}
-        />
-        {tipoConvenio === 'convenio' && (
-          <>
-            <Campo
-              rotulo={c.convenioNome}
-              nome="convenio.nome"
-              obrigatorio
-              erro={erroDe('convenio.nome')}
-            >
-              <Input {...register('convenio.nome')} autoComplete="off" maxLength={80} />
-            </Campo>
-            <Campo
-              rotulo={c.carteirinha}
-              nome="convenio.carteirinha"
-              obrigatorio
-              erro={erroDe('convenio.carteirinha')}
-            >
-              <Input {...register('convenio.carteirinha')} autoComplete="off" maxLength={30} />
-            </Campo>
-            <Campo
-              rotulo={c.validade}
-              nome="convenio.validade"
-              erro={erroDe('convenio.validade')}
-              dica={
-                convenioVencido ? (
-                  <span className="text-warning">{p.convenioVencido}</span>
-                ) : undefined
-              }
-            >
-              <ControleData control={control} name="convenio.validade" />
-            </Campo>
-          </>
-        )}
-      </SecaoFormulario>
+      <SecaoConvenio
+        form={form}
+        paciente={paciente}
+        erroDe={erroDe}
+        vencido={Boolean(convenioVencido)}
+      />
 
       <SecaoFormulario titulo={p.secoes.clinicas} colunas={2}>
         <Campo rotulo={c.tipoSanguineo} nome="tipoSanguineo" erro={erroDe('tipoSanguineo')}>
