@@ -32,6 +32,7 @@ import { EmptyState, ErrorState } from '../../ui/EmptyState';
 import { MenuAcoes } from '../../ui/lista/MenuAcoes';
 import { SkeletonLinhas } from '../../ui/Skeleton';
 import { StatusBadge } from '../../ui/StatusBadge';
+import { SeloEncaixe } from '../SeloEncaixe';
 import { ListaAgenda, type AcoesItemAgenda } from '../ListaAgenda';
 import { DialogoMoverConsulta } from './DialogoMoverConsulta';
 
@@ -361,6 +362,12 @@ function Bloco({
         )}
         <span className="sr-only">, </span>
         <StatusBadge status={c.status} className="mt-0.5 px-1.5 py-0.5 text-[11px]" />
+        {c.encaixe && (
+          <>
+            <span className="sr-only">, </span>
+            <SeloEncaixe className="mt-0.5 px-1.5 text-[11px]" />
+          </>
+        )}
       </Link>
       <MenuAcoes
         nome={`${c.pacienteNome}, ${hora}`}

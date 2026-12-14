@@ -9,6 +9,9 @@ export interface ValoresConsulta {
   duracaoMin: number;
   tipo: TipoConsulta;
   motivo: string;
+  /** Fase 44 (BL-12.1): fora da grade, com justificativa. */
+  encaixe: boolean;
+  justificativaEncaixe: string;
 }
 
 /** Durações oferecidas (R-C9: 5–120, múltiplas de 5). */

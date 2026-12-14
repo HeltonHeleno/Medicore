@@ -2,6 +2,7 @@ import {
   CalendarDays,
   CalendarRange,
   CalendarX,
+  ListChecks,
   ChevronLeft,
   ChevronRight,
   LayoutList,
@@ -181,6 +182,13 @@ export default function Agenda() {
               iconeEsquerda={<CalendarX size={18} />}
             >
               {a.bloqueiosLink}
+            </ButtonLink>
+            <ButtonLink
+              to="/consultas/espera"
+              variante="contorno"
+              iconeEsquerda={<ListChecks size={18} />}
+            >
+              {a.esperaTitulo}
             </ButtonLink>
             <ButtonLink to={novaConsultaUrl} iconeEsquerda={<Plus size={18} />}>
               {a.nova}

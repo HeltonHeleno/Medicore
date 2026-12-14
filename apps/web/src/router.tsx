@@ -136,6 +136,12 @@ const rotasConsultas: RouteObject = {
       handle: handle(t.agenda.bloqueiosTitulo, t.agenda.bloqueiosLink),
     },
     {
+      // Fase 44 (BL-12.2–12.4)
+      path: 'espera',
+      lazy: pagina(() => import('./pages/consultas/ListaEspera')),
+      handle: handle(t.agenda.esperaTitulo, t.agenda.esperaTitulo),
+    },
+    {
       path: ':id',
       handle: handle(t.agenda.detalhe),
       children: [
