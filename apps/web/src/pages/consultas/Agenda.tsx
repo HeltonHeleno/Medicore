@@ -1,5 +1,15 @@
-import { CalendarX, ChevronLeft, ChevronRight, LayoutList, Plus, Users, X } from 'lucide-react';
-import { useId, useState } from 'react';
+import {
+  CalendarDays,
+  CalendarRange,
+  CalendarX,
+  ChevronLeft,
+  ChevronRight,
+  LayoutList,
+  Plus,
+  Users,
+  X,
+} from 'lucide-react';
+import { lazy, Suspense, useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ListaAgenda } from '../../components/consultas/ListaAgenda';
 import { ResumoDia } from '../../components/consultas/ResumoDia';
@@ -27,6 +37,14 @@ import {
   somarDias,
 } from '@medicore/dominio/utils/datas';
 import { EntradaData } from '../../components/ui/form/CampoTemporal';
+import { tca } from '@medicore/dominio/i18n/pt-BR/calendario-agenda';
+import { diasDaSemana } from '@medicore/dominio/utils/calendario-agenda';
+import { somarMeses, tituloDoMes } from '@medicore/dominio/utils/entrada-data';
+
+// Fase 43 (BL-11): semana e mês carregados só quando escolhidos.
+const VisaoSemana = lazy(() => import('../../components/consultas/calendario/VisaoSemana'));
+const VisaoMes = lazy(() => import('../../components/consultas/calendario/VisaoMes'));
+type Visao = 'horario' | 'medico' | 'semana' | 'mes';
 
 const a = t.agenda;
 const PADROES = {
@@ -44,6 +62,7 @@ const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /**
  * /consultas — agenda do dia (D7), com navegação de datas, filtros, resumo,
  * ações rápidas (P11, P12) e baixa em lote das pendentes (P13). Tudo na URL.
+ * Fase 43 (BL-11, D46): `visao=semana` e `visao=mes` (calendário), com arrastar e "Mover para…".
  */
 export default function Agenda() {
   const navigate = useNavigate();
@@ -66,7 +85,10 @@ export default function Agenda() {
   const statusFiltro = STATUS.includes(filtros.status as StatusConsulta)
     ? (filtros.status as StatusConsulta)
     : null;
-  const visao = filtros.visao === 'medico' ? 'medico' : 'horario';
+  const visao: Visao = (['medico', 'semana', 'mes'] as readonly string[]).includes(filtros.visao)
+    ? (filtros.visao as Visao)
+    : 'horario';
+  const calendario = visao === 'semana' || visao === 'mes';
 
   const consulta: FiltrosAgenda = {
     medicoId: filtros.medicoId || undefined,
@@ -90,16 +112,33 @@ export default function Agenda() {
 
   const doPeriodo = agenda.data ?? [];
   const visiveis = statusFiltro ? doPeriodo.filter((c) => c.status === statusFiltro) : doPeriodo;
-  const haFiltros =
-    Boolean(filtros.medicoId || filtros.departamentoId || filtros.status || filtros.pacienteId) ||
-    periodo !== 'dia';
+  const haFiltros = calendario
+    ? Boolean(filtros.medicoId || filtros.departamentoId)
+    : Boolean(filtros.medicoId || filtros.departamentoId || filtros.status || filtros.pacienteId) ||
+      periodo !== 'dia';
   const selecionaveis = visiveis.filter((c) => c.status === 'agendada').map((c) => c.id);
   const marcados = selecionaveis.filter((id) => selecionados.has(id));
 
   const irPara = (novaData: string) => definir({ data: novaData === hoje ? '' : novaData });
   const novaConsultaUrl = `/consultas/nova?data=${data}${filtros.medicoId ? `&medicoId=${filtros.medicoId}` : ''}`;
 
-  const botaoVisao = (valor: 'horario' | 'medico', rotulo: string, Icone: typeof Users) => (
+  // Fase 43: semana e mês.
+  const semana = diasDaSemana(data);
+  const nomeMedico = medicos.data?.itens.find((m) => m.id === filtros.medicoId)?.nomeExibicao;
+  const nomeDepartamento = departamentos.find((d) => d.id === filtros.departamentoId)?.nome;
+  const filtroLegenda = nomeMedico
+    ? tca.doMedico(nomeMedico)
+    : nomeDepartamento
+      ? tca.doDepartamento(nomeDepartamento)
+      : '';
+  const linkDoDia = (d: string) =>
+    `/consultas?data=${d}${filtros.medicoId ? `&medicoId=${filtros.medicoId}` : ''}${
+      filtros.departamentoId ? `&departamentoId=${filtros.departamentoId}` : ''
+    }`;
+  const passo = (n: number) =>
+    irPara(visao === 'mes' ? somarMeses(data, n) : somarDias(data, 7 * n));
+
+  const botaoVisao = (valor: Visao, rotulo: string, Icone: typeof Users) => (
     <button
       type="button"
       aria-pressed={visao === valor}
@@ -124,11 +163,15 @@ export default function Agenda() {
       <CabecalhoPagina
         titulo={a.titulo}
         descricao={
-          periodo === 'dia'
-            ? capitalizar(formatarDataExtenso(data))
-            : periodo === 'futuras'
-              ? a.aPartirDeHoje
-              : a.todasAsDatas
+          visao === 'semana'
+            ? tca.tituloSemana(formatarData(semana[0]!), formatarData(semana[6]!))
+            : visao === 'mes'
+              ? capitalizar(tituloDoMes(data))
+              : periodo === 'dia'
+                ? capitalizar(formatarDataExtenso(data))
+                : periodo === 'futuras'
+                  ? a.aPartirDeHoje
+                  : a.todasAsDatas
         }
         acoes={
           <>
@@ -161,7 +204,51 @@ export default function Agenda() {
         )}
         <Card>
           <div className="flex flex-wrap items-end gap-3">
-            {periodo === 'dia' && (
+            {calendario && (
+              <div className="flex items-end gap-2">
+                <Button
+                  variante="contorno"
+                  tamanho="sm"
+                  className="h-[42px] w-[42px] justify-center px-0"
+                  aria-label={visao === 'mes' ? tca.mesAnterior : tca.semanaAnterior}
+                  onClick={() => passo(-1)}
+                >
+                  <ChevronLeft size={18} aria-hidden />
+                </Button>
+                <Button
+                  variante="contorno"
+                  tamanho="sm"
+                  className="h-[42px]"
+                  onClick={() => irPara(hoje)}
+                  disabled={
+                    visao === 'mes' ? data.slice(0, 7) === hoje.slice(0, 7) : semana.includes(hoje)
+                  }
+                >
+                  {visao === 'mes' ? tca.esteMes : tca.estaSemana}
+                </Button>
+                <Button
+                  variante="contorno"
+                  tamanho="sm"
+                  className="h-[42px] w-[42px] justify-center px-0"
+                  aria-label={visao === 'mes' ? tca.proximoMes : tca.proximaSemana}
+                  onClick={() => passo(1)}
+                >
+                  <ChevronRight size={18} aria-hidden />
+                </Button>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor={idData} className="text-[12.5px] text-text-muted">
+                    {tca.irParaData}
+                  </label>
+                  <EntradaData
+                    id={idData}
+                    valor={data}
+                    aoMudar={(v) => dataValida(v) && irPara(v)}
+                    className="w-[11.5rem]"
+                  />
+                </div>
+              </div>
+            )}
+            {!calendario && periodo === 'dia' && (
               <div className="flex items-end gap-2">
                 <Button
                   variante="contorno"
@@ -203,16 +290,18 @@ export default function Agenda() {
                 </div>
               </div>
             )}
-            <FiltroSelect
-              rotulo={a.periodo}
-              valor={periodo}
-              aoMudar={(p) => definir({ periodo: p === 'dia' && !filtros.pacienteId ? '' : p })}
-              opcoes={[
-                { valor: 'dia', rotulo: a.periodos.dia },
-                { valor: 'futuras', rotulo: a.periodos.futuras },
-                { valor: 'todas', rotulo: a.periodos.todas },
-              ]}
-            />
+            {!calendario && (
+              <FiltroSelect
+                rotulo={a.periodo}
+                valor={periodo}
+                aoMudar={(p) => definir({ periodo: p === 'dia' && !filtros.pacienteId ? '' : p })}
+                opcoes={[
+                  { valor: 'dia', rotulo: a.periodos.dia },
+                  { valor: 'futuras', rotulo: a.periodos.futuras },
+                  { valor: 'todas', rotulo: a.periodos.todas },
+                ]}
+              />
+            )}
             <FiltroSelect
               rotulo={a.medico}
               valor={filtros.medicoId}
@@ -234,26 +323,30 @@ export default function Agenda() {
                 ...departamentos.map((d) => ({ valor: d.id, rotulo: d.nome })),
               ]}
             />
-            <FiltroSelect
-              rotulo={a.status}
-              valor={filtros.status}
-              aoMudar={(status) => {
-                setSelecionados(new Set());
-                definir({ status });
-              }}
-              opcoes={[
-                { valor: '', rotulo: a.todosStatus },
-                ...STATUS.map((s) => ({ valor: s, rotulo: t.status[s] })),
-                { valor: 'pendentes', rotulo: a.pendentes },
-              ]}
-            />
+            {!calendario && (
+              <FiltroSelect
+                rotulo={a.status}
+                valor={filtros.status}
+                aoMudar={(status) => {
+                  setSelecionados(new Set());
+                  definir({ status });
+                }}
+                opcoes={[
+                  { valor: '', rotulo: a.todosStatus },
+                  ...STATUS.map((s) => ({ valor: s, rotulo: t.status[s] })),
+                  { valor: 'pendentes', rotulo: a.pendentes },
+                ]}
+              />
+            )}
             <div
               role="group"
               aria-label={a.visao}
-              className="flex rounded-lg border border-border-input"
+              className="flex flex-wrap rounded-lg border border-border-input"
             >
               {botaoVisao('horario', a.porHorario, LayoutList)}
               {botaoVisao('medico', a.porMedico, Users)}
+              {botaoVisao('semana', tca.semana, CalendarRange)}
+              {botaoVisao('mes', tca.mes, CalendarDays)}
             </div>
             {haFiltros && (
               <Button
@@ -267,7 +360,7 @@ export default function Agenda() {
               </Button>
             )}
           </div>
-          {filtros.pacienteId && (
+          {!calendario && filtros.pacienteId && (
             <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary-light/60 py-1 pr-1 pl-3 text-[13px]">
               {a.filtroPaciente(paciente.data ? nomeExibicaoPaciente(paciente.data) : '…')}
               <button
@@ -282,77 +375,107 @@ export default function Agenda() {
           )}
         </Card>
 
-        {agenda.data && <ResumoDia consultas={doPeriodo} />}
-
-        {pendentes && selecionaveis.length > 0 && (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
-            <label className="inline-flex items-center gap-2 text-[14px]">
-              <input
-                type="checkbox"
-                checked={marcados.length === selecionaveis.length}
-                ref={(el) => {
-                  if (el)
-                    el.indeterminate =
-                      marcados.length > 0 && marcados.length < selecionaveis.length;
+        {calendario ? (
+          <Suspense fallback={<SkeletonLinhas />}>
+            {visao === 'semana' ? (
+              <VisaoSemana
+                data={data}
+                medicoId={filtros.medicoId || undefined}
+                departamentoId={filtros.departamentoId || undefined}
+                filtroLegenda={filtroLegenda}
+                acoes={{
+                  concluir: (c) => void acoes.concluir(c),
+                  faltou: (c) => void acoes.faltou(c),
+                  cancelar: acoes.cancelar,
                 }}
-                onChange={(e) => setSelecionados(new Set(e.target.checked ? selecionaveis : []))}
-                className="size-[18px] accent-primary"
               />
-              {a.selecionarTodas}
-            </label>
-            <span className="text-[13.5px] text-text-muted" aria-live="polite">
-              {a.lote.selecionadas(marcados.length)}
-            </span>
-            <span className="flex-1" />
-            <Button
-              tamanho="sm"
-              disabled={marcados.length === 0}
-              onClick={() => void lote('concluida')}
-            >
-              {a.lote.concluir}
-            </Button>
-            <Button
-              tamanho="sm"
-              variante="contorno"
-              disabled={marcados.length === 0}
-              onClick={() => void lote('faltou')}
-            >
-              {a.lote.faltou}
-            </Button>
-          </div>
-        )}
-
-        {agenda.erro ? (
-          <ErrorState aoTentarNovamente={agenda.recarregar} />
-        ) : !agenda.data ? (
-          <SkeletonLinhas />
-        ) : visiveis.length === 0 ? (
-          <Card>
-            <EmptyState
-              mensagem={
-                periodo === 'dia' && !statusFiltro && !haFiltros
-                  ? a.vazioDia(formatarData(data))
-                  : a.vazioFiltros
-              }
-              acao={
-                periodo === 'dia' && !haFiltros
-                  ? { rotulo: a.nova, aoClicar: () => navigate(novaConsultaUrl) }
-                  : { rotulo: t.lista.limparFiltros, aoClicar: limpar }
-              }
-            />
-          </Card>
+            ) : (
+              <VisaoMes
+                data={data}
+                medicoId={filtros.medicoId || undefined}
+                departamentoId={filtros.departamentoId || undefined}
+                filtroLegenda={filtroLegenda}
+                linkDoDia={linkDoDia}
+              />
+            )}
+          </Suspense>
         ) : (
-          <ListaAgenda
-            consultas={visiveis}
-            visao={visao}
-            variosDias={periodo !== 'dia'}
-            acoes={{
-              concluir: (c) => void acoes.concluir(c),
-              faltou: (c) => void acoes.faltou(c),
-              cancelar: acoes.cancelar,
-            }}
-            selecao={pendentes ? { selecionados, aoMudar: setSelecionados } : undefined}
-          />
+          <>
+            {agenda.data && <ResumoDia consultas={doPeriodo} />}
+
+            {pendentes && selecionaveis.length > 0 && (
+              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
+                <label className="inline-flex items-center gap-2 text-[14px]">
+                  <input
+                    type="checkbox"
+                    checked={marcados.length === selecionaveis.length}
+                    ref={(el) => {
+                      if (el)
+                        el.indeterminate =
+                          marcados.length > 0 && marcados.length < selecionaveis.length;
+                    }}
+                    onChange={(e) =>
+                      setSelecionados(new Set(e.target.checked ? selecionaveis : []))
+                    }
+                    className="size-[18px] accent-primary"
+                  />
+                  {a.selecionarTodas}
+                </label>
+                <span className="text-[13.5px] text-text-muted" aria-live="polite">
+                  {a.lote.selecionadas(marcados.length)}
+                </span>
+                <span className="flex-1" />
+                <Button
+                  tamanho="sm"
+                  disabled={marcados.length === 0}
+                  onClick={() => void lote('concluida')}
+                >
+                  {a.lote.concluir}
+                </Button>
+                <Button
+                  tamanho="sm"
+                  variante="contorno"
+                  disabled={marcados.length === 0}
+                  onClick={() => void lote('faltou')}
+                >
+                  {a.lote.faltou}
+                </Button>
+              </div>
+            )}
+
+            {agenda.erro ? (
+              <ErrorState aoTentarNovamente={agenda.recarregar} />
+            ) : !agenda.data ? (
+              <SkeletonLinhas />
+            ) : visiveis.length === 0 ? (
+              <Card>
+                <EmptyState
+                  mensagem={
+                    periodo === 'dia' && !statusFiltro && !haFiltros
+                      ? a.vazioDia(formatarData(data))
+                      : a.vazioFiltros
+                  }
+                  acao={
+                    periodo === 'dia' && !haFiltros
+                      ? { rotulo: a.nova, aoClicar: () => navigate(novaConsultaUrl) }
+                      : { rotulo: t.lista.limparFiltros, aoClicar: limpar }
+                  }
+                />
+              </Card>
+            ) : (
+              <ListaAgenda
+                consultas={visiveis}
+                visao={visao === 'medico' ? 'medico' : 'horario'}
+                variosDias={periodo !== 'dia'}
+                acoes={{
+                  concluir: (c) => void acoes.concluir(c),
+                  faltou: (c) => void acoes.faltou(c),
+                  cancelar: acoes.cancelar,
+                }}
+                selecao={pendentes ? { selecionados, aoMudar: setSelecionados } : undefined}
+              />
+            )}
+          </>
         )}
       </div>
       {acoes.dialogo}
