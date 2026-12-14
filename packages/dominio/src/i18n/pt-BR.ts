@@ -8,6 +8,8 @@ export const t = {
     subtitulo: 'Operações Hospitalares',
     tituloPagina: (pagina: string) => `MediCore — ${pagina}`,
     pularParaConteudo: 'Pular para o conteúdo',
+    /** R-X9: o autor sem login (Fase 44: aqui, para o `utils/autor` não puxar os textos dos módulos). */
+    autorDemonstracao: 'Usuário de demonstração',
   },
 
   menu: {
@@ -914,6 +916,15 @@ export const t = {
       n === 1 ? '1 consulta em período bloqueado' : `${n} consultas em período bloqueado`,
     verAtingidas: 'Ver e reagendar',
     bloqueiosLink: 'Bloqueios',
+    /** Fase 44 (BL-12): o resto dos textos fica em `pt-BR/espera.ts` (sob demanda). */
+    esperaTitulo: 'Lista de espera',
+    /** Fase 44 (BL-12.1): o que o agendamento usa (no pacote inicial). */
+    encaixeJustificado: (j: string) => `Encaixe: ${j}`,
+    limiteEncaixes: (limite: number) =>
+      limite === 0
+        ? 'Os encaixes estão desligados. Escolha um horário livre.'
+        : `O médico já tem ${limite === 1 ? '1 encaixe' : `${limite} encaixes`} neste dia. Escolha um horário livre ou outro dia.`,
+    encaixeAgendado: (paciente: string, medico: string) => `Encaixe de ${paciente} com ${medico}`,
     bloqueiosTitulo: 'Bloqueios da agenda',
     possuiAlergias: 'Possui alergias',
     tipos: {

@@ -75,7 +75,13 @@ export type CodigoConflito =
   | 'setor_duplicado'
   | 'leito_duplicado'
   /** Fase 34 (R-ES2, E-16): o leito está ocupado, reservado ou em higienização. */
-  | 'leito_em_uso';
+  | 'leito_em_uso'
+  /** Fase 44 (R-EN2, E-16): o médico já tem o máximo de encaixes no dia. */
+  | 'limite_encaixes'
+  /** Fase 44 (R-LE1): o paciente já espera pelo mesmo médico ou departamento. */
+  | 'espera_repetida'
+  /** Fase 44 (BL-12.4): o pedido já saiu da lista. */
+  | 'espera_encerrada';
 
 /** Pendência listada no E-17, com o link para resolvê-la. */
 export interface PendenciaModulo {

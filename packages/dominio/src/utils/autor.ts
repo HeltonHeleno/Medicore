@@ -1,4 +1,4 @@
-import { to } from '../i18n/pt-BR/operacoes';
+import { t } from '../i18n/pt-BR';
 
 /** Quem fez a ação (R-X9, D31): o nome, como sempre, e o id do usuário quando há login. */
 export interface Autor {
@@ -6,7 +6,7 @@ export interface Autor {
   nome: string;
 }
 
-const DEMONSTRACAO: Autor = { nome: to.autorDemonstracao };
+const DEMONSTRACAO: Autor = { nome: t.app.autorDemonstracao };
 let fonte: () => Autor | undefined = () => undefined;
 
 /**

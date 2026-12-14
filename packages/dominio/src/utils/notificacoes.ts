@@ -4,12 +4,14 @@
  * - os alertas operacionais (A12, a mesma função do Painel): emergência e leitos;
  * - os pedidos de leito pendentes;
  * - o estoque baixo ou zerado e os lotes vencidos com saldo;
- * - as consultas que caem num bloqueio de agenda (BL-10.3).
+ * - as consultas que caem num bloqueio de agenda (BL-10.3);
+ * - Fase 44 (BL-12.3): os horários liberados com pacientes compatíveis na lista de espera.
  *
  * Cada uma tem uma chave estável enquanto a situação dura (a mesma situação nunca vira duas
  * notificações, 37.1.2), um grupo (que diz quais perfis recebem) e nenhum dado clínico no texto.
  */
 import { SETORES_PADRAO } from '../config/setores';
+import { tle } from '../i18n/pt-BR/espera';
 import { tn } from '../i18n/pt-BR/notificacoes';
 import type { Perfil } from '../permissoes';
 import type {
@@ -18,6 +20,7 @@ import type {
   BloqueioAgenda,
   Consulta,
   GrupoNotificacao,
+  ItemEspera,
   Leito,
   ListaNotificacoes,
   Lote,
@@ -33,7 +36,8 @@ import { GRUPOS_NOTIFICACAO } from '../types/notificacao';
 import { calcularAlertas } from './alertas-operacionais';
 import { bloqueioVigente, consultasAtingidas } from './bloqueios';
 import { nomeExibicaoMedico } from './cadastros';
-import { dataDoInstante, instanteNoFuso, somarDias } from './datas';
+import { dataDoInstante, formatarDataHora, instanteNoFuso, somarDias } from './datas';
+import { sugerirParaVaga, vagasLiberadas } from './espera';
 import { nomeSetor } from './estrutura';
 import { disponivelDe } from './fefo';
 import { estaVencido } from './tempos';
@@ -56,7 +60,7 @@ export const COLECOES_DO_GRUPO = {
   leitos: ['atendimentos', 'leitos', 'setores', 'pacientes', 'solicitacoes'],
   pedidos_leito: ['solicitacoes', 'setores'],
   estoque: ['medicamentos', 'lotes'],
-  agenda: ['bloqueios', 'consultas', 'medicos'],
+  agenda: ['bloqueios', 'consultas', 'medicos', 'espera'],
 } as const satisfies Record<GrupoNotificacao, readonly string[]>;
 
 export interface DadosNotificacoes {
@@ -68,9 +72,14 @@ export interface DadosNotificacoes {
   medicamentos?: readonly Medicamento[];
   lotes?: readonly Lote[];
   bloqueios?: readonly BloqueioAgenda[];
-  /** As consultas agendadas que ainda não terminaram (as que um bloqueio pode atingir). */
+  /**
+   * As consultas agendadas que ainda não terminaram (as que um bloqueio pode atingir) e, da
+   * Fase 44, as canceladas ainda no futuro (horários liberados).
+   */
   consultas?: readonly Consulta[];
   medicos?: readonly Medico[];
+  /** Fase 44: os pedidos da lista de espera que ainda não saíram. */
+  espera?: readonly ItemEspera[];
 }
 
 const PESO: Record<PrioridadeAlerta, number> = { alta: 0, media: 1, baixa: 2 };
@@ -204,6 +213,32 @@ export function gerarNotificacoes(
         link: `/consultas/bloqueios?bloqueio=${b.id}`,
         obrigatoria: false,
       });
+    }
+
+    // Fase 44 (BL-12.3): horário liberado com alguém compatível na lista de espera.
+    const espera = (d.espera ?? []).filter((i) => !i.saida);
+    if (espera.length > 0) {
+      const vagas = vagasLiberadas(d.consultas ?? [], momento, {
+        bloqueios: d.bloqueios ?? [],
+        ativos: new Set((d.medicos ?? []).filter((m) => m.ativo).map((m) => m.id)),
+        disponibilidades: new Map((d.medicos ?? []).map((m) => [m.id, m.disponibilidade])),
+      });
+      for (const v of vagas) {
+        const sugestoes = sugerirParaVaga(espera, v, momento);
+        if (sugestoes.length === 0) continue;
+        const medico = medicos.get(v.medicoId);
+        lista.push({
+          chave: `vaga-${v.medicoId}-${v.inicio}`,
+          grupo: 'agenda',
+          // Média, como as outras da agenda (alta é só o que não pode esperar, e chega sempre).
+          prioridade: 'media',
+          titulo: tle.avisoVaga(sugestoes.length),
+          local: `${medico ? nomeExibicaoMedico(medico) : '—'}, ${formatarDataHora(v.inicio)}`,
+          desde: v.em,
+          link: `/consultas/espera?vaga=${v.consultaId}`,
+          obrigatoria: false,
+        });
+      }
     }
   }
 

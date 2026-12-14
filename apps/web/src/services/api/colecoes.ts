@@ -7,3 +7,4 @@ export const repoMedicos = { nome: 'medicos' } as const;
 export const repoConsultas = { nome: 'consultas' } as const;
 export const repoAtividades = { nome: 'atividades' } as const;
 export const repoBloqueios = { nome: 'bloqueios' } as const;
+export const repoEspera = { nome: 'lista_espera' } as const;

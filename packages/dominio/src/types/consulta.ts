@@ -32,7 +32,17 @@ export interface Consulta extends EntidadeBase {
   status: StatusConsulta;
   motivo?: string;
   motivoCancelamento?: string;
+  /**
+   * Fase 44 (BL-12.1, D47): consulta marcada fora da grade, com a justificativa. Pode sobrepor
+   * outra consulta do médico e ficar fora do expediente, nunca num bloqueio (R-EN1).
+   */
+  encaixe?: EncaixeConsulta;
   eventos: EventoConsulta[];
+}
+
+/** Fase 44 (BL-12.1): por que a consulta entrou fora da grade. */
+export interface EncaixeConsulta {
+  justificativa: string;
 }
 
 /** Consulta pronta para exibir: com nomes resolvidos e campos calculados. */
@@ -63,6 +73,9 @@ export interface EntradaConsulta {
   duracaoMin: number;
   tipo: TipoConsulta;
   motivo?: string;
+  /** Fase 44 (BL-12.1): agendar como encaixe (fora da grade). */
+  encaixe?: boolean;
+  justificativaEncaixe?: string;
 }
 
 export interface FiltrosAgenda {

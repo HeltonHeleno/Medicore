@@ -4,6 +4,7 @@
  */
 import { listaNotificacoes } from '@medicore/dominio/contrato/notificacoes';
 import type { ListaNotificacoes } from '@medicore/dominio/types';
+import { diaDaSemana, hojeNoFuso, somarDias } from '@medicore/dominio/utils/datas';
 import { sql } from 'drizzle-orm';
 import { semear } from '../src/banco/semear';
 import { executarRotinasDoDia } from '../src/rotinas/agendador';
@@ -142,5 +143,57 @@ describe('guarda de 90 dias (37.0.2)', () => {
       sql`select chave from notificacoes_lidas where chave in ('velha', 'recente')`,
     );
     expect(n.rows.map((x) => x.chave)).toEqual(['recente']);
+  });
+});
+
+describe('Fase 44 (BL-12.3): horário liberado com a lista de espera', () => {
+  it('a Recepção é avisada quando um horário com compatíveis na lista é liberado; a Enfermagem não inclui', async () => {
+    let dia = somarDias(hojeNoFuso(), 7);
+    while (diaDaSemana(dia) !== 1) dia = somarDias(dia, 1);
+    const negado = await como('enfermagem', 'POST', '/espera', {
+      pacienteId: 'pac-lucas-ferreira',
+      medicoId: 'med-paulo-mendes',
+      periodos: ['manha'],
+      prioridade: 'alta',
+    });
+    expect(negado.statusCode).toBe(403);
+    const incluido = await como('recepcao', 'POST', '/espera', {
+      pacienteId: 'pac-lucas-ferreira',
+      medicoId: 'med-paulo-mendes',
+      periodos: ['manha'],
+      prioridade: 'alta',
+    });
+    expect(incluido.statusCode).toBe(201);
+    const marcada = await como('recepcao', 'POST', '/consultas', {
+      pacienteId: 'pac-ana-silva',
+      medicoId: 'med-paulo-mendes',
+      data: dia,
+      hora: '09:00',
+      duracaoMin: 30,
+      tipo: 'retorno',
+    });
+    expect(marcada.statusCode).toBe(201);
+    const { id, versao } = marcada.json() as { id: string; versao: number };
+    expect((await lista('recepcao')).itens.some((n) => n.chave.startsWith('vaga-'))).toBe(false);
+    const cancelada = await api.app.inject({
+      method: 'POST',
+      url: `/api/v1/consultas/${id}/cancelar`,
+      headers: {
+        cookie: contas.get('recepcao')!.cookie,
+        'x-csrf-token': contas.get('recepcao')!.csrf,
+        'if-match': `"v${versao}"`,
+      },
+      payload: { motivo: 'Paciente desmarcou' },
+    });
+    expect(cancelada.statusCode).toBe(200);
+    const aviso = (await lista('recepcao')).itens.find((n) => n.chave.startsWith('vaga-'));
+    expect(aviso).toMatchObject({
+      grupo: 'agenda',
+      titulo: 'Horário liberado: 1 paciente na lista de espera',
+      link: `/consultas/espera?vaga=${id}`,
+      lida: false,
+    });
+    expect(aviso!.titulo).not.toContain('Lucas');
+    expect((await lista('enfermagem')).itens.some((n) => n.chave.startsWith('vaga-'))).toBe(false);
   });
 });

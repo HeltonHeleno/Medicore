@@ -5,6 +5,7 @@
  */
 import type {
   BloqueioAgenda,
+  ItemEspera,
   Atendimento,
   Atividade,
   Consulta,
@@ -52,6 +53,8 @@ export const repoAtividades = repo<Atividade>('atividades');
 export const repoSetores = repo<Setor>('setores');
 /** Fase 37: as notificações da agenda leem os bloqueios (os módulos não gravam). */
 export const repoBloqueios = repo<BloqueioAgenda>('bloqueios');
+/** Fase 44: e a lista de espera (horários liberados). */
+export const repoEspera = repo<ItemEspera>('espera');
 export const repoLeitos = repo<Leito>('leitos');
 export const repoInternacoes = repo<Internacao>('internacoes');
 export const repoSolicitacoes = repo<SolicitacaoLeito>('solicitacoes');

@@ -9933,6 +9933,19 @@
                       "motivoCancelamento": {
                         "type": "string"
                       },
+                      "encaixe": {
+                        "description": "Fase 44: fora da grade",
+                        "type": "object",
+                        "properties": {
+                          "justificativa": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "justificativa"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -11696,6 +11709,19 @@
                       "motivoCancelamento": {
                         "type": "string"
                       },
+                      "encaixe": {
+                        "description": "Fase 44: fora da grade",
+                        "type": "object",
+                        "properties": {
+                          "justificativa": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "justificativa"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -11879,6 +11905,19 @@
                       },
                       "motivoCancelamento": {
                         "type": "string"
+                      },
+                      "encaixe": {
+                        "description": "Fase 44: fora da grade",
+                        "type": "object",
+                        "properties": {
+                          "justificativa": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "justificativa"
+                        ],
+                        "additionalProperties": false
                       },
                       "eventos": {
                         "type": "array",
@@ -12456,6 +12495,19 @@
                       "motivoCancelamento": {
                         "type": "string"
                       },
+                      "encaixe": {
+                        "description": "Fase 44: fora da grade",
+                        "type": "object",
+                        "properties": {
+                          "justificativa": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "justificativa"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -12591,6 +12643,12 @@
                   },
                   "motivo": {
                     "type": "string"
+                  },
+                  "encaixe": {
+                    "type": "boolean"
+                  },
+                  "justificativaEncaixe": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -12664,6 +12722,19 @@
                     },
                     "motivoCancelamento": {
                       "type": "string"
+                    },
+                    "encaixe": {
+                      "description": "Fase 44: fora da grade",
+                      "type": "object",
+                      "properties": {
+                        "justificativa": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "justificativa"
+                      ],
+                      "additionalProperties": false
                     },
                     "eventos": {
                       "type": "array",
@@ -12911,6 +12982,19 @@
                     "motivoCancelamento": {
                       "type": "string"
                     },
+                    "encaixe": {
+                      "description": "Fase 44: fora da grade",
+                      "type": "object",
+                      "properties": {
+                        "justificativa": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "justificativa"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -13045,6 +13129,12 @@
                   },
                   "motivo": {
                     "type": "string"
+                  },
+                  "encaixe": {
+                    "type": "boolean"
+                  },
+                  "justificativaEncaixe": {
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -13128,6 +13218,19 @@
                     },
                     "motivoCancelamento": {
                       "type": "string"
+                    },
+                    "encaixe": {
+                      "description": "Fase 44: fora da grade",
+                      "type": "object",
+                      "properties": {
+                        "justificativa": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "justificativa"
+                      ],
+                      "additionalProperties": false
                     },
                     "eventos": {
                       "type": "array",
@@ -13488,6 +13591,19 @@
                     "motivoCancelamento": {
                       "type": "string"
                     },
+                    "encaixe": {
+                      "description": "Fase 44: fora da grade",
+                      "type": "object",
+                      "properties": {
+                        "justificativa": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "justificativa"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -13655,6 +13771,19 @@
                     "motivoCancelamento": {
                       "type": "string"
                     },
+                    "encaixe": {
+                      "description": "Fase 44: fora da grade",
+                      "type": "object",
+                      "properties": {
+                        "justificativa": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "justificativa"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -13821,6 +13950,19 @@
                     },
                     "motivoCancelamento": {
                       "type": "string"
+                    },
+                    "encaixe": {
+                      "description": "Fase 44: fora da grade",
+                      "type": "object",
+                      "properties": {
+                        "justificativa": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "justificativa"
+                      ],
+                      "additionalProperties": false
                     },
                     "eventos": {
                       "type": "array",
@@ -14707,6 +14849,19 @@
                       "motivoCancelamento": {
                         "type": "string"
                       },
+                      "encaixe": {
+                        "description": "Fase 44: fora da grade",
+                        "type": "object",
+                        "properties": {
+                          "justificativa": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "justificativa"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -14792,6 +14947,1008 @@
                     ],
                     "additionalProperties": false
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/espera": {
+      "get": {
+        "summary": "BL-12.2: a lista de espera (padrão: quem aguarda), na ordem de chamada",
+        "tags": [
+          "agenda"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aguardando",
+                "encerradas",
+                "todas"
+              ]
+            },
+            "in": "query",
+            "name": "situacao",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "pacienteId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "criadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "atualizadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "pacienteId": {
+                        "type": "string"
+                      },
+                      "medicoId": {
+                        "description": "null = qualquer médico do departamento",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "departamentoId": {
+                        "type": "string"
+                      },
+                      "periodos": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "manha",
+                            "tarde"
+                          ]
+                        }
+                      },
+                      "prioridade": {
+                        "type": "string",
+                        "enum": [
+                          "urgente",
+                          "alta",
+                          "normal"
+                        ]
+                      },
+                      "observacao": {
+                        "type": "string"
+                      },
+                      "autor": {
+                        "type": "string"
+                      },
+                      "autorId": {
+                        "type": "string"
+                      },
+                      "saida": {
+                        "type": "object",
+                        "properties": {
+                          "motivo": {
+                            "type": "string",
+                            "enum": [
+                              "agendado",
+                              "desistiu",
+                              "outro"
+                            ]
+                          },
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "detalhe": {
+                            "type": "string"
+                          },
+                          "consultaId": {
+                            "type": "string"
+                          },
+                          "autor": {
+                            "type": "string"
+                          },
+                          "autorId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "motivo",
+                          "em",
+                          "autor"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "pacienteNome": {
+                        "type": "string"
+                      },
+                      "medicoNome": {
+                        "type": "string"
+                      },
+                      "departamentoNome": {
+                        "type": "string"
+                      },
+                      "situacao": {
+                        "type": "string",
+                        "enum": [
+                          "aguardando",
+                          "vencida",
+                          "encerrada"
+                        ]
+                      },
+                      "venceEm": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "diasEsperando": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "criadoEm",
+                      "atualizadoEm",
+                      "versao",
+                      "pacienteId",
+                      "medicoId",
+                      "departamentoId",
+                      "periodos",
+                      "prioridade",
+                      "autor",
+                      "pacienteNome",
+                      "departamentoNome",
+                      "situacao",
+                      "venceEm",
+                      "diasEsperando"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "BL-12.2: incluir na lista de espera (R-LE1: sem pedido repetido)",
+        "tags": [
+          "agenda"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pacienteId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "medicoId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "departamentoId": {
+                    "type": "string"
+                  },
+                  "periodos": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "manha",
+                        "tarde"
+                      ]
+                    }
+                  },
+                  "prioridade": {
+                    "type": "string",
+                    "enum": [
+                      "urgente",
+                      "alta",
+                      "normal"
+                    ]
+                  },
+                  "observacao": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pacienteId",
+                  "medicoId",
+                  "periodos",
+                  "prioridade"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "pacienteId": {
+                      "type": "string"
+                    },
+                    "medicoId": {
+                      "description": "null = qualquer médico do departamento",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "departamentoId": {
+                      "type": "string"
+                    },
+                    "periodos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "manha",
+                          "tarde"
+                        ]
+                      }
+                    },
+                    "prioridade": {
+                      "type": "string",
+                      "enum": [
+                        "urgente",
+                        "alta",
+                        "normal"
+                      ]
+                    },
+                    "observacao": {
+                      "type": "string"
+                    },
+                    "autor": {
+                      "type": "string"
+                    },
+                    "autorId": {
+                      "type": "string"
+                    },
+                    "saida": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "agendado",
+                            "desistiu",
+                            "outro"
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "detalhe": {
+                          "type": "string"
+                        },
+                        "consultaId": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pacienteNome": {
+                      "type": "string"
+                    },
+                    "medicoNome": {
+                      "type": "string"
+                    },
+                    "departamentoNome": {
+                      "type": "string"
+                    },
+                    "situacao": {
+                      "type": "string",
+                      "enum": [
+                        "aguardando",
+                        "vencida",
+                        "encerrada"
+                      ]
+                    },
+                    "venceEm": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "diasEsperando": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "pacienteId",
+                    "medicoId",
+                    "departamentoId",
+                    "periodos",
+                    "prioridade",
+                    "autor",
+                    "pacienteNome",
+                    "departamentoNome",
+                    "situacao",
+                    "venceEm",
+                    "diasEsperando"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/espera/vagas": {
+      "get": {
+        "summary": "BL-12.3: horários liberados por cancelamento ou reagendamento, com os compatíveis (A25)",
+        "tags": [
+          "agenda"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "consultaId",
+            "required": false,
+            "description": "Só o horário liberado por esta consulta"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "consultaId": {
+                        "type": "string"
+                      },
+                      "medicoId": {
+                        "type": "string"
+                      },
+                      "medicoNome": {
+                        "type": "string"
+                      },
+                      "departamentoId": {
+                        "type": "string"
+                      },
+                      "inicio": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "duracaoMin": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "causa": {
+                        "type": "string",
+                        "enum": [
+                          "cancelada",
+                          "reagendada"
+                        ]
+                      },
+                      "em": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "sugestoes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "criadoEm": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "atualizadoEm": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "versao": {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 9007199254740991
+                            },
+                            "pacienteId": {
+                              "type": "string"
+                            },
+                            "medicoId": {
+                              "description": "null = qualquer médico do departamento",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "departamentoId": {
+                              "type": "string"
+                            },
+                            "periodos": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "manha",
+                                  "tarde"
+                                ]
+                              }
+                            },
+                            "prioridade": {
+                              "type": "string",
+                              "enum": [
+                                "urgente",
+                                "alta",
+                                "normal"
+                              ]
+                            },
+                            "observacao": {
+                              "type": "string"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            },
+                            "saida": {
+                              "type": "object",
+                              "properties": {
+                                "motivo": {
+                                  "type": "string",
+                                  "enum": [
+                                    "agendado",
+                                    "desistiu",
+                                    "outro"
+                                  ]
+                                },
+                                "em": {
+                                  "type": "string",
+                                  "description": "Data e hora em ISO 8601, UTC"
+                                },
+                                "detalhe": {
+                                  "type": "string"
+                                },
+                                "consultaId": {
+                                  "type": "string"
+                                },
+                                "autor": {
+                                  "type": "string"
+                                },
+                                "autorId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "motivo",
+                                "em",
+                                "autor"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "pacienteNome": {
+                              "type": "string"
+                            },
+                            "medicoNome": {
+                              "type": "string"
+                            },
+                            "departamentoNome": {
+                              "type": "string"
+                            },
+                            "situacao": {
+                              "type": "string",
+                              "enum": [
+                                "aguardando",
+                                "vencida",
+                                "encerrada"
+                              ]
+                            },
+                            "venceEm": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "diasEsperando": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "criadoEm",
+                            "atualizadoEm",
+                            "versao",
+                            "pacienteId",
+                            "medicoId",
+                            "departamentoId",
+                            "periodos",
+                            "prioridade",
+                            "autor",
+                            "pacienteNome",
+                            "departamentoNome",
+                            "situacao",
+                            "venceEm",
+                            "diasEsperando"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "compativeis": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "consultaId",
+                      "medicoId",
+                      "medicoNome",
+                      "departamentoId",
+                      "inicio",
+                      "duracaoMin",
+                      "causa",
+                      "em",
+                      "sugestoes",
+                      "compativeis"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/espera/{id}": {
+      "get": {
+        "tags": [
+          "agenda"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "pacienteId": {
+                      "type": "string"
+                    },
+                    "medicoId": {
+                      "description": "null = qualquer médico do departamento",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "departamentoId": {
+                      "type": "string"
+                    },
+                    "periodos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "manha",
+                          "tarde"
+                        ]
+                      }
+                    },
+                    "prioridade": {
+                      "type": "string",
+                      "enum": [
+                        "urgente",
+                        "alta",
+                        "normal"
+                      ]
+                    },
+                    "observacao": {
+                      "type": "string"
+                    },
+                    "autor": {
+                      "type": "string"
+                    },
+                    "autorId": {
+                      "type": "string"
+                    },
+                    "saida": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "agendado",
+                            "desistiu",
+                            "outro"
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "detalhe": {
+                          "type": "string"
+                        },
+                        "consultaId": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pacienteNome": {
+                      "type": "string"
+                    },
+                    "medicoNome": {
+                      "type": "string"
+                    },
+                    "departamentoNome": {
+                      "type": "string"
+                    },
+                    "situacao": {
+                      "type": "string",
+                      "enum": [
+                        "aguardando",
+                        "vencida",
+                        "encerrada"
+                      ]
+                    },
+                    "venceEm": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "diasEsperando": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "pacienteId",
+                    "medicoId",
+                    "departamentoId",
+                    "periodos",
+                    "prioridade",
+                    "autor",
+                    "pacienteNome",
+                    "departamentoNome",
+                    "situacao",
+                    "venceEm",
+                    "diasEsperando"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/espera/{id}/retirar": {
+      "post": {
+        "summary": "BL-12.4: retirar da lista por pedido (If-Match obrigatório)",
+        "tags": [
+          "agenda"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motivo": {
+                    "type": "string",
+                    "enum": [
+                      "desistiu",
+                      "outro"
+                    ]
+                  },
+                  "detalhe": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "motivo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "atualizadoEm": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "versao": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "pacienteId": {
+                      "type": "string"
+                    },
+                    "medicoId": {
+                      "description": "null = qualquer médico do departamento",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "departamentoId": {
+                      "type": "string"
+                    },
+                    "periodos": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "manha",
+                          "tarde"
+                        ]
+                      }
+                    },
+                    "prioridade": {
+                      "type": "string",
+                      "enum": [
+                        "urgente",
+                        "alta",
+                        "normal"
+                      ]
+                    },
+                    "observacao": {
+                      "type": "string"
+                    },
+                    "autor": {
+                      "type": "string"
+                    },
+                    "autorId": {
+                      "type": "string"
+                    },
+                    "saida": {
+                      "type": "object",
+                      "properties": {
+                        "motivo": {
+                          "type": "string",
+                          "enum": [
+                            "agendado",
+                            "desistiu",
+                            "outro"
+                          ]
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "detalhe": {
+                          "type": "string"
+                        },
+                        "consultaId": {
+                          "type": "string"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "motivo",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pacienteNome": {
+                      "type": "string"
+                    },
+                    "medicoNome": {
+                      "type": "string"
+                    },
+                    "departamentoNome": {
+                      "type": "string"
+                    },
+                    "situacao": {
+                      "type": "string",
+                      "enum": [
+                        "aguardando",
+                        "vencida",
+                        "encerrada"
+                      ]
+                    },
+                    "venceEm": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "diasEsperando": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "criadoEm",
+                    "atualizadoEm",
+                    "versao",
+                    "pacienteId",
+                    "medicoId",
+                    "departamentoId",
+                    "periodos",
+                    "prioridade",
+                    "autor",
+                    "pacienteNome",
+                    "departamentoNome",
+                    "situacao",
+                    "venceEm",
+                    "diasEsperando"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -18773,6 +19930,19 @@
                       },
                       "motivoCancelamento": {
                         "type": "string"
+                      },
+                      "encaixe": {
+                        "description": "Fase 44: fora da grade",
+                        "type": "object",
+                        "properties": {
+                          "justificativa": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "justificativa"
+                        ],
+                        "additionalProperties": false
                       },
                       "eventos": {
                         "type": "array",
@@ -40563,7 +41733,7 @@
                 "properties": {
                   "mudancas": {
                     "minItems": 1,
-                    "maxItems": 18,
+                    "maxItems": 20,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -40573,6 +41743,8 @@
                           "enum": [
                             "agenda.antecedenciaMaxDias",
                             "agenda.toleranciaPassadoMin",
+                            "agenda.encaixesPorDia",
+                            "agenda.esperaValidadeDias",
                             "emergencia.tempoAlvo.vermelho",
                             "emergencia.tempoAlvo.laranja",
                             "emergencia.tempoAlvo.amarelo",
@@ -40670,6 +41842,8 @@
               "enum": [
                 "agenda.antecedenciaMaxDias",
                 "agenda.toleranciaPassadoMin",
+                "agenda.encaixesPorDia",
+                "agenda.esperaValidadeDias",
                 "emergencia.tempoAlvo.vermelho",
                 "emergencia.tempoAlvo.laranja",
                 "emergencia.tempoAlvo.amarelo",

@@ -3,8 +3,10 @@
  * pelos serviços dos módulos, para não entrar no pacote inicial (`npm run pacote:medir`).
  * Os textos de pendência que os cadastros mostram ficam em `t.operacoes` (pt-BR.ts).
  */
+import { t } from '../pt-BR';
+
 export const to = {
-  autorDemonstracao: 'Usuário de demonstração',
+  autorDemonstracao: t.app.autorDemonstracao,
   /** E-11 a E-18 */
   leitoIndisponivel: 'Este leito acabou de ser ocupado. Escolha outro.',
   estoqueInsuficiente: (disponivel: number, unidade: string) =>

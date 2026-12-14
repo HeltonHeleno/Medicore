@@ -7,6 +7,7 @@ import {
   repoAtividades,
   repoBloqueios,
   repoConsultas,
+  repoEspera,
   repoMedicos,
   repoPacientes,
 } from './colecoes';
@@ -15,7 +16,14 @@ import { resetar } from './repositorio';
 
 export function restaurarDadosExemplo(): void {
   resetar();
-  for (const repo of [repoPacientes, repoMedicos, repoConsultas, repoAtividades, repoBloqueios]) {
+  for (const repo of [
+    repoPacientes,
+    repoMedicos,
+    repoConsultas,
+    repoAtividades,
+    repoBloqueios,
+    repoEspera,
+  ]) {
     repo.todos();
   }
   garantirSemeadura();

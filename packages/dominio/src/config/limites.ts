@@ -13,6 +13,12 @@ export const ANTECEDENCIA_MAX_DIAS = 180;
 /** R-C1: tolerância para considerar um horário "no passado". */
 export const TOLERANCIA_PASSADO_MIN = 5;
 
+/** Fase 44 (R-EN2, D47): encaixes por médico e dia (0 = sem encaixes). */
+export const ENCAIXES_POR_DIA = 2;
+
+/** Fase 44 (BL-12.4): dias na lista de espera até o pedido vencer. */
+export const ESPERA_VALIDADE_DIAS = 90;
+
 /** A5: quantos dias à frente procurar o próximo dia com horário livre. */
 export const BUSCA_PROXIMO_DIA_MAX = 60;
 

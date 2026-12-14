@@ -26,6 +26,7 @@ import type {
   Crm,
   Desativacao,
   Diagnostico,
+  EncaixeConsulta,
   Desfecho,
   AlergiaPaciente,
   DocumentoPaciente,
@@ -34,10 +35,12 @@ import type {
   EventoAtendimento,
   EventoConsulta,
   EventoInternacao,
+  PeriodoEspera,
   IdentificacaoProvisoria,
   ItemDispensacao,
   Reavaliacao,
   Responsavel,
+  SaidaEspera,
   SemDocumento,
   TipoAlta,
   TipoDesfecho,
@@ -184,6 +187,8 @@ export const consultas = pgTable(
     status: text().notNull(),
     motivo: text(),
     motivoCancelamento: text(),
+    /** Fase 44 (BL-12.1): `{ justificativa }`; nulo = consulta da grade. O `EXCLUDE` ignora encaixes. */
+    encaixe: jsonb().$type<EncaixeConsulta>(),
     eventos: jsonb().$type<EventoConsulta[]>().notNull().default([]),
   },
   (t) => [
@@ -230,6 +235,35 @@ export const bloqueiosAgenda = pgTable(
     check('bloqueios_fim_depois_do_inicio', sql`${t.fim} > ${t.inicio}`),
     index('bloqueios_agenda_fim').on(t.fim),
     index('bloqueios_agenda_medico').on(t.medicoId),
+  ],
+);
+
+// ---------------------------------------------------------------- Lista de espera (Fase 44, BL-12)
+
+/**
+ * Pacientes aguardando um horário (D47): por médico ou, com `medico_id` nulo, por departamento.
+ * Nunca são apagados: a saída (agendado, desistiu, outro) fica em `saida`, e o vencimento (90 dias
+ * pelo padrão do parâmetro) é calculado na leitura.
+ */
+export const listaEspera = pgTable(
+  'lista_espera',
+  {
+    ...base,
+    pacienteId: text()
+      .notNull()
+      .references(() => pacientes.id),
+    medicoId: text().references(() => medicos.id),
+    departamentoId: text().notNull(),
+    periodos: jsonb().$type<PeriodoEspera[]>().notNull(),
+    prioridade: text().notNull(),
+    observacao: text(),
+    autor: text().notNull(),
+    autorId: text(),
+    saida: jsonb().$type<SaidaEspera>(),
+  },
+  (t) => [
+    index('lista_espera_paciente').on(t.pacienteId),
+    index('lista_espera_medico').on(t.medicoId),
   ],
 );
 
@@ -695,6 +729,8 @@ export const TABELAS = {
   consultas,
   atividades,
   bloqueios: bloqueiosAgenda,
+  // Fase 44 (BL-12.2)
+  espera: listaEspera,
   setores,
   leitos,
   atendimentos,

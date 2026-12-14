@@ -46,6 +46,8 @@ const def = (
 export const PARAMETROS = {
   'agenda.antecedenciaMaxDias': def('agenda', 'dias', P['agenda.antecedenciaMaxDias'], 7, 730),
   'agenda.toleranciaPassadoMin': def('agenda', 'min', P['agenda.toleranciaPassadoMin'], 0, 60),
+  'agenda.encaixesPorDia': def('agenda', 'unidades', P['agenda.encaixesPorDia'], 0, 10),
+  'agenda.esperaValidadeDias': def('agenda', 'dias', P['agenda.esperaValidadeDias'], 7, 365),
   'emergencia.tempoAlvo.vermelho': def(
     'emergencia',
     'min',
