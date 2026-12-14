@@ -127,6 +127,13 @@
       "when": 1797264727472,
       "tag": "0017_convenios",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797272824681,
+      "tag": "0018_lembretes",
+      "breakpoints": true
     }
   ]
 }

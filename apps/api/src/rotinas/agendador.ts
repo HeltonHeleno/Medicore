@@ -43,6 +43,7 @@ import {
 import { executarRetencao, type ResultadoRetencao } from '../servicos/operacoes/retencao';
 import { gravar, ler } from '../servicos/operacoes/unidade';
 import { limparLidasAntigas } from '../servicos/notificacoes';
+import { executarLembretes, type DepsLembretes } from '../lembretes/servico';
 import { conferirIntegridade, selarDias } from '../auditoria/servico';
 import {
   ErroCopia,
@@ -175,6 +176,7 @@ export interface ResultadoRotinas {
   auditoria?: Awaited<ReturnType<typeof executarAuditoria>> | 'ja_executada';
   copia?: ResultadoCopia | 'ja_executada';
   notificacoes?: { removidas: number } | 'ja_executada';
+  lembretes?: Awaited<ReturnType<typeof executarLembretes>>;
 }
 
 export interface OpcoesRotinas {
@@ -193,6 +195,11 @@ export interface OpcoesRotinas {
   copia?: ConfigCopia;
   /** Só nos testes: o `fetch` das chamadas ao Google Cloud. */
   buscar?: typeof fetch;
+  /**
+   * Fase 46 (BL-15.2): lembretes de consulta. Não é rotina do dia: roda a cada volta do relógio
+   * (15 min) e a cada chamada do Cloud Scheduler; a fila no banco impede envio em dobro.
+   */
+  lembretes?: DepsLembretes;
 }
 
 /** Roda as rotinas que ainda não rodaram hoje. Uma rotina que falha não impede a outra. */
@@ -267,6 +274,13 @@ export async function executarRotinasDoDia(
         await devolverDia(banco, 'copia', anterior);
         registrarErro(erro, { tags: { rotina: 'copia' } });
       }
+    }
+  }
+  if (opcoes.lembretes) {
+    try {
+      resultado.lembretes = await executarLembretes(banco, opcoes.lembretes);
+    } catch (erro) {
+      registrarErro(erro, { tags: { rotina: 'lembretes' } });
     }
   }
   return resultado;

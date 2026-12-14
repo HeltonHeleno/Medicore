@@ -6,6 +6,7 @@
  * gravação espera e vê a primeira, recebendo E-04 pela regra), e o `EXCLUDE` do banco continua
  * como última garantia para o médico.
  */
+import { tlb } from '@medicore/dominio/i18n/pt-BR/lembretes';
 import { alergiasDoPaciente } from '@medicore/dominio/utils/alergias-situacao';
 import { nomeDepartamento } from '@medicore/dominio/config/departamentos';
 import type { filtrosAgenda } from '@medicore/dominio/contrato/cadastros';
@@ -27,6 +28,7 @@ import type { DadosAgendamento } from '@medicore/dominio/schemas/consulta';
 import type {
   FiltrosContagemAgenda,
   BloqueioAgenda,
+  ConfirmacaoConsulta,
   Consulta,
   ConsultaDetalhada,
   EventoConsulta,
@@ -651,6 +653,47 @@ export function cancelarConsulta(
     );
     return detalhada;
   });
+}
+
+/**
+ * Fase 46 (BL-15.3): o paciente cancela pelo lembrete. Sem versão (a resposta é do paciente, não
+ * de uma tela); a transição continua conferida. O horário liberado vai para a lista de espera
+ * como qualquer cancelamento (Fase 44).
+ */
+export async function cancelarPeloPaciente(
+  tx: Executor,
+  consulta: Consulta,
+  nomePaciente: string,
+): Promise<void> {
+  transitar(consulta, 'cancelada');
+  const motivo = tlb.motivoCancelamento;
+  await atualizarRegistro(tx, consultas, consulta, {
+    status: 'cancelada',
+    motivoCancelamento: motivo,
+    eventos: [...consulta.eventos, { tipo: 'cancelada', em: momento(), detalhe: motivo }],
+  });
+  await registrarAtividade(
+    tx,
+    'consulta_cancelada',
+    tlb.atividades.cancelada(nomePaciente),
+    consulta.id,
+  );
+}
+
+/** Fase 46 (BL-15.3): o paciente confirma pelo lembrete. */
+export async function confirmarPeloPaciente(
+  tx: Executor,
+  consulta: Consulta,
+  confirmacao: ConfirmacaoConsulta,
+  nomePaciente: string,
+): Promise<void> {
+  await atualizarRegistro(tx, consultas, consulta, { confirmacao });
+  await registrarAtividade(
+    tx,
+    'consulta_confirmada',
+    tlb.atividades.confirmada(nomePaciente),
+    consulta.id,
+  );
 }
 
 /** Fase 45 (BL-14.4): o número da autorização, quando a consulta aguarda. */

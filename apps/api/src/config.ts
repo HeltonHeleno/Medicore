@@ -103,6 +103,18 @@ const esquema = z.object({
   RESEND_API_KEY: z.string().min(10).optional(),
   /** Remetente dos e-mails, ex.: `MediCore <nao-responda@hospital.com.br>`. */
   EMAIL_REMETENTE: z.string().min(3).optional(),
+  /**
+   * Fase 46 (BL-15, D49) — Lembretes de consulta. `nenhum`: nada sai; `simulado`: caixa em memória
+   * (nunca na produção); `http`: o provedor contratado (`LEMBRETES_URL`, `LEMBRETES_TOKEN`). O canal
+   * e-mail usa o envio dos convites quando `EMAIL_PROVEDOR=resend`.
+   */
+  LEMBRETES_PROVEDOR: z.enum(['nenhum', 'simulado', 'http']).default('nenhum'),
+  LEMBRETES_URL: z.string().url().optional(),
+  LEMBRETES_TOKEN: z.string().min(16).optional(),
+  /** O endereço do hospital, na mensagem (46.2.2). */
+  LEMBRETES_ENDERECO: z.string().min(5).max(200).optional(),
+  /** Segredo do HMAC do retorno do provedor (`POST /lembretes/retorno`); sem ele, a rota não existe. */
+  LEMBRETES_RETORNO_SEGREDO: z.string().min(32).optional(),
   /** Endereço do app, para os links dos e-mails (`https://medicore.vercel.app`). */
   APP_URL: z.string().url().default('http://localhost:5173'),
   /**
@@ -161,6 +173,19 @@ export function lerConfig(ambiente: Record<string, string | undefined> = process
       message: 'EMAIL_PROVEDOR=resend pede RESEND_API_KEY e EMAIL_REMETENTE',
       path: ['EMAIL_PROVEDOR'],
     })
+    .refine((c) => !(c.AMBIENTE === 'producao' && c.LEMBRETES_PROVEDOR === 'simulado'), {
+      message: 'LEMBRETES_PROVEDOR=simulado não vale com AMBIENTE=producao',
+      path: ['LEMBRETES_PROVEDOR'],
+    })
+    .refine(
+      (c) =>
+        c.LEMBRETES_PROVEDOR !== 'http' ||
+        (c.LEMBRETES_URL && c.LEMBRETES_TOKEN && c.LEMBRETES_ENDERECO),
+      {
+        message: 'LEMBRETES_PROVEDOR=http pede LEMBRETES_URL, LEMBRETES_TOKEN e LEMBRETES_ENDERECO',
+        path: ['LEMBRETES_PROVEDOR'],
+      },
+    )
     .refine((c) => !(c.AMBIENTE === 'producao' && c.LOGIN_DEMONSTRACAO === 'sim'), {
       message: 'LOGIN_DEMONSTRACAO=sim não vale com AMBIENTE=producao',
       path: ['LOGIN_DEMONSTRACAO'],

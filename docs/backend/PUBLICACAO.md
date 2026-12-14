@@ -202,6 +202,46 @@ o canal não está passando (a consulta de reserva é que trouxe): veja o log da
 (`Canal de eventos sem o banco`) e se a resposta de `/api/v1/eventos` chega como
 `text/event-stream`.
 
+## 7c. Lembretes de consulta (Fase 46)
+
+Os lembretes (BL-15, D49) só saem com o **provedor contratado** (👤 46.0.1) e os **modelos de
+mensagem aprovados** por ele (👤 46.0.2; o WhatsApp exige). Até lá, `LEMBRETES_PROVEDOR` fica vazio
+e nada sai; o consentimento do paciente já é registrado no cadastro.
+
+**Contrato com o provedor (neutro; um adaptador do provedor traduz, se ele não falar este):**
+
+- **Envio:** a API faz `POST {LEMBRETES_URL}` com `Authorization: Bearer {LEMBRETES_TOKEN}` e o
+  corpo `{ "canal": "whatsapp" | "sms", "para": "11987654321", "texto": "...", "referencia": "<id>" }`.
+  A resposta 2xx traz `{ "id": "<id do provedor>" }`. O e-mail vai pelo Resend (Fase 28), se
+  houver; senão, pelo mesmo provedor.
+- **Retorno:** o provedor chama `POST /api/v1/lembretes/retorno` com
+  `X-Medicore-Assinatura: sha256=<HMAC-SHA256 do corpo com LEMBRETES_RETORNO_SEGREDO, em hex>` e
+  `{ "tipo": "status", "idProvedor": "...", "situacao": "entregue" | "lido" | "falhou" }` ou
+  `{ "tipo": "resposta", "idProvedor": "...", "texto": "1" }`. Assinatura errada: 403. O retorno é
+  idempotente (repetido ou atrasado não muda nada).
+- **Quando:** a cada chamada do Cloud Scheduler (seção 6, a cada 15 min), só das 8h às 20h
+  (R-LB2), 48 h e 24 h antes da consulta.
+
+**Variáveis** (Environments do GitHub): `LEMBRETES_PROVEDOR=http`, `LEMBRETES_URL` e
+`LEMBRETES_ENDERECO` (o endereço do hospital que vai na mensagem). **Segredos** (uma vez por
+ambiente):
+
+```sh
+printf '%s' 'TOKEN_DO_PROVEDOR' | gcloud secrets create "medicore-$AMB-lembretes-token" --data-file=-
+openssl rand -base64 48 | tr -d '\n' | gcloud secrets create "medicore-$AMB-lembretes-retorno" --data-file=-
+for S in lembretes-token lembretes-retorno; do
+  gcloud secrets add-iam-policy-binding "medicore-$AMB-$S" \
+    --member="serviceAccount:$EXEC" --role=roles/secretmanager.secretAccessor
+done
+```
+
+Passe o segredo do retorno ao provedor (ele assina com ele). `LEMBRETES_PROVEDOR=simulado` (caixa
+em memória) só fora da produção: a API recusa subir com ele na produção.
+
+✔ Em homologação: um paciente de teste com o seu celular, consentimento por SMS e uma consulta para
+amanhã de manhã; na volta seguinte do Scheduler chega o SMS; responda `1` e a consulta mostra
+"Confirmada pelo paciente".
+
 ## 8. Contas (Fase 28)
 
 - **Demonstração e homologação:** a tela de login tem as **contas de demonstração** (um botão por perfil e a "equipe completa"). Elas não existem com `AMBIENTE=producao` (nem com `LOGIN_DEMONSTRACAO=nao`).
@@ -296,6 +336,7 @@ Só cadastre o primeiro paciente real com **todos** os itens marcados:
 - [ ] Sentry ligado na API e no app da produção (BL-05), com o alerta por e-mail
 - [ ] Primeiro administrador entrou com o segundo fator; os perfis dos convidados conferidos
 - [ ] A Vercel só publica com o `verificacoes` verde (Deployment Checks, 22.3.1)
+- [ ] Fase 46: lembretes só com o contrato de operador de dados do provedor de mensagens assinado e os modelos aprovados (ou `LEMBRETES_PROVEDOR` vazio)
 
 ## Custos (ordem de grandeza)
 

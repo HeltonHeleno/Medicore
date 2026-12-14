@@ -26,6 +26,9 @@ import { rotasAuditoria } from './rotas/auditoria';
 import { rotasBloqueios } from './rotas/bloqueios';
 import { rotasEspera } from './rotas/espera';
 import { rotasConvenios } from './rotas/convenios';
+import { rotasLembretes, rotasRetornoLembretes } from './rotas/lembretes';
+import type { DepsLembretes } from './lembretes/servico';
+import type { MensagemSimulada } from './lembretes/provedor';
 import { rotasConsultas } from './rotas/consultas';
 import { rotasEmergencia } from './rotas/emergencia';
 import { rotasFarmacia } from './rotas/farmacia';
@@ -80,6 +83,8 @@ export interface DependenciasServidor {
   enviador?: Enviador;
   /** Rotas extras (os testes registram rotas de exemplo aqui). */
   rotasExtras?: (app: FastifyInstance) => Promise<void> | void;
+  /** Fase 46: provedor e textos dos lembretes; o segredo do retorno do provedor. */
+  lembretes?: DepsLembretes & { segredoRetorno?: string; caixa?: MensagemSimulada[] };
   /** Fase 42: tempos da rota de eventos e do canal (os testes encurtam). */
   eventos?: OpcoesRotaEventos & Partial<OpcoesCanal>;
 }
@@ -266,6 +271,10 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasBloqueios(dep.banco));
       await v1.register(rotasEspera(dep.banco));
       await v1.register(rotasConvenios(dep.banco));
+      await v1.register(rotasLembretes(dep.banco));
+      if (dep.lembretes?.segredoRetorno) {
+        await v1.register(rotasRetornoLembretes(dep.banco, dep.lembretes.segredoRetorno));
+      }
       await v1.register(rotasPainel(dep.banco));
       await v1.register(rotasLeitos(dep.banco));
       await v1.register(rotasEstrutura(dep.banco));
@@ -278,7 +287,9 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasParametros(dep.banco));
       await v1.register(rotasPerfil(dep.banco));
       await v1.register(rotasEventos(dep.banco, canal, dep.eventos));
-      if (dep.bancoDeTeste) await v1.register(rotasDeTeste(dep.bancoDeTeste));
+      if (dep.bancoDeTeste) {
+        await v1.register(rotasDeTeste(dep.bancoDeTeste, dep.lembretes));
+      }
       if (dep.rotinas) {
         await v1.register(
           rotasRotinas(dep.banco, dep.registrarErro, dep.rotinas.chave, dep.rotinas.opcoes),

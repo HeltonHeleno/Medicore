@@ -14,7 +14,7 @@ export interface ApiDeTeste {
 
 export async function criarApiDeTeste(
   rotasExtras?: (app: FastifyInstance, banco: Banco) => Promise<void> | void,
-  extras: Pick<DependenciasServidor, 'eventos'> = {},
+  extras: Pick<DependenciasServidor, 'eventos' | 'lembretes'> = {},
 ): Promise<ApiDeTeste> {
   const banco = await criarBancoDeTeste();
   const erros: unknown[] = [];
