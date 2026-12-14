@@ -44,6 +44,12 @@ import type {
   Paginado,
   ResultadoBloqueio,
   UF,
+  EntradaOperadora,
+  EntradaPlano,
+  OperadoraDetalhada,
+  PadroesProcedimento,
+  ProcedimentoTuss,
+  VersaoTuss,
   FiltrosEspera,
   ItemEsperaDetalhado,
   VagaComSugestoes,
@@ -389,6 +395,70 @@ export function criarClienteCadastros(transporte: TransporteApi) {
       }),
   };
 
+  // ─────────── convênios e procedimentos (Fase 45) ───────────
+  const convenios = {
+    listarOperadoras: () => chamar<OperadoraDetalhada[]>({ metodo: 'GET', caminho: '/convenios' }),
+    obterOperadora: (id: string) =>
+      chamar<OperadoraDetalhada>({ metodo: 'GET', caminho: `/convenios/${enc(id)}` }),
+    criarOperadora: (entrada: EntradaOperadora) =>
+      chamar<OperadoraDetalhada>({ metodo: 'POST', caminho: '/convenios', corpo: entrada }),
+    editarOperadora: (id: string, entrada: EntradaOperadora, versao: number) =>
+      chamar<OperadoraDetalhada>({
+        metodo: 'PUT',
+        caminho: `/convenios/${enc(id)}`,
+        corpo: entrada,
+        versao,
+      }),
+    desativarOperadora: (id: string, versao: number) =>
+      chamar<OperadoraDetalhada>({
+        metodo: 'POST',
+        caminho: `/convenios/${enc(id)}/desativar`,
+        versao,
+      }),
+    reativarOperadora: (id: string, versao: number) =>
+      chamar<OperadoraDetalhada>({
+        metodo: 'POST',
+        caminho: `/convenios/${enc(id)}/reativar`,
+        versao,
+      }),
+    salvarPlano: (
+      operadoraId: string,
+      planoId: string | null,
+      entrada: EntradaPlano,
+      versao: number,
+    ) =>
+      chamar<OperadoraDetalhada>({
+        metodo: planoId ? 'PUT' : 'POST',
+        caminho: planoId
+          ? `/convenios/${enc(operadoraId)}/planos/${enc(planoId)}`
+          : `/convenios/${enc(operadoraId)}/planos`,
+        corpo: entrada,
+        versao,
+      }),
+    buscarProcedimentos: (busca: string) =>
+      chamar<ProcedimentoTuss[]>({
+        metodo: 'GET',
+        caminho: '/procedimentos',
+        consulta: { busca },
+      }),
+    versaoTuss: () => chamar<VersaoTuss>({ metodo: 'GET', caminho: '/procedimentos/versao' }),
+    obterPadroes: () =>
+      chamar<PadroesProcedimento>({ metodo: 'GET', caminho: '/procedimentos/padroes' }),
+    salvarPadroes: (padroes: PadroesProcedimento) =>
+      chamar<PadroesProcedimento>({
+        metodo: 'PUT',
+        caminho: '/procedimentos/padroes',
+        corpo: padroes,
+      }),
+    informarAutorizacao: (consultaId: string, numero: string, versao: number) =>
+      chamar<ConsultaDetalhada>({
+        metodo: 'POST',
+        caminho: `/consultas/${enc(consultaId)}/autorizacao`,
+        corpo: { numero },
+        versao,
+      }),
+  };
+
   // ─────────── Painel ───────────
   const painel = {
     listarAtividades: ({ limite = 10 }: { limite?: number } = {}) =>
@@ -400,7 +470,15 @@ export function criarClienteCadastros(transporte: TransporteApi) {
       }),
   };
 
-  return { ...pacientes, ...medicos, ...consultas, ...bloqueios, ...espera, ...painel };
+  return {
+    ...pacientes,
+    ...medicos,
+    ...consultas,
+    ...bloqueios,
+    ...espera,
+    ...convenios,
+    ...painel,
+  };
 }
 
 export type ClienteCadastros = ReturnType<typeof criarClienteCadastros>;

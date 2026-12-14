@@ -38,6 +38,7 @@ export * from './medico';
 export * from './consulta';
 export * from './bloqueio';
 export * from './espera';
+export * from './convenio';
 export * from './atividade';
 
 // Módulos operacionais (Fase 15)

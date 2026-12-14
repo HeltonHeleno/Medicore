@@ -14,6 +14,8 @@ export type TipoAtividade =
   | 'encaixe_agendado'
   | 'espera_incluida'
   | 'espera_retirada'
+  // Fase 45 (BL-14.4)
+  | 'autorizacao_informada'
   // Fase 32 (BL-13.2–13.4)
   | 'recem_nascido_cadastrado'
   | 'paciente_identificado'

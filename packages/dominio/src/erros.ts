@@ -81,7 +81,17 @@ export type CodigoConflito =
   /** Fase 44 (R-LE1): o paciente já espera pelo mesmo médico ou departamento. */
   | 'espera_repetida'
   /** Fase 44 (BL-12.4): o pedido já saiu da lista. */
-  | 'espera_encerrada';
+  | 'espera_encerrada'
+  /** Fase 45 (R-CV1): outro convênio com o mesmo registro na ANS. */
+  | 'registro_ans_repetido'
+  /** Fase 45 (R-CV2): outro plano com o mesmo nome na operadora. */
+  | 'plano_repetido'
+  /** Fase 45 (R-CV3): operadora ou plano desativado não entra em cadastro novo. */
+  | 'convenio_inativo'
+  /** Fase 45 (BL-14.3): código fora da tabela TUSS vigente. */
+  | 'procedimento_invalido'
+  /** Fase 45 (BL-14.4): a consulta não aguarda autorização. */
+  | 'autorizacao_nao_exigida';
 
 /** Pendência listada no E-17, com o link para resolvê-la. */
 export interface PendenciaModulo {
