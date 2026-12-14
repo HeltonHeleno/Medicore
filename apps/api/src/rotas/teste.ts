@@ -37,6 +37,8 @@ const COLECOES: Record<string, PgTable> = {
   setores: e.setores,
   // Fase 44
   lista_espera: e.listaEspera,
+  // Fase 45
+  operadoras: e.operadoras,
 };
 
 const instante = z.object({ agora: z.string().datetime({ offset: true }) });
@@ -92,7 +94,7 @@ export function rotasDeTeste(dono: Banco): FastifyPluginAsyncZod {
       // Fase 38: cada teste começa com os parâmetros no padrão e sem notificações lidas (as chaves
       // se repetem a cada semeadura no mesmo instante: a leitura de uma rodada passava à seguinte).
       await dono.execute(
-        sql`truncate ${e.parametros}, ${e.parametrosHistorico}, ${e.notificacoesLidas}, ${e.notificacoesPreferencias}`,
+        sql`truncate ${e.parametros}, ${e.parametrosHistorico}, ${e.notificacoesLidas}, ${e.notificacoesPreferencias}, ${e.procedimentosPadrao}`,
       );
       esquecerParametros();
       // Fase 39: o teste entra depois do reinício; as sessões dos testes anteriores (as mesmas

@@ -9,6 +9,7 @@
  * Uso: `npm run db:semear` (`semear-cli.ts`; recusa se o banco já tiver pacientes, a não ser com
  * `--substituir`).
  */
+import { gerarOperadoras } from '@medicore/dominio/seeds/convenios';
 import { paraGravar } from './conversao';
 import { semearAtividades } from '@medicore/dominio/seeds/atividades';
 import { semearConsultas } from '@medicore/dominio/seeds/consultas';
@@ -48,6 +49,8 @@ export function dadosDeExemplo(momento: Date = agora()) {
     bloqueios: [] as BloqueioAgenda[],
     /** Fase 44: a lista de espera também começa vazia. */
     espera: [] as ItemEspera[],
+    /** Fase 45: operadoras fictícias de demonstração. */
+    operadoras: gerarOperadoras(momento.toISOString()),
     ...operacoes,
   };
 }
@@ -96,6 +99,7 @@ export async function semear(
     await inserirEmLotes(tx, e.medicos, d.medicos);
     await inserirEmLotes(tx, e.consultas, d.consultas.map(linhaConsulta));
     await inserirEmLotes(tx, e.atividades, d.atividades);
+    await inserirEmLotes(tx, e.operadoras, d.operadoras);
     // Fase 34: a migração `0010` já traz os setores de partida; num banco novo, ficam os dela.
     await tx.insert(e.setores).values(d.setores).onConflictDoNothing();
     await inserirEmLotes(tx, e.leitos, d.leitos);
@@ -116,6 +120,7 @@ export async function semear(
       atividades: d.atividades.length,
       bloqueios: d.bloqueios.length,
       espera: d.espera.length,
+      operadoras: d.operadoras.length,
       setores: d.setores.length,
       leitos: d.leitos.length,
       atendimentos: d.atendimentos.length,
