@@ -82,7 +82,7 @@
 | **Onda 3** | **Depois — versões 2.4 a 2.9** | | | **~70** | | | |
 | Fase 41 | BL-61 Revisão por PR | 3 | 4 | 0,5 | 🟨 | 12/12 | |
 | Fase 42 | BL-06 Tempo real | 4 | 9 | 5 | 🟨 | 12/12 | |
-| Fase 43 | BL-11 Calendário semanal e mensal | 3 | 8 | 5 | ⬜ | | |
+| Fase 43 | BL-11 Calendário semanal e mensal | 3 | 8 | 5 | 🟨 | 14/12 | |
 | Fase 44 | BL-12 Encaixes e lista de espera | 4 | 7 | 4 | ⬜ | | |
 | Fase 45 | BL-14 Convênios e procedimentos | 4 | 7 | 5 | ⬜ | | |
 | Fase 46 | BL-15 Lembretes | 5 | 10 | 9 | ⬜ | | |
@@ -876,24 +876,24 @@ flowchart LR
 **Objetivo:** ver e mover consultas num calendário. **Duração:** 5 dias. **Branch:** `feat/fase-43-calendario`. **Especificação:** BL-11, D46.
 
 ### 43.0 Abertura
-- [ ] **43.0.1** 👤 Criar a branch; conferir a D46
+- [x] **43.0.1** 👤 Criar a branch; conferir a D46 — *14/12: branch sobre a `main` com a Fase 42 (PR #27); D46 seguida como recomendada (o pedido de executar a fase)*
 
 ### 43.1 Visão semana · BL-11.1
-- [ ] **43.1.1** `/consultas?visao=semana`: colunas por dia, linhas por horário; filtro por médico ou departamento; blocos com paciente e situação; carregada sob demanda
-- [ ] **43.1.2** Grade como tabela acessível; no celular, vira lista do dia
+- [x] **43.1.1** `/consultas?visao=semana`: colunas por dia, linhas por horário; filtro por médico ou departamento; blocos com paciente e situação; carregada sob demanda — *linhas de 30 min das 07:00 às 19:00, estendidas pelas consultas fora disso; bloco com horário, paciente, médico (sem filtro por médico) e situação; período, situação, resumo e lote só no dia; `React.lazy`*
+- [x] **43.1.2** Grade como tabela acessível; no celular, vira lista do dia — *legenda, cabeçalhos de coluna e de linha; nome do bloco pelo conteúdo (axe `label-content-name-mismatch`); abaixo de 768 px, sete botões de dia (`aria-pressed`) e a lista da visão do dia*
 
 ### 43.2 Visão mês · BL-11.2
-- [ ] **43.2.1** Contagem por dia, com os dias bloqueados (Fase 31) e feriados destacados; clique abre o dia
+- [x] **43.2.1** Contagem por dia, com os dias bloqueados (Fase 31) e feriados destacados; clique abre o dia — *rota nova `GET /consultas/contagem` (a agenda para em 1.000; até 42 dias, senão 422), mesma `contarPorDia` nos dois modos; feriado = bloqueio do hospital (sempre), o do médico só com o filtro dele; link para o dia com o filtro; `aria-current="date"`*
 
 ### 43.3 Reagendar arrastando · BL-11.3
-- [ ] **43.3.1** Arrastar o bloco para um horário livre chama o P10 (E-04 se ocupado)
-- [ ] **43.3.2** ⭐ Alternativa por teclado: "Mover para…" no menu do bloco (D46)
+- [x] **43.3.1** Arrastar o bloco para um horário livre chama o P10 (E-04 se ocupado) — *só agendadas e com `agenda.editar`; ao começar, busca os horários livres do médico nos 7 dias e marca as linhas; ao soltar, o primeiro horário livre da linha; dias passados não recebem*
+- [x] **43.3.2** ⭐ Alternativa por teclado: "Mover para…" no menu do bloco (D46) — *diálogo com novo dia e o `SeletorHorario`; no conflito, mostra o erro, limpa a escolha e recarrega*
 
 ### 43.T Testes
-- [ ] **43.T.1** e2e: arrastar e mover por teclado; axe; leitor de tela (👤 NVDA)
+- [ ] **43.T.1** e2e: arrastar e mover por teclado; axe; leitor de tela (👤 NVDA) — *`e2e/cenario22-calendario.spec.ts` nos dois modos (arrastar com o mouse, só teclado, mês e link, axe na semana e no mês, 375 px); axe achou nome acessível diferente do texto visível e o contraste do bloco cancelado esmaecido: corrigidos; 👤 falta o NVDA*
 
 ### 43.F Fechamento
-- [ ] **43.F.1** `docs/PR_FASE_43.md`; painel; backlog (BL-11 ✅); 👤 PR mesclado
+- [ ] **43.F.1** `docs/PR_FASE_43.md`; painel; backlog (BL-11 ✅); 👤 PR mesclado — *`docs/PR_FASE_43.md`; painel e backlog atualizados (BL-11 🟨 até o merge e o NVDA); 👤 merge*
 
 ## Fase 44 — BL-12 Encaixes e lista de espera
 
@@ -1408,4 +1408,5 @@ flowchart LR
 | 11/12/2026 | Encerramento 2 | Versão 2.3.0 (`release/2.3.0`, sobre a `main` com as Fases 31–40 mescladas): versão nos 4 pacotes e no OpenAPI, README (funções da Onda 2, rotas "Gestão e conta", números, andamento), `docs/RELEASE_2.3.0.md` com as notas da 2.1, 2.2 e 2.3, linha de base e lições. **Achado:** a CI da `main` estava vermelha desde o merge da Fase 38 — (1) o axe do cenário 19 media o contraste no meio da transição de cor ao trocar o tema (falhou nos PRs e na `main` das Fases 39 e 40; aqui não aparecia nem com a CPU 10× mais lenta; reproduzido congelando as transições no meio): os e2e esperam as transições de CSS antes do axe (`semTransicoes`, nos 4 arquivos com axe); (2) a 1ª abertura da Estrutura passava dos 4 s com a cobertura (`main` das Fases 38 e 39): espera de 15 s; (3) a falha da `main` depois da Fase 40 foi o Docker Hub com 500. Tags: `v2.1.0` no último commit da Fase 33 (`7b93b7f`, que entrou na `main` com a Fase 34), `v2.2.0` no merge da Fase 36 (`e8dbc6e`). Checklist da Onda 2: 7 de 8 ✅. Números finais: domínio 458 testes (97,6%), app 710 (92,1%), API 493 (98,2%), contrato 61; e2e navegador 176 + 2 pulados, API 36 + 1 pulado (com a correção, cenário 19 verde nos dois); pacote 161,4 kB / 152,8 kB (sem mudança). Lighthouse e p95 não medidos de novo (o Lighthouse foi bloqueado nesta sessão; o script do k6 é anterior ao login). Novo item BL-62 (carga com login) |
 | 12/12/2026 | Fase 41 | Proteger a `main` (BL-61): regra pronta como ruleset em `.github/rulesets/main.json` (PR, check `verificacoes` com a branch atualizada, conversas resolvidas, sem force-push nem exclusão, só merge commit, sem exceções), modelo de PR com a Definição de pronto, `docs/REVISAO_PR.md` (aplicar, conferir, ordem, prévia) e o teste que liga a regra ao job agregado (18 testes; conferido quebrando o workflow e a regra). Desvio: 0 aprovações enquanto houver uma pessoa. Achados: (1) a `release/2.3.0` não foi enviada e a tag `v2.3.0` foi criada em `7f950d0` (merge da Fase 40, versão 2.0.0, `main` vermelha): mover depois do merge; a `v2.0.0` já está em `4882936`; (2) a `main` não tinha regra nenhuma; daqui o GitHub recusa ler ou mudar a proteção (403), por isso a regra fica para você aplicar; (3) as prévias da Vercel aparecem em todo PR, mas sem variáveis rodam no modo navegador (41.3.1 depende de 27.2.1). (4) teste instável na cobertura do app (`auditoria.paginas`: a seção do histórico aparecia antes da chamada à trilha): espera a chamada. Domínio 458 testes (97,6%), app 728 (92,1%), API 493 (98,2%), contrato 61; e2e navegador 176 + 2 pulados, API 36 + 1 pulado; pacote 161,4 kB / 152,8 kB (sem mudança); sem tela nova (sem capturas nem axe) |
 | 12/12/2026 | Fase 42 | Tempo real (BL-06): D45 seguida como recomendada — SSE em `GET /api/v1/eventos` alimentado por `LISTEN/NOTIFY` (gatilho `medicore_avisar` nas 15 tabelas das telas, migração `0015`); eventos só com coleção, id e versão (R-TR1), filtrados pela leitura de cada coleção; histórico por instância para `Last-Event-ID`/`?desde=`; ping, sessão conferida sem renovar, `renovar` aos 240 s; no app, reconexão crescente, consulta de 30 s só de reserva, faixa "Reconectando…" depois de 10 s, aviso sonoro opcional (`somAlertas`, desligado). Achados: (1) o Cloud Run conta cada conexão SSE na concorrência (padrão 80): workflow com `--concurrency 400` e `--timeout 300` explícito; (2) o Cloud Run e a Vercel cortam em 300 s: a API renova aos 240 s; (3) com o canal, o sino perderia as notificações por prazo no modo API: relógio de 30 s nos dois modos; (4) **a inatividade de 30 min nunca expira com o app aberto** (a recarga automática renova a sessão desde a Fase 28) → BL-63. (5) com o canal, as variantes "sem aviso" dos cenários 4 e 8 passaram a ser avisadas no modo API: bloqueiam também o canal, e o cenário 4 "com aviso" deixou de ser pulado. Domínio 462 testes (97,6%), app 741 (92,2%), API 508 (98,2%), contrato 61; e2e navegador 176 + 6 pulados, API 41; pacote 161,8 kB (+0,4; a Onda 3 começa em 161,4, teto +5) e 153,8 kB no modo API (+1,0); capturas da faixa e da preferência em 375 e 1280, claro e escuro, conferidas; axe com a faixa aberta |
+| 14/12/2026 | Fase 43 | Calendário (BL-11): D46 seguida como recomendada — visões semana (grade de 30 min como tabela, blocos com paciente e situação, arrastar para um horário livre e "Mover para…" pelo teclado, ambos pelo P10) e mês (contagem por dia, bloqueios e feriados, link para o dia), carregadas sob demanda; no celular, a semana vira a lista do dia. Achados: (1) a agenda para em 1.000 consultas e o mês passaria disso → rota `GET /consultas/contagem` (até 42 dias), mesma contagem nos dois modos; (2) a grade do médico varia (15–30 min): ao soltar, vale o primeiro horário livre da linha; (3) axe: `aria-label` diferente do texto visível nos blocos, dias do mês e botões de dia → nome pelo conteúdo; bloco cancelado esmaecido sem contraste → sem opacidade. Domínio 470 testes (97,6%), app 751 (92,3%), API 512 (98,2%), contrato 61; e2e navegador 181 + 6 pulados, API 46; pacote 161,4 kB (−0,4: a contagem do mês ficou num módulo à parte, `contagem-agenda`, e as visões em pedaços próprios) e 154,1 kB no modo API (+0,3); capturas da semana e do mês em 375 e 1280, claro e escuro, conferidas; 👤 NVDA |
 | | | |
