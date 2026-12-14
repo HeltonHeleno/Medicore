@@ -8,6 +8,7 @@ import { cadastros as c } from './cliente';
 
 export const listarConsultas: typeof L.listarConsultas = c.listarConsultas;
 export const obterConsulta: typeof L.obterConsulta = c.obterConsulta;
+export const contarConsultasPorDia: typeof L.contarConsultasPorDia = c.contarConsultasPorDia;
 export const horariosLivres: typeof L.horariosLivres = c.horariosLivres;
 export const proximoDiaDisponivel: typeof L.proximoDiaDisponivel = c.proximoDiaDisponivel;
 export const agendarConsulta: typeof L.agendarConsulta = c.agendarConsulta;

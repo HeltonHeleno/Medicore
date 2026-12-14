@@ -20,6 +20,7 @@ import type { EntradaMedico } from '../schemas/medico';
 import type { EntradaPaciente, EntradaRecemNascido, EntradaUniao } from '../schemas/paciente';
 import type { PendenciaModulo } from '../erros';
 import type { DepartamentoBase } from '../config/departamentos';
+import type { ContagemDia } from '../utils/contagem-agenda';
 import type {
   Atividade,
   BloqueioDetalhado,
@@ -28,6 +29,7 @@ import type {
   Disponibilidade,
   FiltrosAgenda,
   FiltrosBloqueios,
+  FiltrosContagemAgenda,
   FiltrosMedicos,
   FiltrosPacientes,
   HorarioAgenda,
@@ -258,6 +260,13 @@ export function criarClienteCadastros(transporte: TransporteApi) {
       chamar<ConsultaDetalhada[]>({
         metodo: 'GET',
         caminho: '/consultas',
+        consulta: { ...filtros },
+      }),
+    /** Fase 43 (BL-11.2): consultas por dia, para a visão do mês. */
+    contarConsultasPorDia: (filtros: FiltrosContagemAgenda) =>
+      chamar<ContagemDia[]>({
+        metodo: 'GET',
+        caminho: '/consultas/contagem',
         consulta: { ...filtros },
       }),
     obterConsulta: (id: string) =>
