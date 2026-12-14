@@ -16,6 +16,7 @@ import { ErroConflito } from '@medicore/dominio/erros';
 import { pacienteComCpf, pacienteComDocumento } from '../../services/pacientes';
 import { tdoc } from '@medicore/dominio/i18n/pt-BR/documentos';
 import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
+import { tlb } from '@medicore/dominio/i18n/pt-BR/lembretes';
 import {
   MOTIVOS_SEM_DOCUMENTO,
   TIPOS_IDENTIFICACAO,
@@ -47,6 +48,7 @@ import { ResumoErros } from '../ui/form/ResumoErros';
 import { SecaoFormulario } from '../ui/form/SecaoFormulario';
 import { Select } from '../ui/form/Select';
 import { Textarea } from '../ui/form/Textarea';
+import { ConsentimentoLembretes } from './ConsentimentoLembretes';
 import { SecaoConvenio } from './SecaoConvenio';
 import { valoresDoPaciente, type ValoresPaciente } from './valoresPaciente';
 import { ControleData, ControleHora } from '../ui/form/ControlesTemporais';
@@ -81,6 +83,7 @@ const ROTULOS: Record<string, string> = {
   'convenio.validade': c.validade,
   'convenio.operadoraId': tcv.operadora,
   'convenio.planoId': tcv.plano,
+  contatoLembretes: tlb.consentimento,
   responsavel: p.secoes.responsavel,
   'responsavel.nome': c.responsavelNome,
   'responsavel.cpf': c.responsavelCpf,
@@ -587,6 +590,18 @@ export function FormPaciente({
         <Campo rotulo={c.email} nome="email" erro={erroDe('email')}>
           <Input type="email" {...register('email')} autoComplete="email" maxLength={120} />
         </Campo>
+        <Controller
+          control={control}
+          name="contatoLembretes"
+          render={({ field }) => (
+            <ConsentimentoLembretes
+              valor={field.value ?? []}
+              aoMudar={field.onChange}
+              erro={erroDe('contatoLembretes')}
+              registro={paciente?.consentimentoContato}
+            />
+          )}
+        />
       </SecaoFormulario>
 
       <SecaoFormulario

@@ -76,7 +76,7 @@ describe('relatórios no navegador (BL-40)', { timeout: 30_000 }, () => {
   });
 
   it('agenda e emergência geram; período inválido é recusado no campo (R-RL3)', async () => {
-    expect((await gerarRelatorio('agenda', {})).secoes).toHaveLength(3);
+    expect((await gerarRelatorio('agenda', {})).secoes).toHaveLength(4);
     expect((await gerarRelatorio('emergencia', { cor: 'vermelho' })).filtros).toContainEqual({
       rotulo: 'Cor',
       valor: 'Vermelho',

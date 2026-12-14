@@ -70,9 +70,17 @@ test('"Mover para…" pelo teclado faz a mesma mudança', async ({ page }) => {
   await agendar(page, p.id, '09:30');
   await abrir(page, SEMANA);
   const menu = page.getByRole('button', { name: `Mais ações para ${nomeExibido(p)}, 09:30` });
-  await menu.focus();
-  await page.keyboard.press('Enter');
-  await page.getByRole('menuitem', { name: 'Mover para…' }).press('Enter');
+  const mover = page.getByRole('menuitem', { name: 'Mover para…' });
+  // Fase 46: no modo API a semana pode recarregar (tempo real) logo depois de abrir e fechar o
+  // menu; abre de novo pelo teclado enquanto ele não estiver aberto.
+  await expect(async () => {
+    if ((await menu.getAttribute('aria-expanded')) !== 'true') {
+      await menu.focus();
+      await page.keyboard.press('Enter');
+    }
+    await expect(mover).toBeVisible({ timeout: 1_000 });
+  }).toPass();
+  await mover.press('Enter');
   const dialogo = page.getByRole('dialog', { name: `Mover a consulta de ${nomeExibido(p)}` });
   await expect(dialogo).toBeVisible();
   const onze = dialogo.getByRole('radio', { name: /^11:00/ });

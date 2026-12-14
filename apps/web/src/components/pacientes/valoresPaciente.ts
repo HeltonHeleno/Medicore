@@ -1,3 +1,4 @@
+import type { CanalLembrete } from '@medicore/dominio/types';
 import type {
   MotivoSemDocumento,
   Paciente,
@@ -47,6 +48,8 @@ export interface ValoresPaciente {
   contatoEmergencia: { nome: string; telefone: string; parentesco: string };
   observacoes: string;
   consentimentoLgpd: boolean;
+  /** Fase 46 (BL-15.1): canais aceitos para os lembretes. */
+  contatoLembretes: CanalLembrete[];
 }
 
 /** Converte um paciente gravado (ou nada, no cadastro) nos valores do formulário. */
@@ -113,5 +116,6 @@ export function valoresDoPaciente(pac?: Paciente): ValoresPaciente {
     observacoes: pac?.observacoes ?? '',
     // Fase 32: o não identificado chega sem consentimento; o formulário pede o aceite.
     consentimentoLgpd: Boolean(pac?.consentimentoLgpd),
+    contatoLembretes: pac?.consentimentoContato?.canais ?? [],
   };
 }

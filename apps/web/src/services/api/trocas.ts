@@ -11,6 +11,8 @@ export const SERVICOS_DO_MODO_API = [
   'espera-saida',
   // Fase 45: convênios e procedimentos.
   'convenios',
+  // Fase 46: lembretes (enviados pelo servidor).
+  'lembretes',
   // Fase 32: união de cadastros.
   'uniao',
   // Fase 33: alergias estruturadas.

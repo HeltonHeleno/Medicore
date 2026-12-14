@@ -26,6 +26,8 @@ export const CADASTROS = [
   // Fase 45
   'operadoras',
   'procedimentos_padrao',
+  // Fase 46
+  'lembretes',
 ] as const;
 export const OPERACIONAIS: readonly string[] = Object.values(NOMES_OPERACOES);
 export const INTERVALO_RECARGA_MS = 30_000;

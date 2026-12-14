@@ -44,6 +44,8 @@ const LEITORES: { [K in keyof DadosRelatorio]: () => DadosRelatorio[K] } = {
   dispensacoes: () => repoDispensacoes.todos(),
   medicos: () => repoMedicos.todos(),
   consultas: () => repoConsultas.todos(),
+  // Fase 46: os lembretes são enviados pelo servidor; no navegador, nenhum.
+  lembretes: () => [],
 };
 
 /** BL-40.1–40.5: o relatório na tela. */

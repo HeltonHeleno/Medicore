@@ -359,6 +359,19 @@ const rotasAcesso: RouteObject[] = COM_LOGIN
     }))
   : [];
 
+/**
+ * Fase 46 (BL-15.3): o link do lembrete, público e fora do layout (o paciente não tem login). No
+ * modo navegador a página só avisa que os lembretes dependem do servidor.
+ */
+const rotasPublicas: RouteObject[] = [
+  {
+    path: 'lembrete/:token',
+    lazy: pagina(() => import('./pages/lembrete/Lembrete')),
+    errorElement: <ErroDeRota />,
+    hydrateFallbackElement: <CarregandoPagina />,
+  },
+];
+
 /** Itens do menu que já têm telas próprias (os demais usam o Placeholder). */
 const COM_TELA = new Set([
   '/configuracoes',
@@ -384,6 +397,7 @@ const COM_TELA = new Set([
 export function criarRotas(rotasExtras: RouteObject[] = []): RouteObject[] {
   return [
     ...rotasAcesso,
+    ...rotasPublicas,
     {
       element: (
         <ProtegerSessao>
