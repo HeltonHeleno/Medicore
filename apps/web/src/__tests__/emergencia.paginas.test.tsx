@@ -101,17 +101,33 @@ describe('Fila (18.2)', { timeout: 30_000 }, () => {
     const d = await dialogo(`Chamar ${alvo.numero}`);
     const medico = await within(d).findByRole('combobox', { name: /Médico/ });
     await user.selectOptions(medico, MEDICO_EMERGENCIA);
+    // Fase 50 (BL-31.2): sem a sala, não chama (a TV mostra número e sala).
+    await user.click(within(d).getByRole('button', { name: 'Chamar' }));
+    expect(
+      within(d).getByRole('combobox', { name: /Sala ou consultório/ }),
+    ).toHaveAccessibleDescription(/Selecione/);
+    await user.selectOptions(
+      within(d).getByRole('combobox', { name: /Sala ou consultório/ }),
+      'Consultório 2',
+    );
     await user.click(within(d).getByRole('button', { name: 'Chamar' }));
     expect(await toast(new RegExp(`${alvo.numero} chamado`))).toBeInTheDocument();
     expect(repoAtendimentos.obter(alvo.id)).toMatchObject({
       status: 'em_atendimento',
       medicoId: MEDICO_EMERGENCIA,
     });
+    expect(repoAtendimentos.obter(alvo.id)!.eventos.at(-1)).toMatchObject({
+      tipo: 'chamado',
+      sala: 'Consultório 2',
+    });
     const outro = abertos('aguardando_atendimento')[0];
     await user.click(await screen.findByRole('button', { name: `Chamar ${outro.numero}` }));
     const d2 = await dialogo(`Chamar ${outro.numero}`);
     await waitFor(() =>
       expect(within(d2).getByRole('combobox', { name: /Médico/ })).toHaveValue(MEDICO_EMERGENCIA),
+    );
+    expect(within(d2).getByRole('combobox', { name: /Sala ou consultório/ })).toHaveValue(
+      'Consultório 2',
     );
     esperarConsistente();
   });
@@ -123,6 +139,10 @@ describe('Fila (18.2)', { timeout: 30_000 }, () => {
     await user.click(await screen.findByRole('button', { name: `Chamar ${alvo.numero}` }));
     const d = await dialogo(`Chamar ${alvo.numero}`);
     await within(d).findByRole('combobox', { name: /Médico/ });
+    await user.selectOptions(
+      within(d).getByRole('combobox', { name: /Sala ou consultório/ }),
+      'Consultório 1',
+    );
     gravarComoOutraAba<Atendimento>('atendimentos', (itens) =>
       itens.map((x) =>
         x.id === alvo.id

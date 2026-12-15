@@ -18,7 +18,7 @@ const plural = (n: number, um: string, varios: string) => (n === 1 ? um : varios
 
 export const tl = {
   titulo: 'Gestão de leitos',
-  abas: { mapa: 'Mapa', internacoes: 'Internações' },
+  abas: { mapa: 'Mapa', internacoes: 'Internações', aprazamento: 'Plano de cuidados' },
   internarPaciente: 'Internar paciente',
   /** Fase 34: link para a estrutura hospitalar. */
   estrutura: 'Estrutura',

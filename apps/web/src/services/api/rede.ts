@@ -91,7 +91,14 @@ export function criarTransporte(
 
   return async (r) => {
     const resposta = await enviar(r);
-    if (resposta.status === 401 && !r.caminho.startsWith('/auth/')) aoPerderSessao();
+    // Fase 50: o 401 da TV do painel de chamada é do token do dispositivo, não da sessão de alguém.
+    if (
+      resposta.status === 401 &&
+      !r.caminho.startsWith('/auth/') &&
+      !r.caminho.startsWith('/painel-chamada')
+    ) {
+      aoPerderSessao();
+    }
     if (r.metodo !== 'GET') {
       const falhouPorRede = resposta.status === 0 || [502, 503, 504].includes(resposta.status);
       ultimaFalha = falhouPorRede ? () => enviar(r) : null;

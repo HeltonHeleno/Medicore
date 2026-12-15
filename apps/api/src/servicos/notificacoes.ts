@@ -26,6 +26,7 @@ import {
   consultas,
   lembretes,
   notificacoesLidas,
+  prescricoes,
   notificacoesPreferencias,
 } from '../banco/esquema';
 import {
@@ -33,12 +34,14 @@ import {
   repoBloqueios,
   repoConsultas,
   repoEspera,
+  repoInternacoes,
   repoLembretes,
   repoLeitos,
   repoLotes,
   repoMedicamentos,
   repoMedicos,
   repoPacientes,
+  repoPrescricoes,
   repoSetores,
   repoSolicitacoes,
 } from './operacoes/repos';
@@ -99,6 +102,15 @@ function notificacoesDeAgora(grupos: readonly GrupoNotificacao[]): Notificacao[]
       (c) => (c.status === 'agendada' || c.status === 'cancelada') && c.inicio >= desde,
     );
   }
+  if (precisa.has('prescricoes')) {
+    // Fase 48 (A12): só as prescrições ativas (as doses atrasadas da enfermagem).
+    d.prescricoes = repoPrescricoes.onde(
+      'notificacoes:prescricoes:ativas',
+      () => eq(prescricoes.situacao, 'ativa'),
+      (p) => p.situacao === 'ativa',
+    );
+  }
+  if (precisa.has('internacoes')) d.internacoes = repoInternacoes.todos();
   return gerarNotificacoes(d, grupos, momento);
 }
 

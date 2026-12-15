@@ -52,6 +52,7 @@ import {
 } from '@medicore/dominio/utils/compatibilidade-leito';
 import { dataDoInstante, hojeNoFuso, idade, somarDias } from '@medicore/dominio/utils/datas';
 import { gerarId } from '@medicore/dominio/utils/id';
+import { encerrarPrescricoesDaAlta, reabrirPrescricoesDaAlta } from './prescricao';
 import { pesoRisco } from '@medicore/dominio/utils/fila';
 import { agora } from '@medicore/dominio/utils/relogio';
 import {
@@ -653,6 +654,8 @@ export const darAlta = async (
         ta.altaRegistrada(nomePaciente(int.pacienteId), tl.tiposAlta[dados.tipo]),
         int.id,
       );
+      // Fase 48 (BL-21): a alta encerra a prescrição.
+      encerrarPrescricoesDaAlta(int.id, dados.tipo, momento);
       const consultasCanceladas =
         dados.tipo === 'obito'
           ? registrarObito(int.pacienteId, dados.em, { tipo: 'internacao', id: int.id })
@@ -683,6 +686,7 @@ export const desfazerAlta = async (
       }
       const obito = int.alta.tipo === 'obito';
       if (obito) desfazerObito(int.pacienteId);
+      reabrirPrescricoesDaAlta(int.id, int.alta.registradaEm);
       const paciente = obterOu(repoPacientes.obter(int.pacienteId), t.erros.pacienteNaoEncontrado);
       const erro = erroSituacao(paciente, situacaoDoPaciente(paciente.id), {
         internacao: true,

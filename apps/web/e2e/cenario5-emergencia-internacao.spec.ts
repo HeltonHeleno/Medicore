@@ -41,6 +41,8 @@ test('emergência até a internação, passando pelo mapa de leitos', async ({ p
   await page.getByRole('button', { name: 'Chamar para atendimento' }).click();
   const chamar = page.getByRole('dialog', { name: `Chamar ${numero}` });
   await chamar.getByRole('combobox', { name: /Médico/ }).selectOption('med-marcos-ribeiro');
+  // Fase 50 (BL-31.2): a sala que aparece na TV.
+  await chamar.getByRole('combobox', { name: /Sala ou consultório/ }).selectOption('Consultório 1');
   await chamar.getByRole('button', { name: 'Chamar' }).click();
   await toast(page, new RegExp(`${numero} chamado`));
 

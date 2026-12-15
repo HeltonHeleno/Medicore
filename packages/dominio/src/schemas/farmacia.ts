@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { MAX_ITENS_DISPENSACAO } from '../config/limites';
+import { UNIDADES_DOSE, type UnidadeDose } from '../types/prescricao';
 import { t } from '../i18n/pt-BR';
 import { dataValida, hojeNoFuso } from '../utils/datas';
 import {
@@ -13,6 +14,7 @@ import {
   inteiroPositivo,
   justificativa,
   motivo,
+  numeroOpcional,
   opcional,
   textoObrigatorio,
   textoOpcional,
@@ -40,18 +42,34 @@ export const UNIDADES = [
 export const LISTAS_CONTROLADO = ['A1', 'A2', 'A3', 'B1', 'B2', 'C1', 'C5'] as const;
 
 /** F1 */
-export const esquemaMedicamento = z.object({
-  nome: textoObrigatorio(3, 120),
-  nomeComercial: textoOpcional(120),
-  principioAtivo: textoObrigatorio(3, 120),
-  classe: textoOpcional(80),
-  concentracao: textoObrigatorio(1, 40),
-  forma: z.enum(FORMAS, { error: v.selecione }),
-  unidade: z.enum(UNIDADES, { error: v.selecione }),
-  controlado: opcional(z.enum(LISTAS_CONTROLADO)),
-  unidadesPorEmbalagem: opcional(inteiroPositivo),
-  estoqueMinimo: inteiroNaoNegativo,
-});
+export const esquemaMedicamento = z
+  .object({
+    nome: textoObrigatorio(3, 120),
+    nomeComercial: textoOpcional(120),
+    principioAtivo: textoObrigatorio(3, 120),
+    classe: textoOpcional(80),
+    concentracao: textoObrigatorio(1, 40),
+    forma: z.enum(FORMAS, { error: v.selecione }),
+    unidade: z.enum(UNIDADES, { error: v.selecione }),
+    controlado: opcional(z.enum(LISTAS_CONTROLADO)),
+    unidadesPorEmbalagem: opcional(inteiroPositivo),
+    estoqueMinimo: inteiroNaoNegativo,
+    /** Fase 48 (BL-21.1): dose máxima por administração (os dois ou nenhum). */
+    doseMaximaValor: numeroOpcional(0.001, 100_000, v.numeroInvalido),
+    doseMaximaUnidade: opcional(z.enum(UNIDADES_DOSE, { error: v.selecione })),
+  })
+  .superRefine((d, ctx) => {
+    if (d.doseMaximaValor !== undefined && !d.doseMaximaUnidade)
+      ctx.addIssue({ code: 'custom', path: ['doseMaximaUnidade'], message: v.selecione });
+    if (d.doseMaximaValor === undefined && d.doseMaximaUnidade)
+      ctx.addIssue({ code: 'custom', path: ['doseMaximaValor'], message: v.numeroInvalido });
+  });
+
+/** A dose máxima no formato do cadastro (ou nada). */
+export const doseMaximaDe = (d: { doseMaximaValor?: number; doseMaximaUnidade?: UnidadeDose }) =>
+  d.doseMaximaValor !== undefined && d.doseMaximaUnidade
+    ? { valor: d.doseMaximaValor, unidade: d.doseMaximaUnidade }
+    : undefined;
 
 /** F2 */
 export const esquemaEntrada = z
@@ -78,7 +96,7 @@ export const esquemaEntrada = z
   );
 
 const alertaConfirmado = z.object({
-  tipo: z.enum(['alergia', 'controlado', 'quantidade_alta']),
+  tipo: z.enum(['alergia', 'controlado', 'quantidade_alta', 'fora_da_prescricao']),
   medicamentoId: z.string(),
   termo: textoOpcional(120),
   justificativa: opcional(justificativa),
@@ -96,11 +114,13 @@ export const esquemaDispensacao = z
       .min(1, v.itensMinimo)
       .max(MAX_ITENS_DISPENSACAO, v.itensMaximo(MAX_ITENS_DISPENSACAO)),
     alertasConfirmados: z.array(alertaConfirmado).default([]),
+    /** Fase 48 (BL-21.4): a dispensação feita a partir da prescrição. */
+    prescricaoId: z.string().min(1).optional(),
   })
   .superRefine(
     (d, ctx) => {
       (d.alertasConfirmados ?? []).forEach((a, i) => {
-        if (a.tipo === 'alergia' && !a.justificativa) {
+        if ((a.tipo === 'alergia' || a.tipo === 'fora_da_prescricao') && !a.justificativa) {
           ctx.addIssue({
             code: 'custom',
             message: v.justificativaObrigatoria,

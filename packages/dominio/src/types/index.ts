@@ -53,3 +53,4 @@ export * from './notificacao';
 export * from './parametro';
 export * from './perfil';
 export * from './lembrete';
+export * from './prescricao';

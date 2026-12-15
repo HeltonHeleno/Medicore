@@ -193,8 +193,8 @@ export function criarClienteOperacoes(transporte: TransporteApi) {
       post<Atendimento>(`/atendimentos/${enc(id)}/triagem`, entrada, versao),
     reavaliar: (id: string, entrada: EntradaReavaliacao, versao: number) =>
       post<Atendimento>(`/atendimentos/${enc(id)}/reavaliacao`, entrada, versao),
-    chamar: (id: string, medicoId: string, versao: number) =>
-      post<Atendimento>(`/atendimentos/${enc(id)}/chamar`, { medicoId }, versao),
+    chamar: (id: string, medicoId: string, versao: number, sala?: string) =>
+      post<Atendimento>(`/atendimentos/${enc(id)}/chamar`, { medicoId, sala }, versao),
     colocarEmObservacao: (id: string, leitoId: string, versao: number) =>
       post<Atendimento>(`/atendimentos/${enc(id)}/observacao`, { leitoId }, versao),
     retomarAtendimento: (id: string, versao: number) =>

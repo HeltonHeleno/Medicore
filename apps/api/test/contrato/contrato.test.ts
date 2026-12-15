@@ -98,6 +98,8 @@ describe('rotas do sistema', () => {
           !caminho.endsWith('/exportar') &&
           // Fase 47: as listas exportadas também (test/importacao.test.ts).
           !caminho.includes('/exportacao/') &&
+          // Fase 50: a TV do painel de chamada usa o token do dispositivo (test/painel-chamada.test.ts).
+          !caminho.includes('/painel-chamada') &&
           // A foto do perfil responde a imagem, ou 404 sem foto (tem teste próprio).
           !caminho.endsWith('/perfil/foto') &&
           // Fase 42: o canal de tempo real é um fluxo SSE que não termina (test/eventos.test.ts).

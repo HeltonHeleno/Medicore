@@ -39,6 +39,8 @@ export const ta = {
     'convenios.editar': 'gerenciar convênios e procedimentos',
     'cadastros.importar': 'importar cadastros',
     'listas.exportar': 'exportar listas',
+    'prescricoes.prescrever': 'prescrever',
+    'prescricoes.administrar': 'aprazar e checar a administração',
   } satisfies Record<Acao, string>,
 
   /** Ação de segurança das gravações (R-AU4). */

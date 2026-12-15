@@ -22,6 +22,14 @@ export const ROTAS: Record<string, Exigencia> = {
   'GET /api/v1/lembrete/:token': 'publica',
   'POST /api/v1/lembrete/:token/resposta': 'publica',
   'POST /api/v1/lembretes/retorno': 'publica',
+  // Fase 50 (BL-31.1): a TV do painel de chamada não tem sessão; as rotas conferem o token do
+  // dispositivo (cookie `medicore_painel`).
+  'POST /api/v1/painel-chamada/ligar': 'publica',
+  'GET /api/v1/painel-chamada': 'publica',
+  'GET /api/v1/painel-chamada/eventos': 'publica',
+  'GET /api/v1/paineis-chamada': 'usuarios.administrar',
+  'POST /api/v1/paineis-chamada': 'usuarios.administrar',
+  'POST /api/v1/paineis-chamada/:id/revogar': 'usuarios.administrar',
 
   // Usuários (BL-02.5): até a leitura é só do Administrador.
   'GET /api/v1/usuarios': 'usuarios.administrar',
@@ -184,6 +192,14 @@ export const ROTAS: Record<string, Exigencia> = {
   'POST /api/v1/lotes/:id/ajuste': 'farmacia.estoque',
   'POST /api/v1/lotes/:id/bloquear': 'farmacia.estoque',
   'POST /api/v1/lotes/:id/desbloquear': 'farmacia.estoque',
+  // Fase 48 (BL-21, D51): o médico do plantão prescreve; a enfermagem apraza e checa.
+  'POST /api/v1/prescricoes': 'prescricoes.prescrever',
+  'POST /api/v1/prescricoes/:id/renovar': 'prescricoes.prescrever',
+  'POST /api/v1/prescricoes/:id/assumir': 'prescricoes.prescrever',
+  'POST /api/v1/prescricoes/:id/itens/:itemId/suspender': 'prescricoes.prescrever',
+  'POST /api/v1/prescricoes/:id/itens/:itemId/aprazar': 'prescricoes.administrar',
+  'POST /api/v1/prescricoes/:id/itens/:itemId/ajustar': 'prescricoes.administrar',
+  'POST /api/v1/prescricoes/:id/itens/:itemId/administracoes': 'prescricoes.administrar',
   'POST /api/v1/dispensacoes': 'farmacia.dispensacao',
   'POST /api/v1/dispensacoes/:id/itens/:indice/devolucao': 'farmacia.dispensacao',
   'POST /api/v1/dispensacoes/:id/estornar': 'farmacia.dispensacao',

@@ -98,6 +98,8 @@ export interface EventoAtendimento {
   medicoId?: string;
   /** E3: minutos além do prazo no momento do chamado. */
   excessoMin?: number;
+  /** Fase 50 (BL-31.2): sala ou consultório anunciado na TV. */
+  sala?: string;
 }
 
 export interface Atendimento extends EntidadeBase, Arquivavel {

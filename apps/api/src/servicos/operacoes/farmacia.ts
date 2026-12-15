@@ -16,6 +16,9 @@ import { FUSO_HOSPITAL, JANELAS_CORRECAO_H, POR_PAGINA } from '@medicore/dominio
 import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
+import { tpr } from '@medicore/dominio/i18n/pt-BR/prescricao';
+import { doseMaximaDe } from '@medicore/dominio/schemas/farmacia';
+import { conferirPrescricaoDaDispensacao } from './prescricoes';
 import type {
   EntradaAjuste,
   EntradaBloqueioLote,
@@ -458,6 +461,8 @@ export const criarMedicamento = (entrada: EntradaMedicamento): Medicamento => {
         unidade: dados.unidade,
         ...(dados.controlado ? { controlado: { lista: dados.controlado } } : {}),
         ...(dados.unidadesPorEmbalagem ? { unidadesPorEmbalagem: dados.unidadesPorEmbalagem } : {}),
+        // Fase 48 (BL-21.1): a dose máxima (opcional) que a prescrição confere.
+        ...(doseMaximaDe(dados) ? { doseMaxima: doseMaximaDe(dados) } : {}),
         estoqueMinimo: dados.estoqueMinimo,
         ativo: true,
       });
@@ -500,6 +505,7 @@ export const editarMedicamento = (
         unidade: dados.unidade,
         controlado: dados.controlado ? { lista: dados.controlado } : undefined,
         unidadesPorEmbalagem: dados.unidadesPorEmbalagem,
+        doseMaxima: doseMaximaDe(dados),
         estoqueMinimo: dados.estoqueMinimo,
       });
     }),
@@ -789,6 +795,17 @@ export const dispensar = (entrada: EntradaDispensacao): Dispensacao => {
       if (!destino) throw conflito('destino_inativo', to.destinoInativo, 'pacienteId');
       medicoAtivo(dados.medicoSolicitanteId, 'medicoSolicitanteId');
 
+      // Fase 48 (BL-21.4): pela prescrição — do paciente e ativa; o que estiver fora dela pede
+      // justificativa.
+      const foraDela = new Set(
+        dados.prescricaoId
+          ? conferirPrescricaoDaDispensacao(
+              dados.prescricaoId,
+              paciente.id,
+              dados.itens.map((i) => i.medicamentoId),
+            )
+          : [],
+      );
       const hoje = hojeNoFuso();
       const confirmados = dados.alertasConfirmados ?? [];
       const confirmou = (tipo: AlertaConfirmado['tipo'], medicamentoId: string) =>
@@ -838,6 +855,19 @@ export const dispensar = (entrada: EntradaDispensacao): Dispensacao => {
             ...(exigeSegundoProfissional(alergia) ? { segundoProfissional: segundo } : {}),
           });
         }
+        if (foraDela.has(m.id)) {
+          const c = confirmou('fora_da_prescricao', m.id);
+          if (!c?.justificativa)
+            throw erroCampo(
+              `itens.${i}.medicamentoId`,
+              tpr.regras.foraDaPrescricaoSemJustificativa,
+            );
+          alertas.push({
+            tipo: 'fora_da_prescricao',
+            medicamentoId: m.id,
+            justificativa: c.justificativa,
+          });
+        }
         if (m.controlado) {
           if (!confirmou('controlado', m.id))
             throw erroCampo(`itens.${i}.medicamentoId`, tf.regras.controladoSemConfirmacao);
@@ -873,6 +903,7 @@ export const dispensar = (entrada: EntradaDispensacao): Dispensacao => {
         pacienteId: paciente.id,
         destino,
         medicoSolicitanteId: dados.medicoSolicitanteId,
+        ...(dados.prescricaoId ? { prescricaoId: dados.prescricaoId } : {}),
         itens: planos.map((p) => ({
           medicamentoId: p.m.id,
           quantidade: p.quantidade,

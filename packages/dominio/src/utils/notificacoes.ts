@@ -22,7 +22,9 @@ import type {
   Consulta,
   GrupoNotificacao,
   ItemEspera,
+  Internacao,
   Lembrete,
+  Prescricao,
   Leito,
   ListaNotificacoes,
   Lote,
@@ -43,6 +45,7 @@ import { sugerirParaVaga, vagasLiberadas } from './espera';
 import { nomeSetor } from './estrutura';
 import { disponivelDe } from './fefo';
 import { estaVencido } from './tempos';
+import { dosesAtrasadas } from './prescricao-doses';
 
 /** D42: quem recebe cada grupo (os perfis da matriz que cuidam daquilo). */
 export const PERFIS_DO_GRUPO: Record<GrupoNotificacao, readonly Perfil[]> = {
@@ -51,6 +54,7 @@ export const PERFIS_DO_GRUPO: Record<GrupoNotificacao, readonly Perfil[]> = {
   pedidos_leito: ['nir'],
   estoque: ['farmacia'],
   agenda: ['recepcao'],
+  aprazamento: ['enfermagem'],
 };
 
 export const gruposDosPerfis = (perfis: readonly Perfil[]): GrupoNotificacao[] =>
@@ -63,6 +67,7 @@ export const COLECOES_DO_GRUPO = {
   pedidos_leito: ['solicitacoes', 'setores'],
   estoque: ['medicamentos', 'lotes'],
   agenda: ['bloqueios', 'consultas', 'medicos', 'espera', 'lembretes'],
+  aprazamento: ['prescricoes', 'internacoes', 'leitos'],
 } as const satisfies Record<GrupoNotificacao, readonly string[]>;
 
 export interface DadosNotificacoes {
@@ -84,6 +89,9 @@ export interface DadosNotificacoes {
   espera?: readonly ItemEspera[];
   /** Fase 46 (BL-15.4): os lembretes que não foram entregues (viram "ligar para o paciente"). */
   lembretes?: readonly Lembrete[];
+  /** Fase 48 (A12): as prescrições ativas e as internações (o leito de cada uma). */
+  prescricoes?: readonly Prescricao[];
+  internacoes?: readonly Internacao[];
 }
 
 const PESO: Record<PrioridadeAlerta, number> = { alta: 0, media: 1, baixa: 2 };
@@ -265,6 +273,27 @@ export function gerarNotificacoes(
         local: `${medico ? nomeExibicaoMedico(medico) : '—'}, ${formatarDataHora(c.inicio)}`,
         desde: l.situacaoEm ?? l.atualizadoEm,
         link: `/consultas/${c.id}`,
+        obrigatoria: false,
+      });
+    }
+  }
+
+  if (quer.has('aprazamento')) {
+    // Fase 48 (BL-21.3, A12): dose pendente há mais de 1 h. Sem o nome do paciente nem o
+    // medicamento (37.1.2): o leito e o horário; o plano de cuidados mostra o resto.
+    const leitos = new Map((d.leitos ?? []).map((l) => [l.id, l]));
+    const internacoes = new Map((d.internacoes ?? []).map((i) => [i.id, i]));
+    for (const a of dosesAtrasadas(d.prescricoes ?? [], momento)) {
+      const int = internacoes.get(a.prescricao.internacaoId);
+      if (int?.status !== 'ativa') continue;
+      lista.push({
+        chave: `dose-${a.prescricao.id}-${a.item.id}-${a.horario}`,
+        grupo: 'aprazamento',
+        prioridade: 'media',
+        titulo: tn.avisos.doseAtrasada(a.atrasoMin),
+        local: `${leitos.get(int.leitoId)?.codigo ?? '—'}, ${formatarDataHora(a.horario)}`,
+        desde: a.horario,
+        link: '/leitos/aprazamento',
         obrigatoria: false,
       });
     }

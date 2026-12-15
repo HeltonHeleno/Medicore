@@ -15,4 +15,6 @@ export const NOMES_OPERACOES = {
   movimentacoes: 'movimentacoes',
   dispensacoes: 'dispensacoes',
   resumos: 'resumos_mensais',
+  /** Fase 48 (BL-21): prescrições (sem dados de exemplo). */
+  prescricoes: 'prescricoes',
 } as const;

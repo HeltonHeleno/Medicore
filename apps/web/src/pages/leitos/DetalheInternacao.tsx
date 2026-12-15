@@ -4,6 +4,7 @@ import { BotaoRegistrarAlergia } from '../../components/alergias/BotaoRegistrarA
 import { ArrowLeft, Info } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { SecaoDispensacoes } from '../../components/farmacia/SecaoDispensacoes';
+import { CartaoPrescricao } from '../../components/prescricao/CartaoPrescricao';
 import { AlertaAlergias } from '../../components/pacientes/AlertaAlergias';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import { Button, ButtonLink } from '../../components/ui/Button';
@@ -338,6 +339,9 @@ export default function DetalheInternacao() {
             )}
           </Card>
         )}
+
+        {/* Fase 48 (BL-21): a prescrição e o aprazamento. */}
+        <CartaoPrescricao internacao={i} />
 
         <SecaoDispensacoes destinoId={i.id} />
 

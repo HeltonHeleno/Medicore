@@ -237,6 +237,8 @@ export interface RegistrosCompletos {
   dispensacoes: ComPaciente[];
   solicitacoes: (ComPaciente & { status: string })[];
   filhos: { id: string }[];
+  /** Fase 48 (BL-21): as prescrições seguem as internações. */
+  prescricoes?: ComPaciente[];
 }
 
 export interface ContextoUniao {
@@ -300,7 +302,7 @@ export function executarUniao(
     ...(identificacaoDoOutro ? { cpf: undefined, documento: undefined } : {}),
   });
   for (const tipo of Object.keys(deOutro) as (keyof RegistrosCompletos)[]) {
-    for (const r of deOutro[tipo]) ctx.mover(tipo, r.id, manterId);
+    for (const r of deOutro[tipo] as { id: string }[]) ctx.mover(tipo, r.id, manterId);
   }
   const unido = ctx.pacientes.atualizar(manterId, {
     ...mudancas,

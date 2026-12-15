@@ -17,6 +17,8 @@
  */
 import type {
   AlertaConfirmado,
+  Prescricao,
+  UnidadeDose,
   AltaInternacao,
   BloqueioLeito,
   BloqueioLote,
@@ -522,6 +524,8 @@ export const medicamentos = pgTable(
     unidade: text().notNull(),
     controlado: jsonb().$type<{ lista: string }>(),
     unidadesPorEmbalagem: integer(),
+    // Fase 48 (BL-21.1): dose máxima por administração, preenchida pela farmácia.
+    doseMaxima: jsonb().$type<{ valor: number; unidade: UnidadeDose }>(),
     estoqueMinimo: integer().notNull(),
   },
   (t) => [
@@ -557,6 +561,42 @@ export const lotes = pgTable(
   ],
 );
 
+/**
+ * Fase 48 (BL-21, D51) — Prescrição eletrônica. Assinada não muda: os itens, o aprazamento (A21), as
+ * checagens e os eventos ficam em JSONB na própria linha, e a versão (If-Match) protege a gravação.
+ */
+export const prescricoes = pgTable(
+  'prescricoes',
+  {
+    ...base,
+    pacienteId: text()
+      .notNull()
+      .references(() => pacientes.id),
+    internacaoId: text()
+      .notNull()
+      .references(() => internacoes.id),
+    medicoId: text()
+      .notNull()
+      .references(() => medicos.id),
+    responsavelId: text()
+      .notNull()
+      .references(() => medicos.id),
+    assinatura: jsonb().$type<Prescricao['assinatura']>().notNull(),
+    validaAte: instante().notNull(),
+    situacao: text().$type<Prescricao['situacao']>().notNull(),
+    encerramento: jsonb().$type<Prescricao['encerramento']>(),
+    renovadaDe: text(),
+    itens: jsonb().$type<Prescricao['itens']>().notNull(),
+    eventos: jsonb().$type<Prescricao['eventos']>().notNull(),
+  },
+  (t) => [
+    check('prescricoes_situacao', sql`${t.situacao} in ('ativa', 'encerrada', 'substituida')`),
+    index('prescricoes_internacao').on(t.internacaoId, t.criadoEm),
+    index('prescricoes_paciente').on(t.pacienteId),
+    index('prescricoes_situacao').on(t.situacao),
+  ],
+);
+
 export const dispensacoes = pgTable(
   'dispensacoes',
   {
@@ -569,6 +609,8 @@ export const dispensacoes = pgTable(
     medicoSolicitanteId: text()
       .notNull()
       .references(() => medicos.id),
+    // Fase 48 (BL-21.4): a dispensação pela prescrição.
+    prescricaoId: text().references(() => prescricoes.id),
     itens: jsonb().$type<ItemDispensacao[]>().notNull(),
     alertasConfirmados: jsonb().$type<AlertaConfirmado[]>().notNull().default([]),
     status: text().$type<'realizada' | 'estornada'>().notNull(),
@@ -724,6 +766,25 @@ export const convites = pgTable(
   (t) => [index('convites_usuario').on(t.usuarioId)],
 );
 
+/**
+ * Fase 50 (BL-31.1, D53) — As TVs do painel de chamada: um token por TV (só o hash aqui), sem login
+ * de pessoa. Revogar desliga a TV na hora. Na trilha da auditoria; fora do canal de tempo real.
+ */
+export const paineisChamada = pgTable(
+  'paineis_chamada',
+  {
+    id: text().primaryKey(),
+    nome: text().notNull(),
+    tokenHash: text().notNull(),
+    criadoEm: instante().notNull(),
+    criadoPor: text(),
+    /** A última vez que uma TV ligou com o link (não muda a cada consulta). */
+    ativadoEm: instante(),
+    revogadoEm: instante(),
+  },
+  (t) => [uniqueIndex('paineis_chamada_token').on(t.tokenHash)],
+);
+
 /** Códigos de recuperação do MFA (só o hash), uso único. */
 export const codigosRecuperacao = pgTable(
   'codigos_recuperacao',
@@ -801,7 +862,7 @@ export const auditoriaSelos = pgTable('auditoria_selos', {
   seladoEm: instante().notNull(),
 });
 
-/** As 14 tabelas do domínio (Fase 31: + bloqueios), na ordem em que podem ser preenchidas sem violar as chaves estrangeiras. */
+/** As tabelas do domínio (Fase 31: + bloqueios; Fase 48: + prescrições), na ordem em que podem ser preenchidas sem violar as chaves estrangeiras. */
 export const TABELAS = {
   pacientes,
   medicos,
@@ -821,6 +882,8 @@ export const TABELAS = {
   internacoes,
   medicamentos,
   lotes,
+  // Fase 48 (BL-21)
+  prescricoes,
   dispensacoes,
   movimentacoes,
   resumos,

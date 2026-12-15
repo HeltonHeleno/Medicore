@@ -24,7 +24,7 @@ export {
   type SituacaoAlergias,
 } from './alergias-situacao';
 
-type ComAlergias = Pick<
+export type ComAlergias = Pick<
   Paciente,
   'alergias' | 'alergiasLista' | 'semAlergiasConhecidas' | 'alergiasRevisadas'
 >;

@@ -4,9 +4,13 @@ import {
   repoDispensacoes,
   repoInternacoes,
   repoLotes,
+  repoMedicamentos,
   repoMovimentacoes,
+  repoPrescricoes,
   repoResumos,
 } from '../services/colecoes-operacoes';
+import { darAlta } from '../services/leitos';
+import { prescrever } from '../services/prescricao';
 import { lerMeta } from '../services/repositorio';
 import { executarRetencao } from '../services/retencao';
 import { esperarConsistente, prepararOperacoes } from './utils/operacoes';
@@ -57,6 +61,40 @@ describe('A15 — retenção', () => {
       triagens: [],
     });
     esperarConsistente();
+  });
+
+  it('Fase 48: a internação com prescrição é arquivada, nunca removida', async () => {
+    const comDispensacao = new Set(repoDispensacoes.todos().map((d) => d.destino.id));
+    const int = repoInternacoes
+      .todos()
+      .filter((i) => i.status === 'ativa' && !i.atendimentoId && !comDispensacao.has(i.id))
+      .sort((a, b) => a.id.localeCompare(b.id))[0]!;
+    const med = repoMedicamentos.todos().find((m) => m.ativo && !m.controlado)!;
+    const p = await prescrever(
+      {
+        internacaoId: int.id,
+        medicoId: int.medicoResponsavelId,
+        itens: [
+          {
+            medicamentoId: med.id,
+            dose: 1,
+            unidade: 'comprimido',
+            via: 'oral',
+            frequencia: { tipo: 'unica' },
+          },
+        ],
+      },
+      {},
+    );
+    await darAlta(
+      int.id,
+      { tipo: 'melhorada', em: '2026-11-10T13:30:00.000Z', diagnostico: { principal: 'J18.9' } },
+      repoInternacoes.obter(int.id)!.versao,
+    );
+    ajustarRelogio('2027-01-20T08:00:00-03:00');
+    executarRetencao({ forcar: true });
+    expect(repoInternacoes.obter(int.id)).toMatchObject({ arquivado: true });
+    expect(repoPrescricoes.obter(p.id)).toMatchObject({ situacao: 'encerrada' });
   });
 
   it('movimentações antigas vão para o saldo arquivado do lote (INV-7)', () => {

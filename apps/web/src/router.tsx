@@ -210,6 +210,12 @@ const rotasLeitos: RouteObject = {
       handle: handle(rl.estrutura, rl.estruturaBreadcrumb),
     },
     {
+      // Fase 48 (BL-21.3): o plano de cuidados do plantão (aprazamento e checagem).
+      path: 'aprazamento',
+      lazy: pagina(() => import('./pages/leitos/Aprazamento')),
+      handle: handle(rl.aprazamento),
+    },
+    {
       path: ':leitoId',
       lazy: pagina(() => import('./pages/leitos/DetalheLeito')),
       handle: handle(rl.leito),
@@ -364,6 +370,13 @@ const rotasAcesso: RouteObject[] = COM_LOGIN
  * modo navegador a página só avisa que os lembretes dependem do servidor.
  */
 const rotasPublicas: RouteObject[] = [
+  // Fase 50 (BL-31): a TV do painel de chamada (token de dispositivo no modo API; sem login).
+  {
+    path: 'painel-chamada',
+    lazy: pagina(() => import('./pages/painel-chamada/PainelChamada')),
+    errorElement: <ErroDeRota />,
+    hydrateFallbackElement: <CarregandoPagina />,
+  },
   {
     path: 'lembrete/:token',
     lazy: pagina(() => import('./pages/lembrete/Lembrete')),

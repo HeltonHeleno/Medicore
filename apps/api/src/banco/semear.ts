@@ -22,6 +22,7 @@ import type {
   ItemEspera,
   Consulta,
   Lembrete,
+  Prescricao,
 } from '@medicore/dominio/types';
 import { dataDoInstante } from '@medicore/dominio/utils/datas';
 import { agora } from '@medicore/dominio/utils/relogio';
@@ -59,6 +60,8 @@ export function dadosDeExemplo(momento: Date = agora()) {
     operadoras: gerarOperadoras(momento.toISOString()),
     /** Fase 46: nenhum lembrete enviado nos dados de exemplo. */
     lembretes: [] as Lembrete[],
+    /** Fase 48: nenhuma prescrição nos dados de exemplo. */
+    prescricoes: [] as Prescricao[],
     ...operacoes,
   };
 }
@@ -137,6 +140,7 @@ export async function semear(
       internacoes: d.internacoes.length,
       medicamentos: d.medicamentos.length,
       lotes: d.lotes.length,
+      prescricoes: d.prescricoes.length,
       dispensacoes: d.dispensacoes.length,
       movimentacoes: d.movimentacoes.length,
       resumos: d.resumos.length,
