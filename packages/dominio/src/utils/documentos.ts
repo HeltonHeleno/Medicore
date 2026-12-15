@@ -115,7 +115,7 @@ export interface SugestaoDuplicado {
   semelhanca: number;
 }
 
-type ParaComparar = Pick<
+export type ParaComparar = Pick<
   Paciente,
   | 'id'
   | 'nome'

@@ -143,3 +143,8 @@ export const TETO_COLECAO = {
   dispensacoes: 200,
   resumos_mensais: 24,
 } as const;
+
+/** Fase 47 (BL-16.2): linhas de dados por arquivo de importação (sem o cabeçalho). */
+export const IMPORTACAO_MAX_LINHAS = 5000;
+/** Tamanho do arquivo de importação (o texto, em caracteres): 5.000 linhas folgadas. */
+export const IMPORTACAO_MAX_CARACTERES = 4_000_000;

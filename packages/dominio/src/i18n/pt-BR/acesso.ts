@@ -37,6 +37,8 @@ export const ta = {
     'parametros.ver': 'ver os parâmetros do sistema',
     'parametros.editar': 'alterar os parâmetros do sistema',
     'convenios.editar': 'gerenciar convênios e procedimentos',
+    'cadastros.importar': 'importar cadastros',
+    'listas.exportar': 'exportar listas',
   } satisfies Record<Acao, string>,
 
   /** Ação de segurança das gravações (R-AU4). */

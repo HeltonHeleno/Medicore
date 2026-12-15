@@ -19,6 +19,8 @@ export type TipoAtividade =
   // Fase 46 (BL-15)
   | 'consulta_confirmada'
   | 'contato_revogado'
+  // Fase 47 (BL-16.2): importação em CSV (uma atividade por arquivo)
+  | 'cadastros_importados'
   // Fase 32 (BL-13.2–13.4)
   | 'recem_nascido_cadastrado'
   | 'paciente_identificado'
