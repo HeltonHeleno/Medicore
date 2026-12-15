@@ -21,6 +21,8 @@ export type TipoAtividade =
   | 'contato_revogado'
   // Fase 47 (BL-16.2): importação em CSV (uma atividade por arquivo)
   | 'cadastros_importados'
+  // Fase 48 (BL-21.1): prescrição assinada ou renovada
+  | 'prescricao_assinada'
   // Fase 32 (BL-13.2–13.4)
   | 'recem_nascido_cadastrado'
   | 'paciente_identificado'

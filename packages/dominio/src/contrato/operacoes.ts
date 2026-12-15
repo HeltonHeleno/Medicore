@@ -6,6 +6,7 @@
  *
  * As entradas (corpo das gravações) são os esquemas de `schemas/` (os mesmos do formulário).
  */
+import { UNIDADES_DOSE } from '../types/prescricao';
 import { z } from 'zod';
 import { POR_PAGINA_MAXIMO, respostaLista } from './lista';
 import { medico } from './cadastros';
@@ -496,6 +497,7 @@ export const medicamento = z.object({
   unidade: z.enum(['comprimido', 'capsula', 'ampola', 'frasco', 'bisnaga', 'unidade']),
   controlado: z.object({ lista: z.enum(['A1', 'A2', 'A3', 'B1', 'B2', 'C1', 'C5']) }).optional(),
   unidadesPorEmbalagem: inteiro.optional(),
+  doseMaxima: z.object({ valor: z.number(), unidade: z.enum(UNIDADES_DOSE) }).optional(),
   estoqueMinimo: inteiro,
   ativo: z.boolean(),
   inativadoEm: instante.optional(),
@@ -560,6 +562,7 @@ export const dispensacao = z.object({
   pacienteId: z.string(),
   destino: z.object({ tipo: z.enum(['internacao', 'emergencia']), id: z.string() }),
   medicoSolicitanteId: z.string(),
+  prescricaoId: z.string().optional(),
   itens: z.array(
     z.object({
       medicamentoId: z.string(),
@@ -570,7 +573,7 @@ export const dispensacao = z.object({
   ),
   alertasConfirmados: z.array(
     z.object({
-      tipo: z.enum(['alergia', 'controlado', 'quantidade_alta']),
+      tipo: z.enum(['alergia', 'controlado', 'quantidade_alta', 'fora_da_prescricao']),
       medicamentoId: z.string(),
       termo: z.string().optional(),
       justificativa: z.string().optional(),

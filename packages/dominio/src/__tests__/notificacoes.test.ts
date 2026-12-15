@@ -189,7 +189,7 @@ const por = (chave: string) => todas.find((n) => n.chave === chave)!;
 
 describe('quem recebe (D42)', () => {
   it('cada grupo vai para os perfis que cuidam daquilo', () => {
-    expect(gruposDosPerfis(['enfermagem'])).toEqual(['emergencia']);
+    expect(gruposDosPerfis(['enfermagem'])).toEqual(['emergencia', 'aprazamento']);
     expect(gruposDosPerfis(['medico'])).toEqual(['emergencia']);
     expect(gruposDosPerfis(['nir'])).toEqual(['leitos', 'pedidos_leito']);
     expect(gruposDosPerfis(['gestao'])).toEqual(['leitos']);
@@ -287,6 +287,61 @@ describe('BL-44.1 gerar (derivadas, sem duplicar)', () => {
       local: 'Hospital todo',
     });
     expect(todas.some((n) => n.chave === 'bloqueio-b3')).toBe(false); // já terminou
+  });
+
+  it('Fase 48 (A12): dose atrasada há mais de 1 h, para a enfermagem, sem paciente nem remédio', () => {
+    const horario = em('2026-12-07T13:30');
+    const prescricao = {
+      ...base('rx1', '2026-12-07T08:00'),
+      pacienteId: 'pac-ana',
+      internacaoId: 'int1',
+      medicoId: 'm',
+      responsavelId: 'm',
+      assinatura: { em: em('2026-12-07T08:00'), autor: 'Dra.' },
+      validaAte: em('2026-12-08T08:00'),
+      situacao: 'ativa' as const,
+      itens: [
+        {
+          id: 'i1',
+          medicamentoId: 'med',
+          medicamentoNome: 'Dipirona sódica 500 mg',
+          dose: 500,
+          unidade: 'mg' as const,
+          via: 'oral' as const,
+          frequencia: { tipo: 'intervalo' as const, horas: 8 },
+          alertas: {},
+          aprazamento: { em: '', autor: 'Enf.', horarios: [horario], ajustes: [] },
+          administracoes: [],
+        },
+      ],
+      eventos: [],
+    };
+    const dados = {
+      prescricoes: [prescricao, { ...prescricao, id: 'rx2', internacaoId: 'int-encerrada' }],
+      internacoes: [
+        { id: 'int1', status: 'ativa', leitoId: 'l1' },
+        { id: 'int-encerrada', status: 'encerrada', leitoId: 'l1' },
+      ] as never,
+      leitos: [{ id: 'l1', codigo: 'UTI-01' }] as never,
+    };
+    const [n, ...resto] = gerarNotificacoes(dados, ['aprazamento'], MOMENTO);
+    expect(resto).toEqual([]);
+    expect(n).toMatchObject({
+      chave: `dose-rx1-i1-${horario}`,
+      grupo: 'aprazamento',
+      titulo: 'Dose atrasada há 90 min',
+      local: 'UTI-01, 07/12/2026 · 13:30',
+      link: '/leitos/aprazamento',
+      obrigatoria: false,
+    });
+    expect(JSON.stringify(n)).not.toMatch(/Dipirona|pac-ana/);
+    const tarde = new Date(MOMENTO.getTime() + 3 * 3600_000);
+    expect(gerarNotificacoes(dados, ['aprazamento'], tarde)[0]!.titulo).toBe(
+      'Dose atrasada há 4 h',
+    );
+    expect(gerarNotificacoes({ ...dados, leitos: [] }, ['aprazamento'], MOMENTO)[0]!.local).toMatch(
+      /^—, /,
+    );
   });
 
   it('ordem: alta primeiro, depois a mais recente; só os grupos pedidos', () => {

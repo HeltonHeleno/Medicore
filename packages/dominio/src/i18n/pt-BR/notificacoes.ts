@@ -23,7 +23,7 @@ export const tn = {
   carregando: 'Carregando as notificações…',
   falha: 'Não foi possível carregar as notificações.',
   descricao:
-    'Avisos do seu perfil, calculados a partir da situação de agora (alertas, estoque, pedidos de leito e agenda). Somem quando a situação se resolve.',
+    'Avisos do seu perfil, calculados a partir da situação de agora (alertas, estoque, pedidos de leito, agenda e doses atrasadas). Somem quando a situação se resolve.',
   filtroRotulo: 'Mostrar',
   filtros: { todas: 'Todas', naoLidas: 'Não lidas' },
   prioridades: { alta: 'Alta prioridade', media: 'Média prioridade', baixa: 'Baixa prioridade' },
@@ -35,6 +35,7 @@ export const tn = {
     pedidos_leito: 'Pedidos de leito',
     estoque: 'Estoque da farmácia',
     agenda: 'Agenda bloqueada',
+    aprazamento: 'Doses atrasadas',
   } satisfies Record<GrupoNotificacao, string>,
 
   preferencias: {
@@ -50,6 +51,8 @@ export const tn = {
   // ─────────── títulos (sem nome de paciente nem dado clínico) ───────────
   avisos: {
     sinais: 'Sinais vitais de atenção',
+    doseAtrasada: (min: number) =>
+      `Dose atrasada há ${min >= 120 ? `${Math.floor(min / 60)} h` : `${min} min`}`,
     pedidoLeito: (setor: string) => `Pedido de leito para ${setor}`,
     prioridade: (cor: CorRisco) =>
       ({

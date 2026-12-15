@@ -11,6 +11,8 @@ export const GRUPOS_NOTIFICACAO = [
   'pedidos_leito',
   'estoque',
   'agenda',
+  // Fase 48 (BL-21.3, A12): doses atrasadas, para a enfermagem.
+  'aprazamento',
 ] as const;
 export type GrupoNotificacao = (typeof GRUPOS_NOTIFICACAO)[number];
 

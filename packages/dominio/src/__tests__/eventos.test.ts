@@ -13,7 +13,7 @@ import { ACOES } from '../permissoes';
 
 describe('canal de eventos', () => {
   it('cada tabela vira uma coleção com a ação de leitura definida', () => {
-    expect(TABELAS_COM_EVENTOS).toHaveLength(19); // Fase 44: + lista_espera; Fase 45: + operadoras, procedimentos_padrao; Fase 46: + lembretes
+    expect(TABELAS_COM_EVENTOS).toHaveLength(20); // Fase 44: + lista_espera; Fase 45: + operadoras, procedimentos_padrao; Fase 46: + lembretes; Fase 48: + prescricoes
     for (const t of TABELAS_COM_EVENTOS) {
       const colecao = COLECAO_DA_TABELA[t];
       expect(ACOES).toContain(LEITURA_DA_COLECAO[colecao]);

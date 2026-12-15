@@ -1189,6 +1189,8 @@ export const t = {
     /** Fase 34 (BL-30). */
     estrutura: 'Estrutura hospitalar',
     estruturaBreadcrumb: 'Estrutura',
+    /** Fase 48 (BL-21.3). */
+    aprazamento: 'Plano de cuidados',
   },
 
   paginas: {

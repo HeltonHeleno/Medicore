@@ -413,6 +413,7 @@ export const tf = {
       alergia: 'Possível alergia',
       controlado: 'Controlado: receita conferida',
       quantidade_alta: 'Quantidade alta confirmada',
+      fora_da_prescricao: 'Fora da prescrição',
     },
     justificativa: (t: string) => `Justificativa: ${t}`,
     /** Fase 33 (BL-18.5): anafilaxia. */

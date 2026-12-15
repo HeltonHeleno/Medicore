@@ -81,6 +81,10 @@ export const ACOES = [
   'cadastros.importar',
   /** Fase 47 (BL-16.3): exportar as listas de pacientes, médicos e consultas (auditado). */
   'listas.exportar',
+  /** Fase 48 (BL-21.1, BL-21.5): prescrever, assinar, renovar, suspender e assumir a prescrição. */
+  'prescricoes.prescrever',
+  /** Fase 48 (BL-21.2, BL-21.3): aprazar e checar a administração. */
+  'prescricoes.administrar',
 ] as const;
 export type Acao = (typeof ACOES)[number];
 
@@ -117,6 +121,8 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'convenios.editar': ['administrador', 'gestao'],
   'cadastros.importar': ['administrador'],
   'listas.exportar': ['administrador', 'recepcao', 'gestao'],
+  'prescricoes.prescrever': ['medico'],
+  'prescricoes.administrar': ['enfermagem'],
 };
 
 /** O usuário (com estes perfis) pode fazer a ação? */

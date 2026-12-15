@@ -93,7 +93,15 @@ export type CodigoConflito =
   /** Fase 45 (BL-14.4): a consulta não aguarda autorização. */
   | 'autorizacao_nao_exigida'
   // Fase 46 (BL-15.3): o lembrete já foi respondido, ou a consulta não está mais agendada.
-  | 'lembrete_respondido';
+  | 'lembrete_respondido'
+  /** Fase 48 (BL-21.1): a internação já tem uma prescrição ativa. */
+  | 'prescricao_ativa'
+  /** Fase 48 (R-RX1): a prescrição venceu, foi encerrada ou renovada. */
+  | 'prescricao_inativa'
+  /** Fase 48 (BL-21.3): a dose já foi registrada (ou o item foi suspenso). */
+  | 'dose_registrada'
+  /** Fase 48 (D51): senha ou código do autenticador errados ao assinar. */
+  | 'assinatura_invalida';
 
 /** Pendência listada no E-17, com o link para resolvê-la. */
 export interface PendenciaModulo {

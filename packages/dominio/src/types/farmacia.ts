@@ -1,5 +1,6 @@
 import type { EntidadeBase } from './comuns';
 import type { Arquivavel } from './internacao';
+import type { UnidadeDose } from './prescricao';
 
 export type FormaFarmaceutica =
   | 'comprimido'
@@ -29,6 +30,8 @@ export interface Medicamento extends EntidadeBase {
   /** Entrada por embalagem (M27). Travado depois da primeira movimentação. */
   unidadesPorEmbalagem?: number;
   estoqueMinimo: number;
+  /** Fase 48 (BL-21.1): dose máxima por administração, se a farmácia cadastrou. */
+  doseMaxima?: { valor: number; unidade: UnidadeDose };
   ativo: boolean;
   inativadoEm?: string;
   motivoInativacao?: string;
@@ -100,7 +103,9 @@ export interface ItemDispensacao {
   devolvido: number;
 }
 
-export type TipoAlertaDispensacao = 'alergia' | 'controlado' | 'quantidade_alta';
+/** Fase 48 (BL-21.4): `fora_da_prescricao` na dispensação feita pela prescrição. */
+export type TipoAlertaDispensacao =
+  'alergia' | 'controlado' | 'quantidade_alta' | 'fora_da_prescricao';
 
 export interface AlertaConfirmado {
   tipo: TipoAlertaDispensacao;
@@ -117,6 +122,8 @@ export interface Dispensacao extends EntidadeBase, Arquivavel {
   medicoSolicitanteId: string;
   itens: ItemDispensacao[];
   alertasConfirmados: AlertaConfirmado[];
+  /** Fase 48 (BL-21.4): feita a partir desta prescrição. */
+  prescricaoId?: string;
   status: 'realizada' | 'estornada';
   estorno?: { em: string; motivo: string; autor: string; autorId?: string };
   em: string;

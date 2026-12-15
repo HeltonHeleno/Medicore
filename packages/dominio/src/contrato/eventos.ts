@@ -36,6 +36,8 @@ export const COLECAO_DA_TABELA = {
   movimentacoes: 'movimentacoes',
   dispensacoes: 'dispensacoes',
   resumos: 'resumos_mensais',
+  // Fase 48 (BL-21)
+  prescricoes: 'prescricoes',
 } as const;
 
 export type TabelaComEventos = keyof typeof COLECAO_DA_TABELA;
@@ -67,6 +69,7 @@ export const LEITURA_DA_COLECAO: Record<ColecaoComEventos, Acao> = {
   movimentacoes: 'ver',
   dispensacoes: 'ver',
   resumos_mensais: 'ver',
+  prescricoes: 'ver',
 };
 
 /** O aviso do banco (`pg_notify`), com nomes curtos para caber no limite de 8 kB. */
