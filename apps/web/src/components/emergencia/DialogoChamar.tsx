@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
+import { SALAS_CHAMADA } from '@medicore/dominio/config/salas-emergencia';
+import { t } from '@medicore/dominio/i18n/pt-BR';
 import { te } from '@medicore/dominio/i18n/pt-BR/emergencia';
+import { tpc } from '@medicore/dominio/i18n/pt-BR/painel-chamada';
 import { chamar, medicosParaChamar } from '../../services/emergencia';
 import { nomeExibicaoMedico } from '../../services/medicos';
 import type { AtendimentoDetalhado, Medico } from '@medicore/dominio/types';
@@ -12,19 +15,25 @@ import { SkeletonLinhas } from '../ui/Skeleton';
 const d = te.dialogos;
 /** Último médico escolhido **nesta aba** (sessionStorage; falha silenciosa, R-E7). */
 const CHAVE = 'medicore:emergencia:ultimoMedico';
-const lerUltimo = () => {
+/** Fase 50: a última sala escolhida nesta aba (cada consultório chama da sua). */
+const CHAVE_SALA = 'medicore:emergencia:ultimaSala';
+const lerUltimo = (chave = CHAVE) => {
   try {
-    return sessionStorage.getItem(CHAVE) ?? '';
+    return sessionStorage.getItem(chave) ?? '';
   } catch {
     return '';
   }
 };
-const guardarUltimo = (id: string) => {
+const guardarUltimo = (id: string, chave = CHAVE) => {
   try {
-    sessionStorage.setItem(CHAVE, id);
+    sessionStorage.setItem(chave, id);
   } catch {
     // Armazenamento indisponível: só não lembra a escolha.
   }
+};
+const salaGuardada = () => {
+  const s = lerUltimo(CHAVE_SALA);
+  return (SALAS_CHAMADA as readonly string[]).includes(s) ? s : '';
 };
 
 interface DialogoChamarProps {
@@ -38,15 +47,19 @@ interface DialogoChamarProps {
 export function DialogoChamar({ atendimento, aoFechar, aoChamado, aoErro }: DialogoChamarProps) {
   const [medicos, setMedicos] = useState<Medico[] | null>(null);
   const [medicoId, setMedicoId] = useState('');
+  const [sala, setSala] = useState(salaGuardada);
   const [erro, setErro] = useState<string | undefined>();
+  const [erroSala, setErroSala] = useState<string | undefined>();
   const [enviando, setEnviando] = useState(false);
 
   const [idAntes, setIdAntes] = useState(atendimento?.id);
   if (atendimento?.id !== idAntes) {
     setIdAntes(atendimento?.id);
     setErro(undefined);
+    setErroSala(undefined);
     setEnviando(false);
     setMedicoId('');
+    setSala(salaGuardada());
   }
 
   useEffect(() => {
@@ -65,14 +78,15 @@ export function DialogoChamar({ atendimento, aoFechar, aoChamado, aoErro }: Dial
 
   async function confirmar() {
     if (!atendimento) return;
-    if (!medicoId) {
-      setErro(d.medico);
-      return;
-    }
+    setErro(medicoId ? undefined : d.medico);
+    // Fase 50 (BL-31.2): a sala vai para a TV da sala de espera.
+    setErroSala(sala ? undefined : t.validacao.selecione);
+    if (!medicoId || !sala) return;
     setEnviando(true);
     try {
-      await chamar(atendimento.id, medicoId, atendimento.versao);
+      await chamar(atendimento.id, medicoId, atendimento.versao, sala);
       guardarUltimo(medicoId);
+      guardarUltimo(sala, CHAVE_SALA);
       const m = medicos?.find((x) => x.id === medicoId);
       aoChamado(m ? nomeExibicaoMedico(m) : '');
     } catch (e) {
@@ -112,6 +126,20 @@ export function DialogoChamar({ atendimento, aoFechar, aoChamado, aoErro }: Dial
               value={medicoId}
               onChange={(e) => setMedicoId(e.target.value)}
               opcoes={medicos.map((m) => ({ valor: m.id, rotulo: nomeExibicaoMedico(m) }))}
+            />
+          </Campo>
+          <Campo
+            rotulo={tpc.salaCampo}
+            nome="sala"
+            obrigatorio
+            dica={tpc.salaDica}
+            erro={erroSala}
+            className="mt-4"
+          >
+            <Select
+              value={sala}
+              onChange={(e) => setSala(e.target.value)}
+              opcoes={SALAS_CHAMADA.map((x) => ({ valor: x, rotulo: x }))}
             />
           </Campo>
         </form>

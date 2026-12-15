@@ -364,6 +364,13 @@ const rotasAcesso: RouteObject[] = COM_LOGIN
  * modo navegador a página só avisa que os lembretes dependem do servidor.
  */
 const rotasPublicas: RouteObject[] = [
+  // Fase 50 (BL-31): a TV do painel de chamada (token de dispositivo no modo API; sem login).
+  {
+    path: 'painel-chamada',
+    lazy: pagina(() => import('./pages/painel-chamada/PainelChamada')),
+    errorElement: <ErroDeRota />,
+    hydrateFallbackElement: <CarregandoPagina />,
+  },
   {
     path: 'lembrete/:token',
     lazy: pagina(() => import('./pages/lembrete/Lembrete')),

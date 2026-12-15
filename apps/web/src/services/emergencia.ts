@@ -338,8 +338,13 @@ export const reavaliar = async (
   );
 };
 
-/** E3 (R-E7). */
-export const chamar = (id: string, medicoId: string, versao: number): Promise<Atendimento> =>
+/** E3 (R-E7). Fase 50: com a sala, a chamada aparece na TV (BL-31.2). */
+export const chamar = (
+  id: string,
+  medicoId: string,
+  versao: number,
+  sala?: string,
+): Promise<Atendimento> =>
   executar(() =>
     transacao(() => {
       const a = atendimentoEm(id, versao, ['aguardando_atendimento']);
@@ -350,7 +355,12 @@ export const chamar = (id: string, medicoId: string, versao: number): Promise<At
         medicoId,
         eventos: [
           ...a.eventos,
-          evento('chamado', { medicoId, excessoMin: a.prazo ? excessoMin(a.prazo, em) : 0 }),
+          evento('chamado', {
+            medicoId,
+            excessoMin: a.prazo ? excessoMin(a.prazo, em) : 0,
+            // Fase 50 (BL-31.2): a sala vai para a TV da sala de espera.
+            ...(sala ? { sala } : {}),
+          }),
         ],
       });
     }),

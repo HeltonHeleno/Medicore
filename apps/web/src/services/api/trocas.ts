@@ -16,6 +16,8 @@ export const SERVICOS_DO_MODO_API = [
   // Fase 47: importação e exportação em CSV.
   'importacao',
   'exportacao',
+  // Fase 50: painel de chamada (a TV com o token do dispositivo).
+  'painel-chamada',
   // Fase 32: união de cadastros.
   'uniao',
   // Fase 33: alergias estruturadas.
