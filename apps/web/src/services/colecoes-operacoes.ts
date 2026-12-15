@@ -14,6 +14,7 @@ import type {
   Lote,
   Medicamento,
   Movimentacao,
+  Prescricao,
   ResumoMensal,
   Setor,
   SolicitacaoLeito,
@@ -74,6 +75,9 @@ export const repoResumos = criarRepositorio<ResumoMensal>(NOMES_OPERACOES.resumo
   copia(dados().resumos),
 );
 
+/** Fase 48 (BL-21): nasce vazia (nenhuma prescrição nos dados de exemplo). */
+export const repoPrescricoes = criarRepositorio<Prescricao>(NOMES_OPERACOES.prescricoes, () => []);
+
 export const REPOS_OPERACOES = [
   repoSetores,
   repoLeitos,
@@ -85,6 +89,7 @@ export const REPOS_OPERACOES = [
   repoMovimentacoes,
   repoDispensacoes,
   repoResumos,
+  repoPrescricoes,
 ] as const;
 
 /** Nomes das coleções (para `useColecao` saber quando recarregar). */
@@ -105,6 +110,14 @@ export const COLECOES = {
     repoPacientes.nome,
   ],
   farmacia: [repoMedicamentos.nome, repoLotes.nome, repoMovimentacoes.nome, repoDispensacoes.nome],
+  /** Fase 48: a prescrição e o plano de cuidados. */
+  prescricao: [
+    repoPrescricoes.nome,
+    repoInternacoes.nome,
+    repoLeitos.nome,
+    repoPacientes.nome,
+    repoMedicamentos.nome,
+  ],
 } as const;
 
 /** Semeia (se preciso) todas as coleções de uma vez, na mesma geração. */

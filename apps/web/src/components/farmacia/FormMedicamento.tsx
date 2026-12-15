@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { useFormularioEntidade } from '../../hooks/useFormularioEntidade';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
+import { tpr } from '@medicore/dominio/i18n/pt-BR/prescricao';
+import { UNIDADES_DOSE } from '@medicore/dominio/types/prescricao';
 import {
   esquemaMedicamento,
   FORMAS,
@@ -28,10 +30,19 @@ const c = f.campos;
 /** Campo vazio vira "não informado" (o `coerce` do zod transformaria "" em 0). */
 const esquemaTela = z.preprocess((v) => {
   const x = v as ValoresMedicamento;
-  return { ...x, estoqueMinimo: x.estoqueMinimo.trim() === '' ? undefined : x.estoqueMinimo };
+  return {
+    ...x,
+    estoqueMinimo: x.estoqueMinimo.trim() === '' ? undefined : x.estoqueMinimo,
+    // Fase 48: a dose máxima aceita vírgula ("0,5").
+    doseMaximaValor: x.doseMaximaValor.trim().replace(',', '.'),
+  };
 }, esquemaMedicamento) as unknown as z.ZodType<DadosMedicamento, ValoresMedicamento>;
 
-const ROTULOS: Record<string, string> = { ...c };
+const ROTULOS: Record<string, string> = {
+  ...c,
+  doseMaximaValor: tpr.doseMaxima.valor,
+  doseMaximaUnidade: tpr.doseMaxima.unidade,
+};
 
 interface FormMedicamentoProps {
   inicial: ValoresMedicamento;
@@ -169,6 +180,24 @@ export function FormMedicamento({ inicial, travado, aoEnviar, aoCancelar }: Form
           erro={erroDe('estoqueMinimo')}
         >
           <Input inputMode="numeric" autoComplete="off" {...register('estoqueMinimo')} />
+        </Campo>
+        <Campo
+          rotulo={tpr.doseMaxima.valor}
+          nome="doseMaximaValor"
+          dica={tpr.doseMaxima.dica}
+          erro={erroDe('doseMaximaValor')}
+        >
+          <Input inputMode="decimal" autoComplete="off" {...register('doseMaximaValor')} />
+        </Campo>
+        <Campo
+          rotulo={tpr.doseMaxima.unidade}
+          nome="doseMaximaUnidade"
+          erro={erroDe('doseMaximaUnidade')}
+        >
+          <Select
+            {...register('doseMaximaUnidade')}
+            opcoes={UNIDADES_DOSE.map((x) => ({ valor: x, rotulo: tpr.unidades[x] }))}
+          />
         </Campo>
         {controlado && (
           <p

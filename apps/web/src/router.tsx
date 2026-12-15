@@ -210,6 +210,12 @@ const rotasLeitos: RouteObject = {
       handle: handle(rl.estrutura, rl.estruturaBreadcrumb),
     },
     {
+      // Fase 48 (BL-21.3): o plano de cuidados do plantão (aprazamento e checagem).
+      path: 'aprazamento',
+      lazy: pagina(() => import('./pages/leitos/Aprazamento')),
+      handle: handle(rl.aprazamento),
+    },
+    {
       path: ':leitoId',
       lazy: pagina(() => import('./pages/leitos/DetalheLeito')),
       handle: handle(rl.leito),

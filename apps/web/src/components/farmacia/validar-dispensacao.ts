@@ -18,6 +18,8 @@ interface Entrada {
   itens: readonly ValorItem[];
   estoque: readonly EstoqueMedicamento[];
   alergias: readonly (CorrespondenciaAlergia | null | undefined)[];
+  /** Fase 48 (BL-21.4): a dispensação pela prescrição e os medicamentos dela. */
+  prescricao?: { id: string; medicamentos: ReadonlySet<string> };
 }
 
 /**
@@ -68,6 +70,16 @@ export function validarDispensacao(x: Entrada): {
             : {}),
         });
     }
+    if (x.prescricao && !x.prescricao.medicamentos.has(item.medicamentoId)) {
+      const j = item.justificativaFora?.trim() ?? '';
+      if (j.length < 10) erros[`${p}.justificativaFora`] = v.justificativaObrigatoria;
+      else
+        alertas.push({
+          tipo: 'fora_da_prescricao',
+          medicamentoId: item.medicamentoId,
+          justificativa: j,
+        });
+    }
     if (e?.medicamento.controlado) {
       if (!item.conferiReceita) erros[`${p}.conferiReceita`] = tf.regras.controladoSemConfirmacao;
       else alertas.push({ tipo: 'controlado', medicamentoId: item.medicamentoId });
@@ -83,6 +95,7 @@ export function validarDispensacao(x: Entrada): {
     entrada: {
       pacienteId: x.pacienteId,
       medicoSolicitanteId: x.medicoId,
+      ...(x.prescricao ? { prescricaoId: x.prescricao.id } : {}),
       itens: x.itens.map((i) => ({
         medicamentoId: i.medicamentoId,
         quantidade: i.quantidade ?? 0,

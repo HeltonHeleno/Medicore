@@ -2,6 +2,7 @@ import { ShieldAlert, Trash2 } from 'lucide-react';
 import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { useColecao } from '../../hooks/useColecao';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
+import { tpr } from '@medicore/dominio/i18n/pt-BR/prescricao';
 import { COLECOES } from '../../services/colecoes-operacoes';
 import { nomeMedicamento, previaFefo, quantidadeComUnidade } from '../../services/farmacia';
 import type { EstoqueMedicamento } from '@medicore/dominio/types';
@@ -12,6 +13,7 @@ import { Campo } from '../ui/form/Campo';
 import { CampoQuantidade } from '../ui/form/CampoQuantidade';
 import { Checkbox } from '../ui/form/Checkbox';
 import { Select } from '../ui/form/Select';
+import { Textarea } from '../ui/form/Textarea';
 import { AlertaAlergia } from './AlertaAlergia';
 
 const d = tf.dispensarTela;
@@ -27,6 +29,8 @@ export interface ValorItem {
   segundoProfissional: string;
   conferiReceita: boolean;
   confirmoQuantidade: boolean;
+  /** Fase 48 (BL-21.4): na dispensação pela prescrição, o item fora dela é justificado. */
+  justificativaFora?: string;
 }
 
 interface ItemDispensacaoProps {
@@ -38,6 +42,8 @@ interface ItemDispensacaoProps {
   estoque: readonly EstoqueMedicamento[];
   alergia: CorrespondenciaAlergia | null | undefined;
   erros: Record<string, string>;
+  /** Fase 48: o medicamento escolhido não está na prescrição. */
+  foraDaPrescricao?: boolean;
 }
 
 /**
@@ -53,6 +59,7 @@ export function ItemDispensacao({
   estoque,
   alergia,
   erros,
+  foraDaPrescricao,
 }: ItemDispensacaoProps) {
   const prefixo = `itens.${indice}`;
   const atual = estoque.find((x) => x.medicamento.id === valor.medicamentoId);
@@ -162,6 +169,28 @@ export function ItemDispensacao({
           erroSegundo={erro('segundoProfissional')}
           prefixo={prefixo}
         />
+      )}
+
+      {m && foraDaPrescricao && (
+        <div className="space-y-2 rounded-lg border border-warning/40 p-3">
+          <p className="flex items-center gap-2 text-[13.5px] font-medium">
+            <ShieldAlert size={16} aria-hidden className="shrink-0 text-warning" />
+            {tpr.foraDaPrescricao}
+          </p>
+          <Campo
+            rotulo={tpr.justificativaFora}
+            nome={`${prefixo}.justificativaFora`}
+            obrigatorio
+            erro={erro('justificativaFora')}
+          >
+            <Textarea
+              rows={2}
+              maxLength={300}
+              value={valor.justificativaFora ?? ''}
+              onChange={(e) => aoMudar({ justificativaFora: e.target.value })}
+            />
+          </Campo>
+        </div>
       )}
 
       {m?.controlado && (

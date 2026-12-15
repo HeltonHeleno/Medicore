@@ -18,6 +18,8 @@ export const SERVICOS_DO_MODO_API = [
   'exportacao',
   // Fase 50: painel de chamada (a TV com o token do dispositivo).
   'painel-chamada',
+  // Fase 48: prescrição e aprazamento.
+  'prescricao',
   // Fase 32: união de cadastros.
   'uniao',
   // Fase 33: alergias estruturadas.

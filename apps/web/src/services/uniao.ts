@@ -26,6 +26,7 @@ import {
   repoAtendimentos,
   repoDispensacoes,
   repoInternacoes,
+  repoPrescricoes,
   repoSolicitacoes,
 } from './colecoes-operacoes';
 import { executar } from './infra';
@@ -41,6 +42,7 @@ function registros(pacienteId: string): RegistrosCompletos {
     dispensacoes: dele(repoDispensacoes.todos()),
     solicitacoes: dele(repoSolicitacoes.todos()),
     filhos: repoPacientes.todos().filter((p) => p.maeId === pacienteId),
+    prescricoes: dele(repoPrescricoes.todos()),
   };
 }
 
@@ -50,6 +52,7 @@ const REPOS = {
   atendimentos: repoAtendimentos,
   dispensacoes: repoDispensacoes,
   solicitacoes: repoSolicitacoes,
+  prescricoes: repoPrescricoes,
 } as const;
 
 function contexto(): ContextoUniao {

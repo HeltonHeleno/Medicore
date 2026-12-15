@@ -16,9 +16,11 @@ import { agora } from '@medicore/dominio/utils/relogio';
 import { repoBloqueios, repoConsultas, repoEspera, repoMedicos, repoPacientes } from './colecoes';
 import {
   repoAtendimentos,
+  repoInternacoes,
   repoLeitos,
   repoLotes,
   repoMedicamentos,
+  repoPrescricoes,
   repoSetores,
   repoSolicitacoes,
 } from './colecoes-operacoes';
@@ -64,6 +66,9 @@ function calcular(): ListaNotificacoes {
         .filter((c) => c.status === 'agendada' || c.status === 'cancelada'),
       medicos: repoMedicos.todos(),
       espera: repoEspera.todos().filter((i) => !i.saida),
+      // Fase 48 (A12): doses atrasadas.
+      prescricoes: repoPrescricoes.todos().filter((p) => p.situacao === 'ativa'),
+      internacoes: repoInternacoes.todos(),
     },
     GRUPOS,
     agora(),

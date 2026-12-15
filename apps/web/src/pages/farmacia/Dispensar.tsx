@@ -1,4 +1,4 @@
-import { AlertTriangle, Info, OctagonAlert, Plus } from 'lucide-react';
+import { AlertTriangle, ClipboardList, Info, OctagonAlert, Plus } from 'lucide-react';
 import { situacaoAlergias, textoAlergias } from '@medicore/dominio/utils/alergias-situacao';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -33,6 +33,9 @@ import {
   type DestinoDetalhado,
 } from '../../services/farmacia';
 import { obterPaciente } from '../../services/pacientes';
+import { sugestaoDispensacao } from '../../services/prescricao';
+import { tpr } from '@medicore/dominio/i18n/pt-BR/prescricao';
+import { formatarDataHora } from '@medicore/dominio/utils/datas';
 import { gerarId } from '@medicore/dominio/utils/id';
 
 const d = tf.dispensarTela;
@@ -51,32 +54,67 @@ const itemVazio = (medicamentoId = ''): ValorItem => ({
 const textoDestino = (x: DestinoDetalhado) =>
   x.tipo === 'internacao' ? d.destinoInternacao(x.referencia) : d.destinoEmergencia(x.referencia);
 
-/** /farmacia/dispensar — F3. Aceita `?pacienteId=` e `?medicamentoId=`. */
+type Sugestao = Awaited<ReturnType<typeof sugestaoDispensacao>>;
+
+/**
+ * /farmacia/dispensar — F3. Aceita `?pacienteId=` e `?medicamentoId=`; da Fase 48, `?prescricaoId=`
+ * (a dispensação pela prescrição: paciente, médico e itens das próximas 24 h já preenchidos).
+ */
 export default function Dispensar() {
   const [params] = useSearchParams();
+  const prescricaoUrl = params.get('prescricaoId') ?? '';
   const pacienteUrl = params.get('pacienteId') ?? '';
-  const [inicial, setInicial] = useState<{ id: string; paciente: OpcaoPaciente | null } | null>(
-    null,
-  );
+  const chave = `${prescricaoUrl}|${pacienteUrl}`;
+  const [inicial, setInicial] = useState<{
+    chave: string;
+    paciente: OpcaoPaciente | null;
+    sugestao: Sugestao | null;
+    erro?: string;
+  } | null>(null);
   useEffect(() => {
     let ativo = true;
-    void (pacienteUrl ? opcaoDoPaciente(pacienteUrl) : Promise.resolve(null)).then(
-      (paciente) => ativo && setInicial({ id: pacienteUrl, paciente }),
-    );
+    const carregar = async () => {
+      if (prescricaoUrl) {
+        try {
+          const sugestao = await sugestaoDispensacao(prescricaoUrl);
+          const paciente = await opcaoDoPaciente(sugestao.prescricao.pacienteId);
+          return { chave, paciente, sugestao };
+        } catch (e) {
+          const erro = e instanceof Error ? e.message : t.erros.inesperadoTitulo;
+          const paciente = pacienteUrl ? await opcaoDoPaciente(pacienteUrl) : null;
+          return { chave, paciente, sugestao: null, erro };
+        }
+      }
+      const paciente = pacienteUrl ? await opcaoDoPaciente(pacienteUrl) : null;
+      return { chave, paciente, sugestao: null };
+    };
+    void carregar().then((r) => ativo && setInicial(r));
     return () => {
       ativo = false;
     };
-  }, [pacienteUrl]);
+  }, [chave, prescricaoUrl, pacienteUrl]);
 
   return (
     <>
       <CabecalhoPagina titulo={tf.dispensar} descricao={d.descricao} />
-      {inicial?.id === pacienteUrl ? (
-        <FormDispensar
-          key={pacienteUrl}
-          pacienteInicial={inicial.paciente}
-          medicamentoInicial={params.get('medicamentoId') ?? ''}
-        />
+      {inicial?.chave === chave ? (
+        <>
+          {inicial.erro && (
+            <p
+              role="alert"
+              className="mb-4 flex items-center gap-2 rounded-lg border border-danger/30 bg-danger-bg px-4 py-3 text-[14px] font-medium text-danger"
+            >
+              <AlertTriangle size={17} aria-hidden className="shrink-0" />
+              {inicial.erro}
+            </p>
+          )}
+          <FormDispensar
+            key={chave}
+            pacienteInicial={inicial.paciente}
+            medicamentoInicial={params.get('medicamentoId') ?? ''}
+            sugestao={inicial.sugestao}
+          />
+        </>
       ) : (
         <div aria-busy="true">
           <SkeletonLinhas linhas={8} />
@@ -89,17 +127,36 @@ export default function Dispensar() {
 function FormDispensar({
   pacienteInicial,
   medicamentoInicial,
+  sugestao,
 }: {
   pacienteInicial: OpcaoPaciente | null;
   medicamentoInicial: string;
+  sugestao: Sugestao | null;
 }) {
   const navigate = useNavigate();
   const toast = useToast();
   const [paciente, setPaciente] = useState<OpcaoPaciente | null>(pacienteInicial);
   const pacienteId = paciente?.id ?? '';
-  const [medicoId, setMedicoId] = useState('');
-  const medicoTocado = useRef(false);
-  const [itens, setItens] = useState<ValorItem[]>(() => [itemVazio(medicamentoInicial)]);
+  const [medicoId, setMedicoId] = useState(sugestao?.prescricao.responsavelId ?? '');
+  const medicoTocado = useRef(!!sugestao);
+  const [itens, setItens] = useState<ValorItem[]>(() =>
+    sugestao
+      ? sugestao.itens.map((x) => ({ ...itemVazio(x.medicamentoId), quantidade: x.quantidade }))
+      : [itemVazio(medicamentoInicial)],
+  );
+  // Fase 48 (BL-21.4): os medicamentos da prescrição (os outros pedem justificativa).
+  const prescricao = useMemo(
+    () =>
+      sugestao
+        ? {
+            id: sugestao.prescricao.id,
+            medicamentos: new Set(
+              sugestao.prescricao.itens.filter((i) => !i.suspensao).map((i) => i.medicamentoId),
+            ),
+          }
+        : undefined,
+    [sugestao],
+  );
   const [erros, setErros] = useState<Record<string, string>>({});
   const [erroTopo, setErroTopo] = useState<string | undefined>();
   const [tentativa, setTentativa] = useState(0);
@@ -154,6 +211,7 @@ function FormDispensar({
       itens,
       estoque: listaEstoque,
       alergias: alergiasDe,
+      prescricao,
     });
     setErros(r.erros);
     setTentativa((n) => n + 1);
@@ -168,6 +226,7 @@ function FormDispensar({
       itens,
       estoque: listaEstoque,
       alergias: alergiasDe,
+      prescricao,
     });
     setEnviando(true);
     try {
@@ -310,6 +369,20 @@ function FormDispensar({
       </SecaoFormulario>
 
       <SecaoFormulario titulo={d.itens} colunas={1}>
+        {sugestao && (
+          <p className="flex items-start gap-2 rounded-lg border border-border px-3 py-2 text-[13.5px]">
+            <ClipboardList size={16} aria-hidden className="mt-0.5 shrink-0 text-primary" />
+            <span>
+              <span className="font-medium">
+                {tpr.dispensandoPela(
+                  sugestao.prescricao.medicoNome,
+                  formatarDataHora(sugestao.prescricao.validaAte),
+                )}
+              </span>{' '}
+              {tpr.sugestao24h}
+            </span>
+          </p>
+        )}
         <p className="flex items-start gap-2 text-[13px] text-text-muted">
           <Info size={15} aria-hidden className="mt-0.5 shrink-0" />
           {tf.avisoEscopo}
@@ -328,6 +401,11 @@ function FormDispensar({
             estoque={listaEstoque}
             alergia={alergiasDe[i]}
             erros={erros}
+            foraDaPrescricao={
+              !!prescricao &&
+              !!item.medicamentoId &&
+              !prescricao.medicamentos.has(item.medicamentoId)
+            }
           />
         ))}
         <div className="flex flex-wrap items-center gap-3">
@@ -386,9 +464,12 @@ function FormDispensar({
                   <p className="font-medium">
                     {nomeMedicamento(m)} · {quantidadeComUnidade(m, item.quantidade ?? 0)}
                   </p>
-                  {(a || m.controlado || item.confirmoQuantidade) && (
+                  {(a || m.controlado || item.confirmoQuantidade || item.justificativaFora) && (
                     <ul className="mt-1 text-[13px] text-text-muted">
                       {a && <li>{d.alertaAlergia(a.termo)}</li>}
+                      {prescricao && !prescricao.medicamentos.has(m.id) && (
+                        <li>{tf.dispensacaoTela.alerta.fora_da_prescricao}</li>
+                      )}
                       {m.controlado && <li>{d.alertaControlado}</li>}
                       {item.confirmoQuantidade && <li>{d.alertaQuantidade}</li>}
                     </ul>

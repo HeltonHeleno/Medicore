@@ -9,6 +9,7 @@ import { JANELAS_CORRECAO_H, POR_PAGINA } from '@medicore/dominio/config/limites
 import { parametro } from '@medicore/dominio/config/registro-parametros';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
+import { tpr } from '@medicore/dominio/i18n/pt-BR/prescricao';
 import type {
   EntradaAjuste,
   EntradaBloqueioLote,
@@ -77,6 +78,7 @@ import {
   validarCom,
 } from './operacoes-comum';
 import { transacao } from './repositorio';
+import { conferirPrescricaoDaDispensacao } from './prescricao';
 
 const ta = t.textosAtividade;
 const esquemas = () => import('@medicore/dominio/schemas/farmacia');
@@ -407,7 +409,7 @@ const chaveUnica = (d: { nome: string; concentracao: string; forma: string }) =>
 // ───────────────────────── escrita: catálogo (F1, F7) ─────────────────────────
 
 export const criarMedicamento = async (entrada: EntradaMedicamento): Promise<Medicamento> => {
-  const { esquemaMedicamento } = await esquemas();
+  const { esquemaMedicamento, doseMaximaDe } = await esquemas();
   const dados = validarCom(esquemaMedicamento, entrada);
   return executar(() =>
     transacao(() => {
@@ -432,6 +434,8 @@ export const criarMedicamento = async (entrada: EntradaMedicamento): Promise<Med
         unidade: dados.unidade,
         ...(dados.controlado ? { controlado: { lista: dados.controlado } } : {}),
         ...(dados.unidadesPorEmbalagem ? { unidadesPorEmbalagem: dados.unidadesPorEmbalagem } : {}),
+        // Fase 48 (BL-21.1): a dose máxima (opcional) que a prescrição confere.
+        ...(doseMaximaDe(dados) ? { doseMaxima: doseMaximaDe(dados) } : {}),
         estoqueMinimo: dados.estoqueMinimo,
         ativo: true,
       });
@@ -444,7 +448,7 @@ export const editarMedicamento = async (
   entrada: EntradaMedicamento,
   versao: number,
 ): Promise<Medicamento> => {
-  const { esquemaMedicamento } = await esquemas();
+  const { esquemaMedicamento, doseMaximaDe } = await esquemas();
   const dados = validarCom(esquemaMedicamento, entrada);
   return executar(() =>
     transacao(() => {
@@ -474,6 +478,7 @@ export const editarMedicamento = async (
         unidade: dados.unidade,
         controlado: dados.controlado ? { lista: dados.controlado } : undefined,
         unidadesPorEmbalagem: dados.unidadesPorEmbalagem,
+        doseMaxima: doseMaximaDe(dados),
         estoqueMinimo: dados.estoqueMinimo,
       });
     }),
@@ -775,6 +780,17 @@ export const dispensar = async (entrada: EntradaDispensacao): Promise<Dispensaca
       if (!destino) throw conflito('destino_inativo', to.destinoInativo, 'pacienteId');
       medicoAtivo(dados.medicoSolicitanteId, 'medicoSolicitanteId');
 
+      // Fase 48 (BL-21.4): pela prescrição — do paciente e ativa; o que estiver fora dela pede
+      // justificativa.
+      const foraDela = new Set(
+        dados.prescricaoId
+          ? conferirPrescricaoDaDispensacao(
+              dados.prescricaoId,
+              paciente.id,
+              dados.itens.map((i) => i.medicamentoId),
+            )
+          : [],
+      );
       const hoje = hojeNoFuso();
       const confirmados = dados.alertasConfirmados ?? [];
       const confirmou = (tipo: AlertaConfirmado['tipo'], medicamentoId: string) =>
@@ -824,6 +840,19 @@ export const dispensar = async (entrada: EntradaDispensacao): Promise<Dispensaca
             ...(exigeSegundoProfissional(alergia) ? { segundoProfissional: segundo } : {}),
           });
         }
+        if (foraDela.has(m.id)) {
+          const c = confirmou('fora_da_prescricao', m.id);
+          if (!c?.justificativa)
+            throw erroCampo(
+              `itens.${i}.medicamentoId`,
+              tpr.regras.foraDaPrescricaoSemJustificativa,
+            );
+          alertas.push({
+            tipo: 'fora_da_prescricao',
+            medicamentoId: m.id,
+            justificativa: c.justificativa,
+          });
+        }
         if (m.controlado) {
           if (!confirmou('controlado', m.id))
             throw erroCampo(`itens.${i}.medicamentoId`, tf.regras.controladoSemConfirmacao);
@@ -859,6 +888,7 @@ export const dispensar = async (entrada: EntradaDispensacao): Promise<Dispensaca
         pacienteId: paciente.id,
         destino,
         medicoSolicitanteId: dados.medicoSolicitanteId,
+        ...(dados.prescricaoId ? { prescricaoId: dados.prescricaoId } : {}),
         itens: planos.map((p) => ({
           medicamentoId: p.m.id,
           quantidade: p.quantidade,
