@@ -44628,6 +44628,601 @@
         }
       }
     },
+    "/api/v1/importacao/{tipo}/previa": {
+      "post": {
+        "summary": "BL-16.2: confere cada linha do arquivo (nada é gravado)",
+        "tags": [
+          "importação e exportação"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conteudo": {
+                    "type": "string",
+                    "maxLength": 4000000
+                  }
+                },
+                "required": [
+                  "conteudo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pacientes",
+                "medicos"
+              ]
+            },
+            "in": "path",
+            "name": "tipo",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "pacientes",
+                        "medicos"
+                      ]
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "validas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "invalidas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "problemaArquivo": {
+                      "type": "string"
+                    },
+                    "colunasIgnoradas": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "linhas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "linha": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "valida": {
+                            "type": "boolean"
+                          },
+                          "erros": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "coluna": {
+                                  "type": "string"
+                                },
+                                "mensagem": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "mensagem"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "avisos": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "coluna": {
+                                  "type": "string"
+                                },
+                                "mensagem": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "mensagem"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "linha",
+                          "nome",
+                          "valida",
+                          "erros",
+                          "avisos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "total",
+                    "validas",
+                    "invalidas",
+                    "colunasIgnoradas",
+                    "linhas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/importacao/{tipo}": {
+      "post": {
+        "summary": "BL-16.2 (D50): grava só as linhas válidas, numa transação",
+        "tags": [
+          "importação e exportação"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "conteudo": {
+                    "type": "string",
+                    "maxLength": 4000000
+                  }
+                },
+                "required": [
+                  "conteudo"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pacientes",
+                "medicos"
+              ]
+            },
+            "in": "path",
+            "name": "tipo",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "enum": [
+                        "pacientes",
+                        "medicos"
+                      ]
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "validas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "invalidas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "problemaArquivo": {
+                      "type": "string"
+                    },
+                    "colunasIgnoradas": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "linhas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "linha": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "valida": {
+                            "type": "boolean"
+                          },
+                          "erros": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "coluna": {
+                                  "type": "string"
+                                },
+                                "mensagem": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "mensagem"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "avisos": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "coluna": {
+                                  "type": "string"
+                                },
+                                "mensagem": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "mensagem"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "linha",
+                          "nome",
+                          "valida",
+                          "erros",
+                          "avisos"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "importadas": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "tipo",
+                    "total",
+                    "validas",
+                    "invalidas",
+                    "colunasIgnoradas",
+                    "linhas",
+                    "importadas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/exportacao/pacientes": {
+      "get": {
+        "summary": "BL-16.3: lista de pacientes em CSV (documento oculto sem `pacientes.verCpf`)",
+        "tags": [
+          "importação e exportação"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "pagina",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "porPagina",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "busca",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "in": "query",
+            "name": "ordem",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "nome",
+              "type": "string",
+              "enum": [
+                "nome",
+                "idade",
+                "proximaConsulta"
+              ]
+            },
+            "in": "query",
+            "name": "ordenarPor",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "ativos",
+              "type": "string",
+              "enum": [
+                "ativos",
+                "inativos",
+                "todos"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/exportacao/medicos": {
+      "get": {
+        "summary": "BL-16.3: lista de médicos em CSV (as colunas do modelo de importação)",
+        "tags": [
+          "importação e exportação"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "pagina",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 10,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "porPagina",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "busca",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            },
+            "in": "query",
+            "name": "ordem",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "nome",
+              "type": "string",
+              "enum": [
+                "nome",
+                "departamento"
+              ]
+            },
+            "in": "query",
+            "name": "ordenarPor",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "ativos",
+              "type": "string",
+              "enum": [
+                "ativos",
+                "inativos",
+                "todos"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/exportacao/consultas": {
+      "get": {
+        "summary": "BL-16.3: consultas da agenda em CSV (os filtros da agenda)",
+        "tags": [
+          "importação e exportação"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "data",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "de",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "in": "query",
+            "name": "ate",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "medicoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "pacienteId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "departamentoId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "agendada",
+                "concluida",
+                "cancelada",
+                "faltou"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "pendentes",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/notificacoes": {
       "get": {
         "summary": "BL-44.2: as notificações de agora dos grupos do perfil, com as não lidas",
