@@ -3252,6 +3252,17 @@
                     "enum": [
                       true
                     ]
+                  },
+                  "contatoLembretes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "whatsapp",
+                        "sms",
+                        "email"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -3715,6 +3726,39 @@
                       "required": [
                         "aceito",
                         "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
                       ],
                       "additionalProperties": false
                     },
@@ -4241,6 +4285,39 @@
                       ],
                       "additionalProperties": false
                     },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "obito": {
                       "type": "object",
                       "properties": {
@@ -4571,6 +4648,17 @@
                     "enum": [
                       true
                     ]
+                  },
+                  "contatoLembretes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "whatsapp",
+                        "sms",
+                        "email"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -5044,6 +5132,39 @@
                       "required": [
                         "aceito",
                         "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
                       ],
                       "additionalProperties": false
                     },
@@ -5753,6 +5874,39 @@
                       ],
                       "additionalProperties": false
                     },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "obito": {
                       "type": "object",
                       "properties": {
@@ -6303,6 +6457,39 @@
                       ],
                       "additionalProperties": false
                     },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "obito": {
                       "type": "object",
                       "properties": {
@@ -6835,6 +7022,39 @@
                       "required": [
                         "aceito",
                         "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
                       ],
                       "additionalProperties": false
                     },
@@ -7432,6 +7652,39 @@
                       "required": [
                         "aceito",
                         "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
                       ],
                       "additionalProperties": false
                     },
@@ -8115,6 +8368,39 @@
                           ],
                           "additionalProperties": false
                         },
+                        "consentimentoContato": {
+                          "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                          "type": "object",
+                          "properties": {
+                            "canais": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "whatsapp",
+                                  "sms",
+                                  "email"
+                                ]
+                              }
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "canais",
+                            "em",
+                            "autor"
+                          ],
+                          "additionalProperties": false
+                        },
                         "obito": {
                           "type": "object",
                           "properties": {
@@ -8609,6 +8895,39 @@
                           "required": [
                             "aceito",
                             "em"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "consentimentoContato": {
+                          "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                          "type": "object",
+                          "properties": {
+                            "canais": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "whatsapp",
+                                  "sms",
+                                  "email"
+                                ]
+                              }
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "canais",
+                            "em",
+                            "autor"
                           ],
                           "additionalProperties": false
                         },
@@ -9285,6 +9604,39 @@
                       ],
                       "additionalProperties": false
                     },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "obito": {
                       "type": "object",
                       "properties": {
@@ -9852,6 +10204,39 @@
                       ],
                       "additionalProperties": false
                     },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
+                      ],
+                      "additionalProperties": false
+                    },
                     "obito": {
                       "type": "object",
                       "properties": {
@@ -10076,6 +10461,37 @@
                         "required": [
                           "operadoraId",
                           "planoId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "confirmacao": {
+                        "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                        "type": "object",
+                        "properties": {
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "mensagem",
+                              "link"
+                            ]
+                          },
+                          "canal": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "em",
+                          "origem",
+                          "canal"
                         ],
                         "additionalProperties": false
                       },
@@ -10718,6 +11134,39 @@
                       "required": [
                         "aceito",
                         "em"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "consentimentoContato": {
+                      "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                      "type": "object",
+                      "properties": {
+                        "canais": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "autor": {
+                          "type": "string"
+                        },
+                        "autorId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "canais",
+                        "em",
+                        "autor"
                       ],
                       "additionalProperties": false
                     },
@@ -11906,6 +12355,37 @@
                         ],
                         "additionalProperties": false
                       },
+                      "confirmacao": {
+                        "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                        "type": "object",
+                        "properties": {
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "mensagem",
+                              "link"
+                            ]
+                          },
+                          "canal": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "em",
+                          "origem",
+                          "canal"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -12144,6 +12624,37 @@
                         "required": [
                           "operadoraId",
                           "planoId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "confirmacao": {
+                        "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                        "type": "object",
+                        "properties": {
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "mensagem",
+                              "link"
+                            ]
+                          },
+                          "canal": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "em",
+                          "origem",
+                          "canal"
                         ],
                         "additionalProperties": false
                       },
@@ -12780,6 +13291,37 @@
                         ],
                         "additionalProperties": false
                       },
+                      "confirmacao": {
+                        "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                        "type": "object",
+                        "properties": {
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "mensagem",
+                              "link"
+                            ]
+                          },
+                          "canal": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "em",
+                          "origem",
+                          "canal"
+                        ],
+                        "additionalProperties": false
+                      },
                       "eventos": {
                         "type": "array",
                         "items": {
@@ -13055,6 +13597,37 @@
                       "required": [
                         "operadoraId",
                         "planoId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "confirmacao": {
+                      "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "mensagem",
+                            "link"
+                          ]
+                        },
+                        "canal": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "sms",
+                            "email"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "origem",
+                        "canal"
                       ],
                       "additionalProperties": false
                     },
@@ -13361,6 +13934,37 @@
                       ],
                       "additionalProperties": false
                     },
+                    "confirmacao": {
+                      "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "mensagem",
+                            "link"
+                          ]
+                        },
+                        "canal": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "sms",
+                            "email"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "origem",
+                        "canal"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -13645,6 +14249,37 @@
                       "required": [
                         "operadoraId",
                         "planoId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "confirmacao": {
+                      "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "mensagem",
+                            "link"
+                          ]
+                        },
+                        "canal": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "sms",
+                            "email"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "origem",
+                        "canal"
                       ],
                       "additionalProperties": false
                     },
@@ -14064,6 +14699,37 @@
                       ],
                       "additionalProperties": false
                     },
+                    "confirmacao": {
+                      "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "mensagem",
+                            "link"
+                          ]
+                        },
+                        "canal": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "sms",
+                            "email"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "origem",
+                        "canal"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -14306,6 +14972,37 @@
                       ],
                       "additionalProperties": false
                     },
+                    "confirmacao": {
+                      "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "mensagem",
+                            "link"
+                          ]
+                        },
+                        "canal": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "sms",
+                            "email"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "origem",
+                        "canal"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -14530,6 +15227,37 @@
                       ],
                       "additionalProperties": false
                     },
+                    "confirmacao": {
+                      "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "mensagem",
+                            "link"
+                          ]
+                        },
+                        "canal": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "sms",
+                            "email"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "origem",
+                        "canal"
+                      ],
+                      "additionalProperties": false
+                    },
                     "eventos": {
                       "type": "array",
                       "items": {
@@ -14751,6 +15479,37 @@
                       "required": [
                         "operadoraId",
                         "planoId"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "confirmacao": {
+                      "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                      "type": "object",
+                      "properties": {
+                        "em": {
+                          "type": "string",
+                          "description": "Data e hora em ISO 8601, UTC"
+                        },
+                        "origem": {
+                          "type": "string",
+                          "enum": [
+                            "mensagem",
+                            "link"
+                          ]
+                        },
+                        "canal": {
+                          "type": "string",
+                          "enum": [
+                            "whatsapp",
+                            "sms",
+                            "email"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "em",
+                        "origem",
+                        "canal"
                       ],
                       "additionalProperties": false
                     },
@@ -15693,6 +16452,37 @@
                         "required": [
                           "operadoraId",
                           "planoId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "confirmacao": {
+                        "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                        "type": "object",
+                        "properties": {
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "mensagem",
+                              "link"
+                            ]
+                          },
+                          "canal": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "em",
+                          "origem",
+                          "canal"
                         ],
                         "additionalProperties": false
                       },
@@ -17922,6 +18712,408 @@
                     "retorno",
                     "exame",
                     "teleconsulta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/consultas/{id}/lembretes": {
+      "get": {
+        "summary": "BL-15.4: os lembretes da consulta (situação de cada envio e a resposta)",
+        "tags": [
+          "lembretes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "criadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "atualizadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "versao": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "consultaId": {
+                        "type": "string"
+                      },
+                      "pacienteId": {
+                        "type": "string"
+                      },
+                      "canal": {
+                        "type": "string",
+                        "enum": [
+                          "whatsapp",
+                          "sms",
+                          "email"
+                        ]
+                      },
+                      "antecedenciaHoras": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "inicioConsulta": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "situacao": {
+                        "type": "string",
+                        "enum": [
+                          "pendente",
+                          "enviando",
+                          "enviado",
+                          "entregue",
+                          "lido",
+                          "falhou",
+                          "cancelado"
+                        ]
+                      },
+                      "tentativas": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "proximaTentativa": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "enviadoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "situacaoEm": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      },
+                      "erro": {
+                        "type": "string"
+                      },
+                      "resposta": {
+                        "type": "object",
+                        "properties": {
+                          "tipo": {
+                            "type": "string",
+                            "enum": [
+                              "confirmou",
+                              "cancelou",
+                              "sair"
+                            ]
+                          },
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "mensagem",
+                              "link"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "tipo",
+                          "em",
+                          "origem"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "criadoEm",
+                      "atualizadoEm",
+                      "versao",
+                      "consultaId",
+                      "pacienteId",
+                      "canal",
+                      "antecedenciaHoras",
+                      "inicioConsulta",
+                      "situacao",
+                      "tentativas"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lembrete/{token}": {
+      "get": {
+        "summary": "BL-15.3: a página do link (público; o token é a credencial)",
+        "tags": [
+          "lembretes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 100
+            },
+            "in": "path",
+            "name": "token",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "medicoNome": {
+                      "type": "string"
+                    },
+                    "inicio": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "situacaoConsulta": {
+                      "type": "string",
+                      "enum": [
+                        "agendada",
+                        "confirmada",
+                        "encerrada"
+                      ]
+                    },
+                    "resposta": {
+                      "type": "string",
+                      "enum": [
+                        "confirmou",
+                        "cancelou",
+                        "sair"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "medicoNome",
+                    "inicio",
+                    "situacaoConsulta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lembrete/{token}/resposta": {
+      "post": {
+        "summary": "BL-15.3: confirmar, cancelar ou não receber mais (público, pelo token)",
+        "tags": [
+          "lembretes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "acao": {
+                    "type": "string",
+                    "enum": [
+                      "confirmar",
+                      "cancelar",
+                      "sair"
+                    ]
+                  }
+                },
+                "required": [
+                  "acao"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 20,
+              "maxLength": 100
+            },
+            "in": "path",
+            "name": "token",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "medicoNome": {
+                      "type": "string"
+                    },
+                    "inicio": {
+                      "type": "string",
+                      "description": "Data e hora em ISO 8601, UTC"
+                    },
+                    "situacaoConsulta": {
+                      "type": "string",
+                      "enum": [
+                        "agendada",
+                        "confirmada",
+                        "encerrada"
+                      ]
+                    },
+                    "resposta": {
+                      "type": "string",
+                      "enum": [
+                        "confirmou",
+                        "cancelou",
+                        "sair"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "medicoNome",
+                    "inicio",
+                    "situacaoConsulta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/lembretes/retorno": {
+      "post": {
+        "summary": "BL-15.3/15.4: retorno do provedor (entrega, leitura, resposta), assinado com HMAC-SHA256",
+        "tags": [
+          "lembretes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "status"
+                        ]
+                      },
+                      "idProvedor": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "situacao": {
+                        "type": "string",
+                        "enum": [
+                          "enviado",
+                          "entregue",
+                          "lido",
+                          "falhou"
+                        ]
+                      },
+                      "em": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "idProvedor",
+                      "situacao"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "tipo": {
+                        "type": "string",
+                        "enum": [
+                          "resposta"
+                        ]
+                      },
+                      "idProvedor": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "texto": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "em": {
+                        "type": "string",
+                        "description": "Data e hora em ISO 8601, UTC"
+                      }
+                    },
+                    "required": [
+                      "tipo",
+                      "idProvedor",
+                      "texto"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "aplicado": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "aplicado"
                   ],
                   "additionalProperties": false
                 }
@@ -21960,6 +23152,37 @@
                         "required": [
                           "operadoraId",
                           "planoId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "confirmacao": {
+                        "description": "Fase 46: confirmada pelo paciente, pelo lembrete",
+                        "type": "object",
+                        "properties": {
+                          "em": {
+                            "type": "string",
+                            "description": "Data e hora em ISO 8601, UTC"
+                          },
+                          "origem": {
+                            "type": "string",
+                            "enum": [
+                              "mensagem",
+                              "link"
+                            ]
+                          },
+                          "canal": {
+                            "type": "string",
+                            "enum": [
+                              "whatsapp",
+                              "sms",
+                              "email"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "em",
+                          "origem",
+                          "canal"
                         ],
                         "additionalProperties": false
                       },
@@ -35243,6 +36466,39 @@
                           "required": [
                             "aceito",
                             "em"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "consentimentoContato": {
+                          "description": "Fase 46: canais aceitos para lembretes (vazio = revogado)",
+                          "type": "object",
+                          "properties": {
+                            "canais": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "whatsapp",
+                                  "sms",
+                                  "email"
+                                ]
+                              }
+                            },
+                            "em": {
+                              "type": "string",
+                              "description": "Data e hora em ISO 8601, UTC"
+                            },
+                            "autor": {
+                              "type": "string"
+                            },
+                            "autorId": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "canais",
+                            "em",
+                            "autor"
                           ],
                           "additionalProperties": false
                         },

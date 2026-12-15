@@ -97,6 +97,8 @@ const CONFIG = {
   espera: { tabela: e.listaEspera, leitura: 'inteira', ordem: porCriacao },
   // Fase 45: os módulos não leem nem gravam convênios.
   operadoras: { tabela: e.operadoras, leitura: 'inteira', ordem: porCriacao },
+  // Fase 46: o sino (os não entregues) e o relatório da agenda leem os lembretes.
+  lembretes: { tabela: e.lembretes, leitura: 'parcial', ordem: porCriacao },
   // Fase 34 (BL-30): os setores cadastrados (poucos: lidos inteiros).
   setores: { tabela: e.setores, leitura: 'inteira', ordem: porCriacao },
   leitos: { tabela: e.leitos, leitura: 'inteira', ordem: porCriacao },

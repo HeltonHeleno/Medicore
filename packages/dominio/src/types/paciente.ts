@@ -1,3 +1,4 @@
+import type { ConsentimentoContato } from './lembrete';
 import type { EntidadeBase, Inativavel, Ordem, StatusFiltro, UF } from './comuns';
 
 export type Sexo = 'feminino' | 'masculino' | 'outro' | 'nao_informado';
@@ -91,6 +92,8 @@ export interface Paciente extends EntidadeBase, Inativavel {
    * fica sem ele até ser identificado (o formulário pede o aceite ao completar os dados).
    */
   consentimentoLgpd?: { aceito: true; em: string };
+  /** Fase 46 (BL-15.1, R-LB1): canais aceitos para lembretes; lista vazia = revogado. */
+  consentimentoContato?: ConsentimentoContato;
   /** R-X7: inativado por óbito (alta ou desfecho). Desfazer o óbito apaga o campo. */
   obito?: { em: string; referencia: { tipo: 'internacao' | 'atendimento'; id: string } };
 }

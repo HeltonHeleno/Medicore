@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { tlb } from '../i18n/pt-BR/lembretes';
+import { CANAIS_LEMBRETE } from '../types/lembrete';
 import { t } from '../i18n/pt-BR';
 import {
   MOTIVOS_SEM_DOCUMENTO,
@@ -133,6 +135,8 @@ export const esquemaPaciente = z
     contatoEmergencia: opcional(contatoEmergencia),
     observacoes: textoOpcional(1000),
     consentimentoLgpd: z.literal(true, { error: v.consentimento }),
+    /** Fase 46 (BL-15.1, R-LB1): canais aceitos para os lembretes (vazio = não aceita). */
+    contatoLembretes: z.array(z.enum(CANAIS_LEMBRETE)).optional(),
   })
   .superRefine(
     (d, ctx) => {
@@ -186,6 +190,12 @@ export const esquemaPaciente = z
       }
       if (tipo !== 'sem_documento' && typeof d.telefone !== 'string') {
         erro(v.obrigatorio, 'telefone');
+      }
+      // R-LB1: só o canal com destino (e-mail para o e-mail; telefone para WhatsApp e SMS).
+      const canais = d.contatoLembretes ?? [];
+      if (canais.includes('email') && !d.email) erro(tlb.semEmail, 'contatoLembretes');
+      if (canais.some((c) => c !== 'email') && typeof d.telefone !== 'string') {
+        erro(tlb.semTelefone, 'contatoLembretes');
       }
       const cpfPaciente = tipo === 'cpf' ? somenteDigitos(d.cpf ?? '') : '';
       if (d.responsavel?.cpf && cpfPaciente && d.responsavel.cpf === cpfPaciente) {

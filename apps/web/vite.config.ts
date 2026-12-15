@@ -103,7 +103,7 @@ export default defineConfig(({ mode }) => {
                     {
                       name: 'dominio-base',
                       priority: 8,
-                      test: /packages[\\/]dominio[\\/]src[\\/](utils[\\/](datas|agenda|busca|validacao|bloqueios|alergias-situacao|cadastros|identificacao|mascaras|encaixe|espera-base|autor)|erros|config[\\/](departamentos|registro-parametros|limites)|types[\\/]consulta)\.ts$/,
+                      test: /packages[\\/]dominio[\\/]src[\\/](utils[\\/](datas|agenda|busca|validacao|bloqueios|alergias-situacao|cadastros|identificacao|mascaras|encaixe|espera-base|autor|consentimento-contato)|erros|config[\\/](departamentos|registro-parametros|limites)|types[\\/](consulta|lembrete))\.ts$/,
                     },
                   ]),
               {

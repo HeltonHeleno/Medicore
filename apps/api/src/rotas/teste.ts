@@ -4,6 +4,8 @@
  * `localStorage`: começar com os dados de exemplo num instante fixo, ler uma coleção, gravar direto
  * ("outra pessoa") e acertar o relógio do servidor com o do navegador (`page.clock`).
  */
+import { executarLembretes, type DepsLembretes } from '../lembretes/servico';
+import type { MensagemSimulada } from '../lembretes/provedor';
 import { definirDeslocamentoDoRelogio, agora } from '@medicore/dominio/utils/relogio';
 import { getTableColumns, getTableName, inArray, sql } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
@@ -39,6 +41,8 @@ const COLECOES: Record<string, PgTable> = {
   lista_espera: e.listaEspera,
   // Fase 45
   operadoras: e.operadoras,
+  // Fase 46
+  lembretes: e.lembretes,
 };
 
 const instante = z.object({ agora: z.string().datetime({ offset: true }) });
@@ -72,11 +76,25 @@ async function renovarSessoes(dono: Banco) {
 }
 
 /** `dono`: a conexão do dono das tabelas (só ele apaga movimentações). */
-export function rotasDeTeste(dono: Banco): FastifyPluginAsyncZod {
+export function rotasDeTeste(
+  dono: Banco,
+  lembretes?: DepsLembretes & { caixa?: MensagemSimulada[] },
+): FastifyPluginAsyncZod {
   return async (app) => {
     const schema = { hide: true } as const;
 
+    // Fase 46: roda a volta dos lembretes agora (o e2e não espera o relógio) e lê a caixa do
+    // provedor simulado (o link da mensagem).
+    if (lembretes) {
+      app.post('/_teste/lembretes/executar', { schema }, async () =>
+        executarLembretes(dono, lembretes),
+      );
+      app.get('/_teste/lembretes/caixa', { schema }, async () => lembretes.caixa ?? []);
+    }
+
     app.post('/_teste/reiniciar', { schema: { ...schema, body: instante } }, async (req) => {
+      // Fase 46: a caixa do provedor simulado começa vazia a cada teste.
+      if (lembretes?.caixa) lembretes.caixa.length = 0;
       acertarRelogio(req.body.agora);
       const contagens = await semear(dono, { substituir: true, momento: agora() });
       await dono.execute(sql`truncate ${e.rotinas}`);

@@ -78,8 +78,12 @@ describe('matriz de permissões (28.T.1)', () => {
       expect(exigenciaDaRota(r.metodo, r.url), `${r.metodo} ${r.url}`).toBeDefined();
     // Nenhuma linha da tabela sobra (rota renomeada sem atualizar a tabela).
     const existentes = new Set(rotas.map((r) => `${r.metodo} ${r.url}`));
-    // (A rota das rotinas só existe com a chave do Scheduler, que este servidor não tem.)
-    for (const chave of Object.keys(ROTAS).filter((c) => !c.includes('/rotinas/'))) {
+    // (A rota das rotinas só existe com a chave do Scheduler, e a do retorno dos lembretes só com o
+    // segredo do provedor; este servidor não tem nenhum dos dois.)
+    const condicionais = ['/rotinas/', '/lembretes/retorno'];
+    for (const chave of Object.keys(ROTAS).filter(
+      (c) => !condicionais.some((x) => c.includes(x)),
+    )) {
       expect(existentes, chave).toContain(chave);
     }
   });

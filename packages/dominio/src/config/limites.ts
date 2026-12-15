@@ -19,6 +19,17 @@ export const ENCAIXES_POR_DIA = 2;
 /** Fase 44 (BL-12.4): dias na lista de espera até o pedido vencer. */
 export const ESPERA_VALIDADE_DIAS = 90;
 
+/** Fase 46 (BL-15.2): lembretes 48 h e 24 h antes da consulta. */
+export const LEMBRETES_ANTECEDENCIAS_H = [48, 24] as const;
+/** R-LB2 (D49): envio só entre 8h e 20h (no fuso do hospital). */
+export const LEMBRETES_JANELA = { inicio: 8, fim: 20 } as const;
+/** Com menos que isso até a consulta, não vale mais lembrar. */
+export const LEMBRETES_MINIMO_H = 2;
+/** Dois lembretes da mesma consulta com pelo menos este intervalo. */
+export const LEMBRETES_INTERVALO_H = 12;
+/** Esperas entre as tentativas (min); depois da última, `falhou`. */
+export const LEMBRETES_ESPERAS_MIN = [5, 30, 120] as const;
+
 /** A5: quantos dias à frente procurar o próximo dia com horário livre. */
 export const BUSCA_PROXIMO_DIA_MAX = 60;
 

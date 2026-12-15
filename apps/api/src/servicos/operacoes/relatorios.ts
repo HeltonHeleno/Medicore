@@ -14,13 +14,14 @@ import type { FiltrosRelatorio, Relatorio, TipoRelatorio } from '@medicore/domin
 import { tabelaCid } from '@medicore/dominio/utils/cid10-registro';
 import { agora } from '@medicore/dominio/utils/relogio';
 import { and, gte, lt } from 'drizzle-orm';
-import { consultas, movimentacoes } from '../../banco/esquema';
+import { consultas, lembretes, movimentacoes } from '../../banco/esquema';
 import {
   repoAtendimentos,
   repoConsultas,
   repoDispensacoes,
   repoInternacoes,
   repoLeitos,
+  repoLembretes,
   repoLotes,
   repoMedicamentos,
   repoMedicos,
@@ -51,6 +52,21 @@ export function gerarRelatorioDoBanco(tipo: TipoRelatorio, filtros: FiltrosRelat
       () => and(gte(consultas.inicio, iso(p.inicio)), lt(consultas.inicio, iso(p.fim)))!,
       (c) => {
         const t = new Date(c.inicio).getTime();
+        return t >= p.inicio && t < p.fim;
+      },
+    );
+  }
+  if (precisa.has('lembretes')) {
+    // Fase 46 (46.4.1): os lembretes das consultas do período.
+    d.lembretes = repoLembretes.onde(
+      `relatorio:lembretes:${p.inicio}:${p.fim}`,
+      () =>
+        and(
+          gte(lembretes.inicioConsulta, iso(p.inicio)),
+          lt(lembretes.inicioConsulta, iso(p.fim)),
+        )!,
+      (l) => {
+        const t = new Date(l.inicioConsulta).getTime();
         return t >= p.inicio && t < p.fim;
       },
     );

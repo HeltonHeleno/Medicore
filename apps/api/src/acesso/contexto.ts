@@ -15,6 +15,11 @@ export interface ContextoRequisicao {
   /** Fase 29: de onde veio a requisição (auditoria). */
   ip?: string;
   agente?: string;
+  /**
+   * Fase 46 (BL-15.3): quem fez, sem sessão — o paciente pelo link ou pela resposta ao lembrete,
+   * ou a rotina dos lembretes. Vale para o autor dos registros e para a auditoria.
+   */
+  autor?: string;
 }
 
 const armazenamento = new AsyncLocalStorage<ContextoRequisicao>();
@@ -29,8 +34,15 @@ export const usuarioAtual = () => armazenamento.getStore()?.sessao?.usuario;
 
 definirFonteDoAutor(() => {
   const u = usuarioAtual();
-  return u ? { usuarioId: u.id, nome: u.nome } : undefined;
+  if (u) return { usuarioId: u.id, nome: u.nome };
+  const autor = armazenamento.getStore()?.autor;
+  return autor ? { nome: autor } : undefined;
 });
+
+/** Roda `fn` com o autor (sem sessão) no contexto atual, ou num novo fora de uma requisição. */
+export function comAutor<T>(autor: string, fn: () => T): T {
+  return armazenamento.run({ ...(armazenamento.getStore() ?? {}), autor }, fn);
+}
 
 // Fase 29: as transações abertas durante uma requisição gravam quem e de onde (auditoria).
 definirFonteDoContexto(() => {
@@ -39,7 +51,7 @@ definirFonteDoContexto(() => {
   const u = c.sessao?.usuario;
   return {
     origem: 'api',
-    ...(u ? { usuarioId: u.id, usuarioNome: u.nome } : {}),
+    ...(u ? { usuarioId: u.id, usuarioNome: u.nome } : c.autor ? { usuarioNome: c.autor } : {}),
     ...(c.ip ? { ip: c.ip } : {}),
     ...(c.agente ? { agente: c.agente } : {}),
   };

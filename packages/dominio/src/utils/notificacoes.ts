@@ -10,6 +10,7 @@
  * Cada uma tem uma chave estável enquanto a situação dura (a mesma situação nunca vira duas
  * notificações, 37.1.2), um grupo (que diz quais perfis recebem) e nenhum dado clínico no texto.
  */
+import { tlb } from '../i18n/pt-BR/lembretes';
 import { SETORES_PADRAO } from '../config/setores';
 import { tle } from '../i18n/pt-BR/espera';
 import { tn } from '../i18n/pt-BR/notificacoes';
@@ -21,6 +22,7 @@ import type {
   Consulta,
   GrupoNotificacao,
   ItemEspera,
+  Lembrete,
   Leito,
   ListaNotificacoes,
   Lote,
@@ -60,7 +62,7 @@ export const COLECOES_DO_GRUPO = {
   leitos: ['atendimentos', 'leitos', 'setores', 'pacientes', 'solicitacoes'],
   pedidos_leito: ['solicitacoes', 'setores'],
   estoque: ['medicamentos', 'lotes'],
-  agenda: ['bloqueios', 'consultas', 'medicos', 'espera'],
+  agenda: ['bloqueios', 'consultas', 'medicos', 'espera', 'lembretes'],
 } as const satisfies Record<GrupoNotificacao, readonly string[]>;
 
 export interface DadosNotificacoes {
@@ -80,6 +82,8 @@ export interface DadosNotificacoes {
   medicos?: readonly Medico[];
   /** Fase 44: os pedidos da lista de espera que ainda não saíram. */
   espera?: readonly ItemEspera[];
+  /** Fase 46 (BL-15.4): os lembretes que não foram entregues (viram "ligar para o paciente"). */
+  lembretes?: readonly Lembrete[];
 }
 
 const PESO: Record<PrioridadeAlerta, number> = { alta: 0, media: 1, baixa: 2 };
@@ -239,6 +243,30 @@ export function gerarNotificacoes(
           obrigatoria: false,
         });
       }
+    }
+  }
+
+  if (quer.has('agenda')) {
+    // Fase 46 (BL-15.4): lembrete não entregue de uma consulta ainda por vir vira tarefa de ligar.
+    // Sem o nome do paciente (só o médico e a hora); a consulta tem o telefone.
+    const porId = new Map((d.consultas ?? []).map((c) => [c.id, c]));
+    const medicos = new Map((d.medicos ?? []).map((m) => [m.id, m]));
+    for (const l of d.lembretes ?? []) {
+      if (l.situacao !== 'falhou') continue;
+      const c = porId.get(l.consultaId);
+      if (!c || c.status !== 'agendada' || c.inicio !== l.inicioConsulta) continue;
+      if (new Date(c.inicio).getTime() <= momento.getTime()) continue;
+      const medico = medicos.get(c.medicoId);
+      lista.push({
+        chave: `lembrete-${l.id}`,
+        grupo: 'agenda',
+        prioridade: 'media',
+        titulo: tlb.avisoFalha,
+        local: `${medico ? nomeExibicaoMedico(medico) : '—'}, ${formatarDataHora(c.inicio)}`,
+        desde: l.situacaoEm ?? l.atualizadoEm,
+        link: `/consultas/${c.id}`,
+        obrigatoria: false,
+      });
     }
   }
 

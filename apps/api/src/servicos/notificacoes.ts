@@ -22,12 +22,18 @@ import {
 import { agora } from '@medicore/dominio/utils/relogio';
 import { and, eq, gte, inArray, lt, notInArray, sql } from 'drizzle-orm';
 import type { Banco } from '../banco/conexao';
-import { consultas, notificacoesLidas, notificacoesPreferencias } from '../banco/esquema';
+import {
+  consultas,
+  lembretes,
+  notificacoesLidas,
+  notificacoesPreferencias,
+} from '../banco/esquema';
 import {
   repoAtendimentos,
   repoBloqueios,
   repoConsultas,
   repoEspera,
+  repoLembretes,
   repoLeitos,
   repoLotes,
   repoMedicamentos,
@@ -74,6 +80,14 @@ function notificacoesDeAgora(grupos: readonly GrupoNotificacao[]): Notificacao[]
   if (precisa.has('bloqueios')) d.bloqueios = repoBloqueios.todos();
   if (precisa.has('medicos')) d.medicos = repoMedicos.todos();
   if (precisa.has('espera')) d.espera = repoEspera.todos().filter((i) => !i.saida);
+  if (precisa.has('lembretes')) {
+    // Fase 46 (BL-15.4): só os não entregues (viram "ligar para o paciente").
+    d.lembretes = repoLembretes.onde(
+      'notificacoes:lembretes:falhou',
+      () => eq(lembretes.situacao, 'falhou'),
+      (l) => l.situacao === 'falhou',
+    );
+  }
   if (precisa.has('consultas')) {
     // As agendadas que ainda podem estar por acontecer (uma consulta dura até 2 h) e, da Fase 44,
     // as canceladas (horários liberados para a lista de espera).

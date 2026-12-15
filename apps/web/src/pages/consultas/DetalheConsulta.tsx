@@ -1,6 +1,9 @@
 import { ArrowLeft, CalendarClock, CalendarX, FileCheck } from 'lucide-react';
 import { useState } from 'react';
 import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
+import { tlb } from '@medicore/dominio/i18n/pt-BR/lembretes';
+import { CardLembretes } from '../../components/consultas/CardLembretes';
+import { SeloConfirmada } from '../../components/consultas/SeloConfirmada';
 import type { ConsultaDetalhada } from '@medicore/dominio/types';
 import { aguardandoAutorizacao } from '@medicore/dominio/utils/convenios';
 import { SePode } from '../../components/acesso/SePode';
@@ -25,7 +28,12 @@ import { useConsulta } from '../../hooks/useDados';
 import { useVoltarPara } from '../../hooks/useFiltrosUrl';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { ErroNaoEncontrado } from '@medicore/dominio/erros';
-import { dataDoInstante, formatarDataExtenso, horaDoInstante } from '@medicore/dominio/utils/datas';
+import {
+  dataDoInstante,
+  formatarDataExtenso,
+  formatarDataHora,
+  horaDoInstante,
+} from '@medicore/dominio/utils/datas';
 
 const a = t.agenda;
 const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -75,6 +83,7 @@ export default function DetalheConsulta() {
             <StatusBadge status={c.status} />
             {c.encaixe && <SeloEncaixe />}
             {aguardando && <SeloAutorizacao />}
+            {c.confirmacao && c.status === 'agendada' && <SeloConfirmada />}
           </span>
         }
         descricao={`${capitalizar(formatarDataExtenso(dataDoInstante(c.inicio)))} · ${horaDoInstante(c.inicio)}–${horaDoInstante(c.fim)}`}
@@ -155,6 +164,17 @@ export default function DetalheConsulta() {
                       },
                     ]
                   : []),
+                ...(c.confirmacao
+                  ? [
+                      {
+                        termo: tlb.confirmacao,
+                        descricao: tlb.confirmadaEm(
+                          formatarDataHora(c.confirmacao.em),
+                          tlb.origens[c.confirmacao.origem],
+                        ),
+                      },
+                    ]
+                  : []),
                 { termo: a.campoSituacao, descricao: <StatusBadge status={c.status} /> },
                 { termo: a.campoMotivo, descricao: c.motivo, largo: true },
                 ...(c.motivoCancelamento
@@ -191,6 +211,8 @@ export default function DetalheConsulta() {
             />
           </Card>
         </div>
+
+        <CardLembretes consultaId={c.id} />
 
         <Card titulo={a.cards.historico}>
           <LinhaDoTempoConsulta eventos={c.eventos} />

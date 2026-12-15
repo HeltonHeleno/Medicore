@@ -79,6 +79,11 @@ jobs:
           if [ "${{ vars.EMAIL_PROVEDOR }}" = "resend" ]; then
             SEGREDOS="$SEGREDOS,RESEND_API_KEY=medicore-$AMBIENTE-resend-api-key:latest"
           fi
+          # Fase 46 (BL-15): lembretes pelo provedor contratado (opcional; sem ele, nada sai).
+          if [ "${{ vars.LEMBRETES_PROVEDOR }}" = "http" ]; then
+            SEGREDOS="$SEGREDOS,LEMBRETES_TOKEN=medicore-$AMBIENTE-lembretes-token:latest"
+            SEGREDOS="$SEGREDOS,LEMBRETES_RETORNO_SEGREDO=medicore-$AMBIENTE-lembretes-retorno:latest"
+          fi
           # Encerramento 1: a produção nunca semeia (a semeadura recusa `producao` e o contêiner não subiria).
           SEMEAR=se-vazio
           if [ "$AMBIENTE" = "producao" ]; then SEMEAR=nao; fi
@@ -97,7 +102,7 @@ jobs:
             --concurrency 400 \
             --timeout 300 \
             --port 3000 \
-            --set-env-vars "^@^AMBIENTE=$AMBIENTE@SEMEAR=$SEMEAR@ROTINAS=nao@LOG_NIVEL=info@CORS_ORIGENS=${{ vars.CORS_ORIGENS }}@APP_URL=${{ vars.APP_URL }}@EMAIL_PROVEDOR=${{ vars.EMAIL_PROVEDOR }}@EMAIL_REMETENTE=${{ vars.EMAIL_REMETENTE }}@KMS_CHAVE=$KMS_CHAVE@COPIA_BUCKET=${{ vars.COPIA_BUCKET }}@CLOUDSQL_INSTANCIA=${{ vars.CLOUDSQL_INSTANCIA }}" \
+            --set-env-vars "^@^AMBIENTE=$AMBIENTE@SEMEAR=$SEMEAR@ROTINAS=nao@LOG_NIVEL=info@CORS_ORIGENS=${{ vars.CORS_ORIGENS }}@APP_URL=${{ vars.APP_URL }}@EMAIL_PROVEDOR=${{ vars.EMAIL_PROVEDOR }}@EMAIL_REMETENTE=${{ vars.EMAIL_REMETENTE }}@KMS_CHAVE=$KMS_CHAVE@COPIA_BUCKET=${{ vars.COPIA_BUCKET }}@CLOUDSQL_INSTANCIA=${{ vars.CLOUDSQL_INSTANCIA }}@LEMBRETES_PROVEDOR=${{ vars.LEMBRETES_PROVEDOR }}@LEMBRETES_URL=${{ vars.LEMBRETES_URL }}@LEMBRETES_ENDERECO=${{ vars.LEMBRETES_ENDERECO }}" \
             --set-secrets "$SEGREDOS"
       - name: Conferir a saúde
         run: |

@@ -91,7 +91,9 @@ export type CodigoConflito =
   /** Fase 45 (BL-14.3): código fora da tabela TUSS vigente. */
   | 'procedimento_invalido'
   /** Fase 45 (BL-14.4): a consulta não aguarda autorização. */
-  | 'autorizacao_nao_exigida';
+  | 'autorizacao_nao_exigida'
+  // Fase 46 (BL-15.3): o lembrete já foi respondido, ou a consulta não está mais agendada.
+  | 'lembrete_respondido';
 
 /** Pendência listada no E-17, com o link para resolvê-la. */
 export interface PendenciaModulo {

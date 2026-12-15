@@ -2,6 +2,8 @@
  * Fase 25 (25.1.1) — Pacientes no servidor (P1–P5, R-P1–R-P6, R-X2, R-X3).
  * Mesmas regras de `apps/web/src/services/pacientes.ts`; as gravações são uma transação do banco.
  */
+import { autoria } from '@medicore/dominio/utils/autor';
+import { consentimentoAtualizado } from '@medicore/dominio/utils/consentimento-contato';
 import { decifrarCampo, indicePara } from '../seguranca/campos';
 import { janela, paginado } from '@medicore/dominio/contrato/lista';
 import type { filtrosPacientes } from '@medicore/dominio/contrato/cadastros';
@@ -335,11 +337,26 @@ const OPCIONAIS = {
 } satisfies Partial<Record<keyof Paciente, undefined>>;
 
 /** O consentimento vira `{ aceito, em }` no serviço; o `true` do formulário não é gravado. */
-function semConsentimento(dados: DadosPaciente): Omit<DadosPaciente, 'consentimentoLgpd'> {
+function semConsentimento(
+  dados: DadosPaciente,
+): Omit<DadosPaciente, 'consentimentoLgpd' | 'contatoLembretes'> {
   const resto: Partial<DadosPaciente> = { ...dados };
   delete resto.consentimentoLgpd;
-  return resto as Omit<DadosPaciente, 'consentimentoLgpd'>;
+  // Fase 46 (BL-15.1): os canais viram o `consentimentoContato` (com data e autor).
+  delete resto.contatoLembretes;
+  return resto as Omit<DadosPaciente, 'consentimentoLgpd' | 'contatoLembretes'>;
 }
+
+/** Fase 46 (BL-15.1, R-LB1): os canais aceitos, com quando e quem registrou. */
+const comContato = (atual: Paciente | undefined, dados: DadosPaciente, em: string) => {
+  const c = consentimentoAtualizado(
+    atual?.consentimentoContato,
+    dados.contatoLembretes,
+    em,
+    autoria(),
+  );
+  return c ? { consentimentoContato: c } : {};
+};
 
 /** P1 */
 export function criarPaciente(banco: Banco, dados: DadosPaciente): Promise<Paciente> {
@@ -357,6 +374,7 @@ export function criarPaciente(banco: Banco, dados: DadosPaciente): Promise<Pacie
       versao: 1,
       ativo: true,
       consentimentoLgpd: { aceito: true, em: agoraIso },
+      ...comContato(undefined, dados, agoraIso),
     });
     await registrarAtividade(
       tx,
@@ -398,6 +416,7 @@ export function atualizarPaciente(
         : {}),
       // Fase 32: o não identificado ganha o consentimento quando os dados são completados.
       consentimentoLgpd: atual.consentimentoLgpd ?? { aceito: true, em: momento() },
+      consentimentoContato: comContato(atual, dados, momento()).consentimentoContato,
     });
     if (identificado) {
       await registrarAtividade(

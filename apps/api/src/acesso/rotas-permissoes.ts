@@ -17,6 +17,11 @@ export const ROTAS: Record<string, Exigencia> = {
   'GET /api/v1/openapi.json': 'publica',
   // A rota das rotinas confere a chave do Cloud Scheduler (Fase 27).
   'POST /api/v1/rotinas/executar': 'publica',
+  // Fase 46 (BL-15.3): o link do lembrete (o token é a credencial) e o retorno do provedor
+  // (assinatura HMAC conferida na rota).
+  'GET /api/v1/lembrete/:token': 'publica',
+  'POST /api/v1/lembrete/:token/resposta': 'publica',
+  'POST /api/v1/lembretes/retorno': 'publica',
 
   // Usuários (BL-02.5): até a leitura é só do Administrador.
   'GET /api/v1/usuarios': 'usuarios.administrar',

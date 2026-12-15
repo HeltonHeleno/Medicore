@@ -27,6 +27,9 @@ import type {
   Desativacao,
   Diagnostico,
   AutorizacaoConsulta,
+  ConfirmacaoConsulta,
+  ConsentimentoContato,
+  RespostaLembrete,
   EncaixeConsulta,
   Desfecho,
   AlergiaPaciente,
@@ -118,6 +121,8 @@ export const pacientes = pgTable(
     contatoEmergencia: jsonb().$type<ContatoEmergencia>(),
     observacoes: text(),
     consentimentoLgpd: jsonb().$type<{ aceito: true; em: string }>(),
+    /** Fase 46 (BL-15.1, R-LB1). */
+    consentimentoContato: jsonb().$type<ConsentimentoContato>(),
     obito: jsonb().$type<{
       em: string;
       referencia: { tipo: 'internacao' | 'atendimento'; id: string };
@@ -196,6 +201,8 @@ export const consultas = pgTable(
     procedimento: jsonb().$type<ProcedimentoConsulta>(),
     /** Fase 45 (BL-14.4): só quando o plano exige; sem `numero`, aguarda. */
     autorizacao: jsonb().$type<AutorizacaoConsulta>(),
+    /** Fase 46 (BL-15.3): confirmada pelo paciente. */
+    confirmacao: jsonb().$type<ConfirmacaoConsulta>(),
     eventos: jsonb().$type<EventoConsulta[]>().notNull().default([]),
   },
   (t) => [
@@ -271,6 +278,53 @@ export const listaEspera = pgTable(
   (t) => [
     index('lista_espera_paciente').on(t.pacienteId),
     index('lista_espera_medico').on(t.medicoId),
+  ],
+);
+
+// ---------------------------------------------------------------- Lembretes (Fase 46, BL-15)
+
+/**
+ * Lembretes de consulta (D49): um por consulta, antecedência e início (reagendada, nasce outro).
+ * O token do link fica só como hash (o link vai na mensagem; ninguém o lê do banco). O destino
+ * (telefone, e-mail) não é guardado: vem do cadastro na hora do envio.
+ */
+export const lembretes = pgTable(
+  'lembretes',
+  {
+    ...base,
+    consultaId: text()
+      .notNull()
+      .references(() => consultas.id),
+    pacienteId: text()
+      .notNull()
+      .references(() => pacientes.id),
+    canal: text().notNull(),
+    antecedenciaHoras: integer().notNull(),
+    inicioConsulta: instante().notNull(),
+    situacao: text().notNull(),
+    tentativas: integer().notNull().default(0),
+    proximaTentativa: instante(),
+    enviadoEm: instante(),
+    situacaoEm: instante(),
+    idProvedor: text(),
+    erro: text(),
+    resposta: jsonb().$type<{
+      tipo: RespostaLembrete;
+      em: string;
+      origem: 'mensagem' | 'link';
+    }>(),
+    tokenHash: text(),
+  },
+  (t) => [
+    uniqueIndex('lembretes_unico').on(t.consultaId, t.antecedenciaHoras, t.inicioConsulta),
+    uniqueIndex('lembretes_token').on(t.tokenHash),
+    index('lembretes_provedor').on(t.idProvedor),
+    index('lembretes_fila').on(t.situacao, t.proximaTentativa),
+    check('lembretes_canal', sql`${t.canal} in ('whatsapp', 'sms', 'email')`),
+    check(
+      'lembretes_situacao',
+      sql`${t.situacao} in ('pendente', 'enviando', 'enviado', 'entregue', 'lido', 'falhou', 'cancelado')`,
+    ),
   ],
 );
 
@@ -758,6 +812,8 @@ export const TABELAS = {
   espera: listaEspera,
   // Fase 45 (BL-14.1)
   operadoras,
+  // Fase 46 (BL-15.2)
+  lembretes,
   setores,
   leitos,
   atendimentos,

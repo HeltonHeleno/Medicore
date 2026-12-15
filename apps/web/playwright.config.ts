@@ -20,6 +20,8 @@ const servidorApi = API && {
     AMBIENTE: 'teste',
     ROTAS_TESTE: 'sim',
     ROTINAS: 'nao',
+    // Fase 46: lembretes pelo provedor simulado (o cenário 25 lê a caixa pela rota de teste).
+    LEMBRETES_PROVEDOR: 'simulado',
     LOG_NIVEL: 'warn',
     PORTA: new URL(API).port,
     DATABASE_URL: BANCO_APP ?? '',

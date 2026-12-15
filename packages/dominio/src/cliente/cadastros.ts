@@ -46,6 +46,8 @@ import type {
   UF,
   EntradaOperadora,
   EntradaPlano,
+  Lembrete,
+  LembretePublico,
   OperadoraDetalhada,
   PadroesProcedimento,
   ProcedimentoTuss,
@@ -459,6 +461,20 @@ export function criarClienteCadastros(transporte: TransporteApi) {
       }),
   };
 
+  // ─────────── lembretes (Fase 46) ───────────
+  const lembretes = {
+    listarLembretes: (consultaId: string) =>
+      chamar<Lembrete[]>({ metodo: 'GET', caminho: `/consultas/${enc(consultaId)}/lembretes` }),
+    obterLembretePublico: (token: string) =>
+      chamar<LembretePublico>({ metodo: 'GET', caminho: `/lembrete/${enc(token)}` }),
+    responderLembrete: (token: string, acao: 'confirmar' | 'cancelar' | 'sair') =>
+      chamar<LembretePublico>({
+        metodo: 'POST',
+        caminho: `/lembrete/${enc(token)}/resposta`,
+        corpo: { acao },
+      }),
+  };
+
   // ─────────── Painel ───────────
   const painel = {
     listarAtividades: ({ limite = 10 }: { limite?: number } = {}) =>
@@ -477,6 +493,7 @@ export function criarClienteCadastros(transporte: TransporteApi) {
     ...bloqueios,
     ...espera,
     ...convenios,
+    ...lembretes,
     ...painel,
   };
 }

@@ -1,5 +1,14 @@
 /** Fase 24 — Ponto de entrada da API (`npm run dev` / `npm start`). */
 import { enviadorResend, semEnvio } from './acesso/email';
+import {
+  provedorEmail,
+  provedorHttp,
+  provedorPorCanal,
+  provedorSimulado,
+  type MensagemSimulada,
+} from './lembretes/provedor';
+import type { DepsLembretes } from './lembretes/servico';
+import { tlb } from '@medicore/dominio/i18n/pt-BR/lembretes';
 import { conectar, desconectar } from './banco/conexao';
 import { ErroConfiguracao, lerConfig } from './config';
 import { iniciarMonitoramento } from './monitoramento';
@@ -28,7 +37,34 @@ const precisaDoDono = config.ROTAS_TESTE || config.AMBIENTE === 'demonstracao';
 const bancoDono = precisaDoDono
   ? conectar(config.DATABASE_URL_MIGRACAO ?? config.DATABASE_URL, 2)
   : undefined;
+const enviador =
+  config.EMAIL_PROVEDOR === 'resend'
+    ? enviadorResend(config.RESEND_API_KEY!, config.EMAIL_REMETENTE!)
+    : semEnvio;
+// Fase 46 (BL-15, D49): lembretes de consulta. WhatsApp e SMS pelo provedor contratado (`http`);
+// e-mail pelo envio dos convites, quando houver; `simulado` fora da produção.
+const lembretes: (DepsLembretes & { caixa?: MensagemSimulada[] }) | undefined = (() => {
+  if (config.LEMBRETES_PROVEDOR === 'nenhum') return undefined;
+  const base = {
+    endereco: config.LEMBRETES_ENDERECO ?? tlb.enderecoDemonstracao,
+    appUrl: config.APP_URL,
+  };
+  if (config.LEMBRETES_PROVEDOR === 'simulado') {
+    const provedor = provedorSimulado();
+    return { ...base, provedor, caixa: provedor.caixa };
+  }
+  const http = provedorHttp(config.LEMBRETES_URL!, config.LEMBRETES_TOKEN!);
+  return {
+    ...base,
+    provedor: provedorPorCanal({
+      whatsapp: http,
+      sms: http,
+      email: enviador.configurado ? provedorEmail(enviador) : http,
+    }),
+  };
+})();
 const opcoesRotinas = {
+  ...(lembretes ? { lembretes } : {}),
   ...(config.AMBIENTE === 'demonstracao' ? { restaurarDemonstracao: bancoDono } : {}),
   // Fase 30 (BL-04.5): na produção, nada clínico é apagado pela retenção (prontuário: 20 anos).
   retencao: config.AMBIENTE !== 'producao',
@@ -49,10 +85,17 @@ const app = await criarServidor({
   banco,
   registrarErro,
   bancoDeTeste: config.ROTAS_TESTE ? bancoDono : undefined,
-  enviador:
-    config.EMAIL_PROVEDOR === 'resend'
-      ? enviadorResend(config.RESEND_API_KEY!, config.EMAIL_REMETENTE!)
-      : semEnvio,
+  enviador,
+  ...(lembretes
+    ? {
+        lembretes: {
+          ...lembretes,
+          ...(config.LEMBRETES_RETORNO_SEGREDO
+            ? { segredoRetorno: config.LEMBRETES_RETORNO_SEGREDO }
+            : {}),
+        },
+      }
+    : {}),
   rotinas: config.ROTINAS_CHAVE
     ? { chave: config.ROTINAS_CHAVE, opcoes: opcoesRotinas }
     : undefined,

@@ -88,6 +88,7 @@
 | — | BL-63 | Inatividade da sessão com o app aberto (surgido na Fase 42) | Próximo | P | BL-02 | ⬜ |
 | — | BL-64 | Médico anterior no reagendamento (surgido na Fase 44) | Depois | P | BL-12 | ⬜ |
 | — | BL-65 | Revisão em lote dos convênios em texto livre (surgido na Fase 45) | Depois | P | BL-14 | ⬜ |
+| — | BL-66 | Horário preferido do paciente para lembretes (surgido na Fase 46) | Depois | P | BL-15 | ⬜ |
 | — | BL-61 | Revisão por pull request — Fase 41 com a regra pronta (ruleset em `.github/rulesets/main.json`, modelo de PR); falta aplicar no GitHub | Depois | P | — | 🟨 |
 | — | BL-20, BL-22, BL-33, BL-42, BL-43, BL-46, BL-52, BL-07 | Ver as áreas | Ideia | — | — | 🟨 |
 
@@ -261,6 +262,15 @@ flowchart LR
 | **Depende de** | BL-01 (envio pelo servidor) e contratação de um provedor de mensagens |
 | **Esforço / horizonte** | G · Depois |
 | **Origem** | Cadastros |
+| **Situação** | 🟨 Fase 46 com o código pronto (D49): consentimento por canal no cadastro (R-LB1), lembretes 48 h e 24 h antes das 8h às 20h (R-LB2) por fila no banco com novas tentativas, confirmar, cancelar ou sair pela resposta (retorno assinado) ou pelo link, "ligar para o paciente" quando não entrega, faltas com e sem lembrete no relatório; 👤 falta o merge, contratar o provedor e aprovar os modelos |
+
+### BL-66 — Horário preferido do paciente para lembretes
+| | |
+|---|---|
+| **O que é** | No consentimento de contato, a faixa de horário em que o paciente prefere receber os lembretes (ex.: só à tarde), dentro das 8h às 20h |
+| **Por quê** | A BL-15.1 fala em "canais aceitos e horários"; a Fase 46 usa a janela fixa da D49 (8h–20h) para todos |
+| **Esforço / horizonte** | P · Depois |
+| **Origem** | Fase 46 (BL-15.1) |
 
 ### BL-16 — Importação e exportação CSV
 | | |
@@ -567,4 +577,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 14/12/2026 | **Fase 43:** BL-11 com o código pronto (semana com arrastar e "Mover para…", mês com a contagem por dia); continua 🟨 até o NVDA e o merge. Nenhum item novo | |
 | 14/12/2026 | **Fase 44:** BL-12 com o código pronto (encaixe e lista de espera); continua 🟨 até o merge. Novo item BL-64 (o evento de reagendamento não guarda o médico de antes, e o horário liberado sai com o médico novo) | |
 | 14/12/2026 | **Fase 45:** BL-14 com o código pronto (operadoras e planos, convênio do paciente, TUSS versionada, autorização prévia); continua 🟨 até o merge e as operadoras e a TUSS oficial do faturamento. Novo item BL-65 (revisão em lote dos convênios em texto livre) | |
+| 14/12/2026 | **Fase 46:** BL-15 com o código pronto (consentimento por canal, lembretes 48 h e 24 h, confirmar e cancelar pela resposta ou pelo link, aviso de ligar quando não entrega); continua 🟨 até o merge e o provedor contratado. Novo item BL-66 (horário preferido do paciente) | |
 | | | |

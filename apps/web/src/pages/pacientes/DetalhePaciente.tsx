@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { tdoc } from '@medicore/dominio/i18n/pt-BR/documentos';
 import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
+import { tlb } from '@medicore/dominio/i18n/pt-BR/lembretes';
+import { textoConsentimento } from '@medicore/dominio/utils/lembretes';
 import { useOperadoras } from '../../hooks/useConvenios';
 import { CardDuplicados } from '../../components/pacientes/CardDuplicados';
 import { DialogoRecemNascido } from '../../components/pacientes/DialogoRecemNascido';
@@ -370,6 +372,12 @@ export default function DetalhePaciente() {
               itens={[
                 { termo: p.campos.telefone, descricao: mascararTelefone(paciente.telefone) },
                 { termo: p.campos.email, descricao: paciente.email },
+                // Fase 46 (BL-15.1): os canais aceitos para os lembretes, com quando e quem.
+                {
+                  termo: tlb.consentimento,
+                  descricao: textoConsentimento(paciente.consentimentoContato),
+                  largo: true,
+                },
                 {
                   termo: p.secoes.endereco,
                   largo: true,
