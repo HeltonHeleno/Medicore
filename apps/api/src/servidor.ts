@@ -32,6 +32,7 @@ import type { MensagemSimulada } from './lembretes/provedor';
 import { rotasConsultas } from './rotas/consultas';
 import { rotasEmergencia } from './rotas/emergencia';
 import { rotasFarmacia } from './rotas/farmacia';
+import { rotasPrescricoes } from './rotas/prescricoes';
 import { rotasCid10 } from './rotas/cid10';
 import { rotasRelatorios } from './rotas/relatorios';
 import { rotasImportacao } from './rotas/importacao';
@@ -283,6 +284,8 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasCid10(dep.banco));
       await v1.register(rotasEmergencia(dep.banco));
       await v1.register(rotasFarmacia(dep.banco));
+      // Fase 48 (BL-21)
+      await v1.register(rotasPrescricoes(dep.banco));
       await v1.register(rotasSituacao(dep.banco));
       await v1.register(rotasRelatorios(dep.banco));
       // Fase 47 (BL-16): importação e exportação em CSV.

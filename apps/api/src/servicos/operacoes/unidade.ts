@@ -107,6 +107,8 @@ const CONFIG = {
   internacoes: { tabela: e.internacoes, leitura: 'inteira', ordem: porCriacao },
   medicamentos: { tabela: e.medicamentos, leitura: 'inteira', ordem: porCriacao },
   lotes: { tabela: e.lotes, leitura: 'inteira', ordem: porCriacao, travaGravacao: 'update' },
+  // Fase 48 (BL-21): uma por internação e dia; lidas pela internação ou só as ativas.
+  prescricoes: { tabela: e.prescricoes, leitura: 'parcial', ordem: porCriacao },
   dispensacoes: { tabela: e.dispensacoes, leitura: 'inteira', ordem: porCriacao },
   movimentacoes: { tabela: e.movimentacoes, leitura: 'parcial', ordem: porMomento },
   resumos: { tabela: e.resumos, leitura: 'inteira', ordem: (t) => [asc(colunas(t).id as never)] },

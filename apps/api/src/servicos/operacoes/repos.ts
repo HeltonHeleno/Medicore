@@ -18,6 +18,7 @@ import type {
   Medico,
   Movimentacao,
   Paciente,
+  Prescricao,
   ResumoMensal,
   Setor,
   SolicitacaoLeito,
@@ -67,6 +68,8 @@ export const repoLotes = repo<Lote>('lotes');
 export const repoMovimentacoes = repo<Movimentacao>('movimentacoes');
 export const repoDispensacoes = repo<Dispensacao>('dispensacoes');
 export const repoResumos = repo<ResumoMensal>('resumos');
+/** Fase 48 (BL-21): lidas aos poucos (pela internação, ou só as ativas). */
+export const repoPrescricoes = repo<Prescricao>('prescricoes');
 
 /**
  * No navegador, `executar` simulava a latência e devolvia cópias, e `transacao` juntava as

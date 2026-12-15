@@ -43,6 +43,8 @@ const COLECOES: Record<string, PgTable> = {
   operadoras: e.operadoras,
   // Fase 46
   lembretes: e.lembretes,
+  // Fase 48
+  prescricoes: e.prescricoes,
 };
 
 const instante = z.object({ agora: z.string().datetime({ offset: true }) });

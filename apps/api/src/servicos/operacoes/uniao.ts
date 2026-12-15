@@ -21,7 +21,7 @@ import {
 } from '@medicore/dominio/utils/uniao';
 import { erroDaUniao } from '@medicore/dominio/utils/uniao-erros';
 import { eq } from 'drizzle-orm';
-import { consultas, pacientes } from '../../banco/esquema';
+import { consultas, pacientes, prescricoes } from '../../banco/esquema';
 import {
   registrarAtividade,
   repoAtendimentos,
@@ -29,6 +29,7 @@ import {
   repoDispensacoes,
   repoInternacoes,
   repoPacientes,
+  repoPrescricoes,
   repoSolicitacoes,
 } from './repos';
 
@@ -51,6 +52,11 @@ function registros(pacienteId: string): RegistrosCompletos {
       () => eq(pacientes.maeId, pacienteId),
       (p: Paciente) => p.maeId === pacienteId,
     ),
+    prescricoes: repoPrescricoes.onde(
+      `paciente:${pacienteId}`,
+      () => eq(prescricoes.pacienteId, pacienteId),
+      (p) => p.pacienteId === pacienteId,
+    ),
   };
 }
 
@@ -60,6 +66,7 @@ const REPOS = {
   atendimentos: repoAtendimentos,
   dispensacoes: repoDispensacoes,
   solicitacoes: repoSolicitacoes,
+  prescricoes: repoPrescricoes,
 } as const;
 
 function contexto(): ContextoUniao {

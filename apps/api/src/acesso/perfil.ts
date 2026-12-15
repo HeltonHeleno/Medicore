@@ -12,6 +12,7 @@
  * - BL-51.4: as preferências ficam na conta (valem em outro navegador);
  * - conta de demonstração: sem senha nem MFA para trocar.
  */
+import { tpr } from '@medicore/dominio/i18n/pt-BR/prescricao';
 import { normalizarPreferencias, type Preferencias } from '@medicore/dominio/config/preferencias';
 import { ErroConflito, ErroNaoEncontrado, ErroValidacao } from '@medicore/dominio/erros';
 import { ta } from '@medicore/dominio/i18n/pt-BR/acesso';
@@ -182,6 +183,37 @@ async function conferirSenhaAtual(banco: Banco, sessao: Sessao, senha: string) {
   }
   await limparFalhas(banco, email);
   return u;
+}
+
+/**
+ * Fase 48 (D51) — A assinatura da prescrição: a senha e, com o segundo fator ativo, o código do
+ * aplicativo autenticador. Os erros contam no bloqueio do e-mail (R-AU3), como na troca de senha.
+ * Conta de demonstração (só nos ambientes de demonstração e teste) não tem senha: assina com a
+ * confirmação na tela.
+ */
+export async function conferirAssinatura(
+  banco: Banco,
+  sessao: Sessao,
+  dados: { senha?: string; codigo?: string } = {},
+): Promise<void> {
+  const u = await linhaDoUsuario(banco, sessao.usuario.id);
+  if (u.demonstracao || !u.senhaHash) return;
+  const email = emailNormal(u.email);
+  await conferirBloqueio(banco, email);
+  if (!dados.senha || !(await senhaConfere(u.senhaHash, dados.senha))) {
+    await registrarFalha(banco, email);
+    throw new ErroConflito('assinatura_invalida', tpr.regras.senhaIncorreta, { campo: 'senha' });
+  }
+  if (u.mfaAtivo) {
+    const codigo = dados.codigo?.trim() ?? '';
+    if (!u.mfaSegredo || !totpConfere(u.mfaSegredo, codigo, agora().getTime())) {
+      await registrarFalha(banco, email);
+      throw new ErroConflito('assinatura_invalida', tpr.regras.codigoIncorreto, {
+        campo: 'codigo',
+      });
+    }
+  }
+  await limparFalhas(banco, email);
 }
 
 /** Encerra as outras sessões ativas da conta (a atual continua). Devolve quantas. */
