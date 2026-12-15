@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { CHEGADA_RETROATIVA_H } from '../config/limites';
+import { SALAS_CHAMADA } from '../config/salas-emergencia';
 import { FAIXA_PESO, FAIXAS_VALIDAS } from '../config/sinais-vitais';
 import { t } from '../i18n/pt-BR';
 import { diagnosticoOpcional, exigirCidPrincipal } from './cid10';
@@ -143,8 +144,11 @@ export const esquemaReavaliacao = z.object({
   observacao: textoOpcional(500),
 });
 
-/** E3 */
-export const esquemaChamar = z.object({ medicoId: idSelecionado });
+/** E3. Fase 50 (BL-31.2): a sala aparece na TV da sala de espera (sem ela, a TV não mostra). */
+export const esquemaChamar = z.object({
+  medicoId: idSelecionado,
+  sala: z.enum(SALAS_CHAMADA, { error: t.validacao.selecione }).optional(),
+});
 
 /** E5 (o desfecho "internação" passa pelo pedido de leito, E6). */
 export const esquemaDesfecho = z

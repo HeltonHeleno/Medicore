@@ -421,6 +421,7 @@ export const atendimento = z.object({
       detalhe: z.string().optional(),
       medicoId: z.string().optional(),
       excessoMin: z.number().optional(),
+      sala: z.string().optional().describe('Fase 50: sala anunciada na TV'),
     }),
   ),
 });
