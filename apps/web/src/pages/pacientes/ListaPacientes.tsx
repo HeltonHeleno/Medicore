@@ -1,6 +1,7 @@
 import { SePode } from '../../components/acesso/SePode';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { BotaoExportar } from '../../components/importacao/BotaoExportar';
 import { TabelaPacientes } from '../../components/pacientes/TabelaPacientes';
 import { ButtonLink } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -52,6 +53,8 @@ export default function ListaPacientes() {
         descricao={p.descricaoLista}
         acoes={
           <>
+            {/* Fase 47 (BL-16.3): a lista com os filtros da tela. */}
+            <BotaoExportar lista="pacientes" filtros={{ busca: filtros.busca, status }} />
             {/* Fase 33 (BL-18.4) */}
             <ButtonLink to="/pacientes/alergias-a-revisar" variante="contorno">
               {p.alergiasARevisarLink}

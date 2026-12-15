@@ -19,6 +19,7 @@ import { Card } from '../../components/ui/Card';
 import { EmptyState, ErrorState } from '../../components/ui/EmptyState';
 import { FiltroSelect } from '../../components/ui/lista/BarraFiltros';
 import { CabecalhoPagina } from '../../components/ui/lista/CabecalhoPagina';
+import { BotaoExportar } from '../../components/importacao/BotaoExportar';
 import { SkeletonLinhas } from '../../components/ui/Skeleton';
 import { departamentos } from '../../data/mock';
 import { useAcoesConsulta } from '../../hooks/useAcoesConsulta';
@@ -136,6 +137,19 @@ export default function Agenda() {
     `/consultas?data=${d}${filtros.medicoId ? `&medicoId=${filtros.medicoId}` : ''}${
       filtros.departamentoId ? `&departamentoId=${filtros.departamentoId}` : ''
     }`;
+  // Fase 47 (BL-16.3): exporta o que a tela mostra (o dia, a semana, o mês ou o período).
+  const inicioMes = `${data.slice(0, 8)}01`;
+  const filtrosExportacao: FiltrosAgenda =
+    visao === 'semana'
+      ? { ...consulta, data: undefined, de: semana[0], ate: semana[6] }
+      : visao === 'mes'
+        ? {
+            ...consulta,
+            data: undefined,
+            de: inicioMes,
+            ate: somarDias(somarMeses(inicioMes, 1), -1),
+          }
+        : { ...consulta, status: statusFiltro ?? undefined };
   const passo = (n: number) =>
     irPara(visao === 'mes' ? somarMeses(data, n) : somarDias(data, 7 * n));
 
@@ -176,6 +190,7 @@ export default function Agenda() {
         }
         acoes={
           <>
+            <BotaoExportar lista="consultas" filtros={filtrosExportacao} />
             <ButtonLink
               to="/consultas/bloqueios"
               variante="contorno"

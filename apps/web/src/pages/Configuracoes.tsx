@@ -1,13 +1,15 @@
 /**
  * Configurações (Fase 38, BL-50): um lugar só para administrar. Abas: Parâmetros (Administrador
  * altera, Gestão lê), Histórico, Feriados (bloqueios do hospital todo), Usuários (Fase 28) e
- * Auditoria (Fase 29), Convênios e Procedimentos (Fase 45, BL-14), e o atalho para a Estrutura
+ * Auditoria (Fase 29), Convênios e Procedimentos (Fase 45, BL-14), Importação (Fase 47, BL-16) e o
+ * atalho para a Estrutura
  * hospitalar (Fase 34). Cada aba aparece só para
  * quem pode usá-la; sem login (modo navegador), todas menos Usuários e Auditoria.
  */
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tcf } from '@medicore/dominio/i18n/pt-BR/configuracoes';
 import { tcv } from '@medicore/dominio/i18n/pt-BR/convenios';
+import { tim } from '@medicore/dominio/i18n/pt-BR/importacao';
 import { lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AbasModulo } from '../components/ui/AbasModulo';
@@ -22,6 +24,7 @@ const HistoricoParametros = lazy(() => import('./configuracoes/HistoricoParametr
 const Feriados = lazy(() => import('./configuracoes/Feriados'));
 const Convenios = lazy(() => import('./configuracoes/Convenios'));
 const Procedimentos = lazy(() => import('./configuracoes/Procedimentos'));
+const Importacao = lazy(() => import('./configuracoes/Importacao'));
 const Usuarios = lazy(() => import('./acesso/Usuarios'));
 const Auditoria = lazy(() => import('./acesso/Auditoria'));
 
@@ -31,6 +34,7 @@ type Aba =
   | 'feriados'
   | 'convenios'
   | 'procedimentos'
+  | 'importacao'
   | 'usuarios'
   | 'auditoria';
 const PAGINAS = {
@@ -39,6 +43,7 @@ const PAGINAS = {
   feriados: Feriados,
   convenios: Convenios,
   procedimentos: Procedimentos,
+  importacao: Importacao,
   usuarios: Usuarios,
   auditoria: Auditoria,
 } satisfies Record<Aba, unknown>;
@@ -47,6 +52,7 @@ const ROTULOS: Record<Aba, string> = {
   ...tcf.abas,
   convenios: tcv.aba,
   procedimentos: tcv.abaProcedimentos,
+  importacao: tim.aba,
 };
 
 const destino = (aba: Aba, primeira: boolean) =>
@@ -62,6 +68,7 @@ export default function Configuracoes() {
       ['feriados', podeFazer('medicos.editar')],
       ['convenios', podeFazer('convenios.editar')],
       ['procedimentos', podeFazer('convenios.editar')],
+      ['importacao', podeFazer('cadastros.importar')],
       ['usuarios', COM_LOGIN && podeFazer('usuarios.administrar')],
       ['auditoria', COM_LOGIN && podeFazer('auditoria.ver')],
     ] as const

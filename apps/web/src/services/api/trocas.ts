@@ -13,6 +13,9 @@ export const SERVICOS_DO_MODO_API = [
   'convenios',
   // Fase 46: lembretes (enviados pelo servidor).
   'lembretes',
+  // Fase 47: importação e exportação em CSV.
+  'importacao',
+  'exportacao',
   // Fase 32: união de cadastros.
   'uniao',
   // Fase 33: alergias estruturadas.
