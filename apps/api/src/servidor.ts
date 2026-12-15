@@ -34,6 +34,7 @@ import { rotasEmergencia } from './rotas/emergencia';
 import { rotasFarmacia } from './rotas/farmacia';
 import { rotasCid10 } from './rotas/cid10';
 import { rotasRelatorios } from './rotas/relatorios';
+import { rotasImportacao } from './rotas/importacao';
 import { rotasNotificacoes } from './rotas/notificacoes';
 import { rotasParametros } from './rotas/parametros';
 import { rotasPerfil } from './rotas/perfil';
@@ -283,6 +284,8 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasFarmacia(dep.banco));
       await v1.register(rotasSituacao(dep.banco));
       await v1.register(rotasRelatorios(dep.banco));
+      // Fase 47 (BL-16): importação e exportação em CSV.
+      await v1.register(rotasImportacao(dep.banco));
       await v1.register(rotasNotificacoes(dep.banco));
       await v1.register(rotasParametros(dep.banco));
       await v1.register(rotasPerfil(dep.banco));

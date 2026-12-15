@@ -96,6 +96,8 @@ describe('rotas do sistema', () => {
           !caminho.includes('/_') &&
           // A exportação da auditoria responde CSV (tem teste próprio).
           !caminho.endsWith('/exportar') &&
+          // Fase 47: as listas exportadas também (test/importacao.test.ts).
+          !caminho.includes('/exportacao/') &&
           // A foto do perfil responde a imagem, ou 404 sem foto (tem teste próprio).
           !caminho.endsWith('/perfil/foto') &&
           // Fase 42: o canal de tempo real é um fluxo SSE que não termina (test/eventos.test.ts).

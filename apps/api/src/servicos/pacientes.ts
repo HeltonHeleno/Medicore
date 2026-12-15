@@ -203,6 +203,19 @@ export async function listarPacientes(
   return paginado(itens, total, filtros);
 }
 
+/** Fase 47 (BL-16.3): os cadastros da lista (mesma busca e situação), para exportar. */
+export async function pacientesParaExportar(
+  banco: Executor,
+  filtros: Pick<FiltrosPacientesApi, 'busca' | 'status'>,
+): Promise<Paciente[]> {
+  const linhas = await banco
+    .select()
+    .from(pacientes)
+    .where(and(filtroStatus(filtros.status), buscaPaciente(filtros.busca)))
+    .orderBy(textoPtBr(nomeExibicaoSql), sql`${pacientes.id} collate "und-x-icu"`);
+  return linhas.map((l) => deLinha<Paciente>(pacientes, l));
+}
+
 export const obterPaciente = (banco: Executor, id: string) =>
   lerOuFalhar<Paciente>(banco, pacientes, id, NAO_ENCONTRADO());
 
@@ -360,30 +373,42 @@ const comContato = (atual: Paciente | undefined, dados: DadosPaciente, em: strin
 
 /** P1 */
 export function criarPaciente(banco: Banco, dados: DadosPaciente): Promise<Paciente> {
-  return emTransacao(banco, async (tx) => {
-    await garantirDocumentoUnico(tx, dados);
-    // Fase 45 (BL-14.2, R-CV3): operadora e plano cadastrados e ativos; o nome é o da operadora.
-    const convenio = await conferirConvenioPaciente(tx, dados.convenio);
-    const agoraIso = momento();
-    const paciente = await inserirRegistro<Paciente>(tx, pacientes, {
-      ...semConsentimento(dados),
-      convenio,
-      id: gerarId(),
-      criadoEm: agoraIso,
-      atualizadoEm: agoraIso,
-      versao: 1,
-      ativo: true,
-      consentimentoLgpd: { aceito: true, em: agoraIso },
-      ...comContato(undefined, dados, agoraIso),
-    });
+  return emTransacao(banco, (tx) => inserirPaciente(tx, dados));
+}
+
+/**
+ * P1 dentro de uma transação aberta. Fase 47 (BL-16.2): a importação chama uma vez por linha, sem
+ * a atividade de cada cadastro (fica uma só, do arquivo).
+ */
+export async function inserirPaciente(
+  tx: Executor,
+  dados: DadosPaciente,
+  opcoes: { atividade?: boolean } = {},
+): Promise<Paciente> {
+  await garantirDocumentoUnico(tx, dados);
+  // Fase 45 (BL-14.2, R-CV3): operadora e plano cadastrados e ativos; o nome é o da operadora.
+  const convenio = await conferirConvenioPaciente(tx, dados.convenio);
+  const agoraIso = momento();
+  const paciente = await inserirRegistro<Paciente>(tx, pacientes, {
+    ...semConsentimento(dados),
+    convenio,
+    id: gerarId(),
+    criadoEm: agoraIso,
+    atualizadoEm: agoraIso,
+    versao: 1,
+    ativo: true,
+    consentimentoLgpd: { aceito: true, em: agoraIso },
+    ...comContato(undefined, dados, agoraIso),
+  });
+  if (opcoes.atividade !== false) {
     await registrarAtividade(
       tx,
       'paciente_cadastrado',
       t.textosAtividade.pacienteCadastrado(nomeExibicaoPaciente(paciente)),
       paciente.id,
     );
-    return paciente;
-  });
+  }
+  return paciente;
 }
 
 /** P2 — `versao` é a que a tela carregou (R-G1). */
