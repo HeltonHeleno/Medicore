@@ -29,6 +29,7 @@ import type { z } from 'zod';
 import type { Banco } from '../banco/conexao';
 import { consultas, medicos } from '../banco/esquema';
 import { textoPtBr } from '../http/lista';
+import { deLinha } from '../banco/conversao';
 import { registrarAtividade } from './atividades';
 import {
   atualizarRegistro,
@@ -148,6 +149,25 @@ export async function listarMedicos(
   return paginado(itens, total, filtros);
 }
 
+/** Fase 47 (BL-16.3): os médicos da lista (mesma busca, situação e departamento), para exportar. */
+export async function medicosParaExportar(
+  banco: Executor,
+  filtros: Pick<FiltrosMedicosApi, 'busca' | 'status' | 'departamentoId'>,
+): Promise<Medico[]> {
+  const linhas = await banco
+    .select()
+    .from(medicos)
+    .where(
+      and(
+        filtros.status === 'todos' ? undefined : eq(medicos.ativo, filtros.status === 'ativos'),
+        filtros.departamentoId ? eq(medicos.departamentoId, filtros.departamentoId) : undefined,
+        buscaMedico(filtros.busca),
+      ),
+    )
+    .orderBy(textoPtBr(sql`${medicos.nome}`), sql`${medicos.id} collate "und-x-icu"`);
+  return linhas.map((l) => deLinha<Medico>(medicos, l));
+}
+
 export const obterMedico = (banco: Executor, id: string) =>
   lerOuFalhar<Medico>(banco, medicos, id, NAO_ENCONTRADO());
 
@@ -214,17 +234,26 @@ async function garantirUnicos(tx: Executor, dados: DadosMedico, ignorarId?: stri
 
 /** P6 */
 export function criarMedico(banco: Banco, dados: DadosMedico): Promise<Medico> {
-  return emTransacao(banco, async (tx) => {
-    await garantirUnicos(tx, dados);
-    const agoraIso = momento();
-    const medico = await inserirRegistro<Medico>(tx, medicos, {
-      ...paraMedico(dados),
-      id: gerarId(),
-      criadoEm: agoraIso,
-      atualizadoEm: agoraIso,
-      versao: 1,
-      ativo: true,
-    });
+  return emTransacao(banco, (tx) => inserirMedico(tx, dados));
+}
+
+/** P6 dentro de uma transação aberta (Fase 47: a importação, sem a atividade de cada um). */
+export async function inserirMedico(
+  tx: Executor,
+  dados: DadosMedico,
+  opcoes: { atividade?: boolean } = {},
+): Promise<Medico> {
+  await garantirUnicos(tx, dados);
+  const agoraIso = momento();
+  const medico = await inserirRegistro<Medico>(tx, medicos, {
+    ...paraMedico(dados),
+    id: gerarId(),
+    criadoEm: agoraIso,
+    atualizadoEm: agoraIso,
+    versao: 1,
+    ativo: true,
+  });
+  if (opcoes.atividade !== false) {
     await registrarAtividade(
       tx,
       'medico_cadastrado',
@@ -234,8 +263,8 @@ export function criarMedico(banco: Banco, dados: DadosMedico): Promise<Medico> {
       ),
       medico.id,
     );
-    return medico;
-  });
+  }
+  return medico;
 }
 
 /** P7 / R-M3: consultas já marcadas não mudam; devolve quantas futuras ficaram fora. */

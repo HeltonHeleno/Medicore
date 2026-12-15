@@ -162,30 +162,33 @@ export const consultasAfetadas = (id: string, nova: Disponibilidade): Promise<Co
 /** P6 */
 export const criarMedico = async (entrada: EntradaMedico): Promise<Medico> => {
   const dados = await validar(entrada);
-  return executar(() =>
-    transacao(() => {
-      garantirUnicos(dados);
-      const momento = agora().toISOString();
-      const medico = repoMedicos.inserir({
-        ...paraMedico(dados),
-        id: gerarId(),
-        criadoEm: momento,
-        atualizadoEm: momento,
-        versao: 1,
-        ativo: true,
-      });
-      registrarAtividade(
-        'medico_cadastrado',
-        t.textosAtividade.medicoCadastrado(
-          nomeExibicaoMedico(medico),
-          nomeDepartamento(medico.departamentoId),
-        ),
-        medico.id,
-      );
-      return medico;
-    }),
-  );
+  return executar(() => transacao(() => inserirMedico(dados)));
 };
+
+/** P6 dentro de uma transação aberta (Fase 47: a importação, sem a atividade de cada um). */
+export function inserirMedico(dados: DadosMedico, opcoes: { atividade?: boolean } = {}): Medico {
+  garantirUnicos(dados);
+  const momento = agora().toISOString();
+  const medico = repoMedicos.inserir({
+    ...paraMedico(dados),
+    id: gerarId(),
+    criadoEm: momento,
+    atualizadoEm: momento,
+    versao: 1,
+    ativo: true,
+  });
+  if (opcoes.atividade !== false) {
+    registrarAtividade(
+      'medico_cadastrado',
+      t.textosAtividade.medicoCadastrado(
+        nomeExibicaoMedico(medico),
+        nomeDepartamento(medico.departamentoId),
+      ),
+      medico.id,
+    );
+  }
+  return medico;
+}
 
 /**
  * P7 / R-M3: consultas já marcadas não mudam; o retorno informa quantas futuras

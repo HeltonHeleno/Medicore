@@ -77,6 +77,10 @@ export const ACOES = [
    * tipo de consulta.
    */
   'convenios.editar',
+  /** Fase 47 (BL-16.1, BL-16.2): baixar o modelo e importar pacientes e médicos em CSV. */
+  'cadastros.importar',
+  /** Fase 47 (BL-16.3): exportar as listas de pacientes, médicos e consultas (auditado). */
+  'listas.exportar',
 ] as const;
 export type Acao = (typeof ACOES)[number];
 
@@ -111,6 +115,8 @@ export const PERMISSOES: Record<Acao, readonly Perfil[]> = {
   'parametros.ver': ['administrador', 'gestao'],
   'parametros.editar': ['administrador'],
   'convenios.editar': ['administrador', 'gestao'],
+  'cadastros.importar': ['administrador'],
+  'listas.exportar': ['administrador', 'recepcao', 'gestao'],
 };
 
 /** O usuário (com estes perfis) pode fazer a ação? */

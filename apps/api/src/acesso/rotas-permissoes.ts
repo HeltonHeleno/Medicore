@@ -134,6 +134,13 @@ export const ROTAS: Record<string, Exigencia> = {
   'POST /api/v1/solicitacoes/:id/cancelar-reserva': 'leitos.bloqueio',
 
   // Relatórios (BL-40, D41): Gestão e Administrador; a Farmácia, só o da farmácia.
+  // Fase 47 (BL-16): importar é só do Administrador; exportar listas, de quem tem a permissão.
+  'POST /api/v1/importacao/:tipo/previa': 'cadastros.importar',
+  'POST /api/v1/importacao/:tipo': 'cadastros.importar',
+  'GET /api/v1/exportacao/pacientes': 'listas.exportar',
+  'GET /api/v1/exportacao/medicos': 'listas.exportar',
+  'GET /api/v1/exportacao/consultas': 'listas.exportar',
+
   'GET /api/v1/relatorios/leitos': 'relatorios.ver',
   'GET /api/v1/relatorios/leitos/exportar': 'relatorios.ver',
   'GET /api/v1/relatorios/emergencia': 'relatorios.ver',

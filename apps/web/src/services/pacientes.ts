@@ -260,33 +260,48 @@ const comContato = (atual: Paciente | undefined, dados: DadosPaciente, em: strin
 /** P1 */
 export const criarPaciente = async (entrada: EntradaPaciente): Promise<Paciente> => {
   const dados = await validar(entrada);
-  const regras = await regrasDocumentos();
-  const convenios = await import('./convenios-regras');
-  return executar(() =>
-    transacao(() => {
-      garantirDocumentoUnico(regras, dados);
-      const convenio = convenios.conferirConvenioPaciente(dados.convenio);
-      const momento = agora().toISOString();
-      const paciente = repoPacientes.inserir({
-        ...semConsentimento(dados),
-        convenio,
-        id: gerarId(),
-        criadoEm: momento,
-        atualizadoEm: momento,
-        versao: 1,
-        ativo: true,
-        consentimentoLgpd: { aceito: true, em: momento },
-        ...comContato(undefined, dados, momento),
-      });
-      registrarAtividade(
-        'paciente_cadastrado',
-        t.textosAtividade.pacienteCadastrado(nomeExibicaoPaciente(paciente)),
-        paciente.id,
-      );
-      return paciente;
-    }),
-  );
+  const regras = await regrasParaInserir();
+  return executar(() => transacao(() => inserirPaciente(regras, dados)));
 };
+
+/** O que `inserirPaciente` precisa (módulos carregados sob demanda). */
+export const regrasParaInserir = async () => ({
+  documentos: await regrasDocumentos(),
+  convenios: await import('./convenios-regras'),
+});
+
+/**
+ * P1 dentro de uma transação aberta. Fase 47 (BL-16.2): a importação chama uma vez por linha, sem
+ * a atividade de cada cadastro (fica uma só, do arquivo).
+ */
+export function inserirPaciente(
+  regras: Awaited<ReturnType<typeof regrasParaInserir>>,
+  dados: DadosPaciente,
+  opcoes: { atividade?: boolean } = {},
+): Paciente {
+  garantirDocumentoUnico(regras.documentos, dados);
+  const convenio = regras.convenios.conferirConvenioPaciente(dados.convenio);
+  const momento = agora().toISOString();
+  const paciente = repoPacientes.inserir({
+    ...semConsentimento(dados),
+    convenio,
+    id: gerarId(),
+    criadoEm: momento,
+    atualizadoEm: momento,
+    versao: 1,
+    ativo: true,
+    consentimentoLgpd: { aceito: true, em: momento },
+    ...comContato(undefined, dados, momento),
+  });
+  if (opcoes.atividade !== false) {
+    registrarAtividade(
+      'paciente_cadastrado',
+      t.textosAtividade.pacienteCadastrado(nomeExibicaoPaciente(paciente)),
+      paciente.id,
+    );
+  }
+  return paciente;
+}
 
 /** P2 — `versao` é a que a tela carregou (R-G1). */
 export const atualizarPaciente = async (

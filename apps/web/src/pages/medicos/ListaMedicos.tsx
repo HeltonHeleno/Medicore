@@ -1,4 +1,5 @@
 import { SePode } from '../../components/acesso/SePode';
+import { BotaoExportar } from '../../components/importacao/BotaoExportar';
 import { LayoutGrid, Plus, Table2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -93,11 +94,22 @@ export default function ListaMedicos() {
         titulo={m.titulo}
         descricao={m.descricaoLista}
         acoes={
-          <SePode acao="medicos.editar">
-            <ButtonLink to="/medicos/novo" iconeEsquerda={<Plus size={18} />}>
-              {m.novo}
-            </ButtonLink>
-          </SePode>
+          <>
+            {/* Fase 47 (BL-16.3): a lista com os filtros da tela. */}
+            <BotaoExportar
+              lista="medicos"
+              filtros={{
+                busca: filtros.busca,
+                departamentoId: filtros.departamentoId || undefined,
+                status,
+              }}
+            />
+            <SePode acao="medicos.editar">
+              <ButtonLink to="/medicos/novo" iconeEsquerda={<Plus size={18} />}>
+                {m.novo}
+              </ButtonLink>
+            </SePode>
+          </>
         }
       />
       <Card>
