@@ -92,6 +92,7 @@
 | — | BL-67 | Importar o catálogo de medicamentos em CSV (surgido na Fase 47) | Depois | P | BL-16 | ⬜ |
 | — | BL-68 | Cadastrar as salas e consultórios da emergência (surgido na Fase 50) | Depois | P | BL-31 | ⬜ |
 | — | BL-69 | Chamar de novo na TV quem não respondeu (surgido na Fase 50) | Depois | P | BL-31 | ⬜ |
+| — | BL-70 | Prescrição no atendimento da emergência (surgido na Fase 48) | Depois | M | BL-21 | ⬜ |
 | — | BL-61 | Revisão por pull request — Fase 41 com a regra pronta (ruleset em `.github/rulesets/main.json`, modelo de PR); falta aplicar no GitHub | Depois | P | — | 🟨 |
 | — | BL-20, BL-22, BL-33, BL-42, BL-43, BL-46, BL-52, BL-07 | Ver as áreas | Ideia | — | — | 🟨 |
 
@@ -330,6 +331,7 @@ flowchart LR
 | **Depende de** | BL-18; idealmente BL-20 |
 | **Esforço / horizonte** | G · Depois |
 | **Origem** | Operações (D12) |
+| **Situação** | 🟨 Fase 48 com o código pronto (D51 decidida por você): prescrição pela internação com alertas (alergia, dose máxima, controlado), assinatura por login com senha e MFA, validade de 24 h com renovação, "Assumir" na troca de plantão; aprazamento (A21) e checagem no plano de cuidados do plantão, dose atrasada no sino; dispensação pela prescrição. Validadores: os papéis do plantão (médico, enfermagem, farmácia). 👤 falta a sessão de validação com uma equipe de plantão real (48.V.1) e o merge |
 
 ### BL-22 — Interações medicamentosas
 | | |
@@ -396,6 +398,15 @@ flowchart LR
 | **Depende de** | BL-31 |
 | **Esforço / horizonte** | P · Depois |
 | **Origem** | Fase 50 (BL-31.2) |
+
+### BL-70 — Prescrição no atendimento da emergência
+| | |
+|---|---|
+| **O que é** | Prescrever, aprazar e checar também no atendimento aberto da emergência (observação, medicação), não só na internação |
+| **Por quê** | A BL-21.1 cita "detalhe da internação ou do atendimento"; a Fase 48 fez só a internação. Na emergência, a prescrição precisa seguir o paciente quando ele é internado |
+| **Depende de** | BL-21 |
+| **Esforço / horizonte** | M · Depois |
+| **Origem** | Fase 48 (BL-21.1) |
 
 ### BL-32 — Dispensação ambulatorial
 | | |
@@ -612,4 +623,5 @@ Verificações de entregas já feitas, que precisam de uma pessoa. Os roteiros e
 | 14/12/2026 | **Fase 46:** BL-15 com o código pronto (consentimento por canal, lembretes 48 h e 24 h, confirmar e cancelar pela resposta ou pelo link, aviso de ligar quando não entrega); continua 🟨 até o merge e o provedor contratado. Novo item BL-66 (horário preferido do paciente) | |
 | 15/12/2026 | **Fase 47:** BL-16 com o código pronto (modelos, pré-visualização por linha, gravação só das válidas numa transação, relatório; "Exportar" nas listas com os filtros, auditado); continua 🟨 até o merge. Novo item BL-67 (importar o catálogo de medicamentos) | |
 | 15/12/2026 | **Fase 50:** BL-31 com o código pronto (TV com token de dispositivo, número e sala sem nome, espera por cor, som, canal com reserva de 10 s; sala no "Chamar"); continua 🟨 até o merge e a leitura a 5 m. Novos itens BL-68 (salas cadastráveis) e BL-69 (chamar de novo) | |
+| 15/12/2026 | **Fase 48:** desbloqueada (você indicou os validadores — os papéis do plantão — e decidiu a D51). BL-21 com o código pronto (prescrever e assinar, renovar, assumir, suspender, aprazar, checar, dose atrasada no sino, dispensar pela prescrição); continua 🟨 até a sessão de validação (48.V.1) e o merge. Novo item BL-70 (prescrição no atendimento da emergência) | |
 | | | |

@@ -87,7 +87,7 @@
 | Fase 45 | BL-14 Convênios e procedimentos | 4 | 7 | 5 | 🟨 | 14/12 | |
 | Fase 46 | BL-15 Lembretes | 5 | 10 | 9 | 🟨 | 14/12 | |
 | Fase 47 | BL-16 Importação e exportação CSV | 3 | 7 | 4 | 🟨 | 15/12 | |
-| Fase 48 | BL-21 Prescrição e aprazamento | 5 | 13 | 12 | 🟥 | | |
+| Fase 48 | BL-21 Prescrição e aprazamento | 5 | 13 | 12 | 🟨 | 15/12 | |
 | Fase 49 | BL-24 Protocolo de classificação | 4 | 6 | 6 | ⬜ | | |
 | Fase 50 | BL-31 Painel de chamada | 3 | 4 | 3 | 🟨 | 15/12 | |
 | Fase 51 | BL-32 Dispensação ambulatorial | 2 | 3 | 3 | ⬜ | | |
@@ -820,7 +820,7 @@ flowchart LR
 - [x] **E2.2** Versão `2.3.0`; README; notas da versão (2.1, 2.2 e 2.3) — *11/12: `release/2.3.0`; versão nos 4 pacotes e no OpenAPI; README (funções, rotas "Gestão e conta", números, andamento); `docs/RELEASE_2.3.0.md`. 1º commit: a `main` vermelha desde a Fase 38 (axe no meio da transição de cor; Estrutura lenta com a cobertura)*
 - [ ] **E2.3** 👤 Tag `v2.3.0`; teste da URL — *comandos das tags `v2.1.0`, `v2.2.0` e `v2.3.0` (e da `v2.0.0` a mover) em `docs/RELEASE_2.3.0.md`; 12/12: `v2.1.0` e `v2.2.0` certas; a `v2.3.0` foi criada em `7f950d0` (o merge da Fase 40, com a versão 2.0.0 e a `main` vermelha) porque a `release/2.3.0` não foi enviada — mover para o merge dela (`docs/REVISAO_PR.md`)*
 - [x] **E2.4** Diário: números da onda; lições — *11/12: coluna 2.3.0 da linha de base e "Lições da Onda 2"; p95 não medido de novo (o script do k6 é anterior ao login: BL-62)*
-- [ ] **E2.5** 👤 Aprovar as decisões da Onda 3 (D45–D57) e indicar os validadores clínicos da Fase 48 — *D45–D57 seguem propostas; a Fase 48 (prescrição) não começa como "aprovada como recomendada": precisa dos validadores indicados*
+- [ ] **E2.5** 👤 Aprovar as decisões da Onda 3 (D45–D57) e indicar os validadores clínicos da Fase 48 — *D45–D57 seguem propostas; a Fase 48 (prescrição) não começa como "aprovada como recomendada": precisa dos validadores indicados. 15/12: validadores indicados (os papéis do plantão) e D51 decidida por você; falta a sessão de validação (48.V.1)*
 
 ---
 ## Onda 3 — Depois (Fases 41–56, versões 2.4–2.9)
@@ -1001,35 +1001,35 @@ flowchart LR
 **Objetivo:** prescrever, aprazar, checar e dispensar pela prescrição. **Duração:** 12 dias. **Branch:** `feat/fase-48-prescricao`. **Especificação:** BL-21, D51, A21, R-RX1.
 
 ### 48.0 Abertura
-- [ ] **48.0.1** 👤 Criar a branch; conferir a D51; 👤 médico, enfermeiro e farmacêutico validadores indicados (E2.5) — *15/12: 🟥 bloqueada por decisão sua: a fase não começa "aprovada como recomendada" (E2.5, Lições da Onda 2); espera os validadores indicados, a D51 decidida por eles e a BL-18 validada pela farmácia. Nenhum código escrito*
-- [ ] **48.0.2** Migração: `prescricoes`, `itens_prescricao` (medicamento, dose, via, frequência, duração, se necessário), `aprazamentos`, `administracoes`
+- [x] **48.0.1** 👤 Criar a branch; conferir a D51; 👤 médico, enfermeiro e farmacêutico validadores indicados (E2.5) — *15/12: ficou 🟥 de manhã; à tarde você desbloqueou: D51 = login com senha e MFA, 24 h com renovação, dose acima da máxima com alerta e justificativa; validadores = os papéis do plantão (o médico que atende no plantão, a enfermagem e a farmácia do plantão; na troca, o médico que entrou assume). Branch `feat/fase-48-prescricao` sobre a da Fase 50*
+- [x] **48.0.2** Migração: `prescricoes`, `itens_prescricao` (medicamento, dose, via, frequência, duração, se necessário), `aprazamentos`, `administracoes` — *desvio: uma tabela `prescricoes` com itens, aprazamento, checagens e eventos em JSONB (a prescrição assinada não muda; a versão protege cada gravação); migração `0020` com auditoria e tempo real, mais `dispensacoes.prescricao_id` e `medicamentos.dose_maxima`*
 
 ### 48.1 Prescrever · BL-21.1
-- [ ] **48.1.1** Prescrição por internação ou atendimento; item com medicamento do estoque; validação de dose e via (E-01); alerta de alergia (A18)
-- [ ] **48.1.2** Assinatura do médico (senha + MFA); prescrição assinada não se edita (R-RX1)
+- [x] **48.1.1** Prescrição por internação ou atendimento; item com medicamento do estoque; validação de dose e via (E-01); alerta de alergia (A18) — *só pela internação (atendimento → BL-70); alertas de alergia, dose acima da máxima (campo novo no catálogo, sem valores de partida) e controlado; justificativa gravada no item*
+- [x] **48.1.2** Assinatura do médico (senha + MFA); prescrição assinada não se edita (R-RX1) — *senha e código conferidos antes da transação, erros no bloqueio do R-AU3; conta de demonstração e modo navegador confirmam na tela; prescrever é assinar (sem rascunho)*
 
 ### 48.2 Aprazar · BL-21.2
-- [ ] **48.2.1** ⭐ **A21**: horários sugeridos pela frequência a partir da hora padrão do setor; enfermagem ajusta · 🔗 A21
+- [x] **48.2.1** ⭐ **A21**: horários sugeridos pela frequência a partir da hora padrão do setor; enfermagem ajusta · 🔗 A21 — *sem hora padrão por setor (não existe): sugere a próxima hora cheia; até o fim da validade ou da duração; ajuste de um horário pendente com motivo*
 
 ### 48.3 Checar a administração · BL-21.3
-- [ ] **48.3.1** Lista do turno por leito; checar como "administrado", "não administrado" (motivo) ou "adiado"; atrasos viram alerta (A12)
+- [x] **48.3.1** Lista do turno por leito; checar como "administrado", "não administrado" (motivo) ou "adiado"; atrasos viram alerta (A12) — *aba "Plano de cuidados" (`/leitos/aprazamento`), plantões 7h–19h e 19h–7h; dose atrasada > 1 h no sino da Enfermagem (grupo novo)*
 
 ### 48.4 Dispensar pela prescrição · BL-21.4
-- [ ] **48.4.1** A farmácia dispensa a partir dos itens prescritos (F3 com FEFO); quantidade pelas próximas 24 h; controlados seguem R-F7
+- [x] **48.4.1** A farmácia dispensa a partir dos itens prescritos (F3 com FEFO); quantidade pelas próximas 24 h; controlados seguem R-F7 — *uma unidade por dose das próximas 24 h (editável); fora da prescrição pede justificativa (`fora_da_prescricao`)*
 
 ### 48.5 Suspender ou renovar · BL-21.5
-- [ ] **48.5.1** Suspender item com motivo; renovar a prescrição do dia copiando a anterior para revisão e nova assinatura
+- [x] **48.5.1** Suspender item com motivo; renovar a prescrição do dia copiando a anterior para revisão e nova assinatura — *o item igual continua o aprazamento; "Assumir" na troca de plantão; a alta encerra e desfazer a alta reabre*
 
 ### 48.T Testes
-- [ ] **48.T.1** ⭐ A21 com 100% de ramos (virada de dia, "se necessário", intervalo irregular)
-- [ ] **48.T.2** e2e do ciclo: prescrever → aprazar → dispensar → checar → suspender
-- [ ] **48.T.3** Permissões (só Médico prescreve) e auditoria
+- [x] **48.T.1** ⭐ A21 com 100% de ramos (virada de dia, "se necessário", intervalo irregular) — *100% dos ramos de `utils/prescricao*.ts`*
+- [x] **48.T.2** e2e do ciclo: prescrever → aprazar → dispensar → checar → suspender — *`cenario28-prescricao`, nos dois modos, com axe*
+- [x] **48.T.3** Permissões (só Médico prescreve) e auditoria — *e a assinatura (senha, MFA, bloqueio) e a concorrência de duas checagens*
 
 ### 48.V Verificação
-- [ ] **48.V.1** 👤 Sessão de validação com o médico, o enfermeiro e o farmacêutico em homologação · ✔ ata no Diário; ajustes viram tarefas
+- [ ] **48.V.1** 👤 Sessão de validação com o médico, o enfermeiro e o farmacêutico em homologação · ✔ ata no Diário; ajustes viram tarefas — *com uma equipe de plantão real, antes de usar com pacientes*
 
 ### 48.F Fechamento
-- [ ] **48.F.1** `docs/PR_FASE_48.md`; painel; backlog (BL-21 ✅); 👤 PR mesclado; **versão 2.6.0** (👤 tag)
+- [ ] **48.F.1** `docs/PR_FASE_48.md`; painel; backlog (BL-21 ✅); 👤 PR mesclado; **versão 2.6.0** (👤 tag) — *`docs/PR_FASE_48.md`, painel e backlog (BL-21 🟨 até a validação e o merge; novo BL-70); 👤 merges e tag*
 
 ## Fase 49 — BL-24 Protocolo de classificação com fluxogramas
 
@@ -1415,4 +1415,5 @@ flowchart LR
 | 15/12/2026 | Fase 47 | Importação e exportação CSV (BL-16): D50 seguida como recomendada — modelos de pacientes e de médicos (o de medicamentos do plano virou o BL-67: a especificação fala só dos dois); a pré-visualização é do domínio e roda igual nos dois modos (mesmos esquemas do formulário, A20 contra o banco e dentro do arquivo, operadora e plano pelo nome); a gravação refaz a conferência na transação, com um ponto de salvamento por linha, e grava uma atividade por arquivo (não 5.000); 5.000 linhas conferidas e gravadas no teste da API. Exportar nas três listas com a nova ação `listas.exportar` (Administrador, Recepção, Gestão; desvio: a especificação diz "usuário com permissão") e `cadastros.importar` (só Administrador). Achados: (1) A20 com todas as linhas do arquivo é quadrático — só compara nomes de tamanho parecido (a distância de edição nunca é menor que a diferença de tamanho); (2) o CSV do Excel em português sai em Windows-1252: o navegador tenta UTF-8 e cai para ele; (3) o teste de contrato varre as rotas GET esperando JSON — as exportações ficaram de fora como as outras. Pacote inicial 164,7 kB (+0,4; Onda 3 em +3,3 de 5) | |
 | 15/12/2026 | Fase 48 | **Bloqueada (🟥), por decisão sua.** Prescrição é a primeira fase clínica: pelo E2.5 e pelas Lições da Onda 2, não começa "aprovada como recomendada". Para destravar: 👤 indicar o médico, o enfermeiro e o farmacêutico validadores; registrar com eles a D51 (assinatura por login + confirmação ou ICP-Brasil, validade de 24 h, dose máxima); a farmácia validar o catálogo de substâncias (BL-18). Nenhum código escrito |
 | 15/12/2026 | Fase 50 | Painel de chamada (BL-31): D53 seguida como recomendada — `/painel-chamada` fora do layout, com token de dispositivo (tabela `paineis_chamada`, migração `0019`; o link `#token` vira um cookie só das rotas do painel); chamada atual em destaque (número e sala, nunca o nome nem a cor), 4 anteriores, espera média e aguardando por cor (a conta do Painel); sala no "Chamar" (lista fixa → BL-68), no evento `chamado`; canal da Fase 42 só com os atendimentos (fluxo SSE extraído para `eventos/fluxo.ts`) e reserva de 10 s; revogar fecha a TV na hora; som depois de "Ativar o som". Achados: (1) o 401 da TV abria o diálogo de sessão; (2) a chave da chamada levava o id do atendimento; (3) chamada de relógio adiantado sumia; (4) em 375 px o número, a sala e os quadros passavam da tela; (5) a TV não aplicava o tema; (6) pacote +0,6 kB na 1ª medição (classes de tamanho) → 4 tamanhos, +0,5. Novos BL-68 e BL-69. Domínio 530 testes (96,0%), app 818 (92,2%), API 572 (97,9%), contrato 61; e2e navegador 195 + 9 pulados, API 61 + 2 pulados; pacote 165,2 kB (+0,5; a Onda 3 em +3,8 de 5) e 156,3 kB no modo API (+0,4); capturas da TV (1920 e 375), de Configurações (1280 e 375) e do "Chamar", claro e escuro, conferidas; 👤 leitura a 5 m e merges |
+| 15/12/2026 | Fase 48 | Prescrição eletrônica e aprazamento (BL-21): **desbloqueada por você** — D51 decidida (login com senha e MFA, 24 h com renovação, dose acima da máxima com alerta e justificativa) e validadores = os papéis do plantão (o médico do plantão prescreve e assina; enfermagem e farmácia do plantão aprazam, checam e dispensam; na troca, o médico que entrou assume). Card "Prescrição médica" na internação (prescrever e assinar, renovar, assumir, suspender, aprazar), aba "Plano de cuidados" (`/leitos/aprazamento`, plantões 7h–19h e 19h–7h; administrado, não administrado, adiado; "se necessário"), dose atrasada > 1 h no sino da Enfermagem, dispensação pela prescrição (uma unidade por dose das 24 h; fora dela pede justificativa), dose máxima no catálogo (sem valores de partida); tabela `prescricoes` com JSONB (migração `0020`), permissões `prescricoes.prescrever` e `prescricoes.administrar`. Achados: (1) a retenção quebraria a prescrição (a internação sai 30 dias após a alta) → internação arquivada; (2) a conta de demonstração não tem senha → confirma na tela; (3) renovação e anterior no mesmo instante → desempate pela renovação; (4) o sino puxaria o catálogo de alergias → `prescricao-doses.ts`; (5) a semeadura da API sem a lista vazia. Desvios: uma tabela; prescrever é assinar; só pela internação (atendimento → BL-70); sem hora padrão por setor. Domínio 556 testes (96,2%), app 834 (92,0%), API 584 (97,9%), contrato 61; e2e navegador 196 + 9 pulados, API 62 + 2 pulados; pacote 165,5 kB (+0,3; a Onda 3 em +4,1 de 5) e 156,6 kB no modo API (+0,3); capturas do diálogo, do card, do plano, da dispensação e do catálogo em 1280 e 375, claro e escuro, conferidas; axe no diálogo e no plano; 👤 sessão de validação (48.V.1), merges, tag `v2.6.0`, NVDA |
 | | | |
