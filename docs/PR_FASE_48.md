@@ -1,8 +1,8 @@
 # Fase 48 — Prescrição eletrônica e aprazamento (BL-21)
 
-- **Branch:** `feat/fase-48-prescricao`, sobre a `feat/fase-50-painel-chamada` (que está sobre a
-  `docs/fase-48-bloqueada`, a `feat/fase-47-csv` e a `feat/fase-46-lembretes`). Mescle antes os PRs
-  da 46, da 47, o registro do bloqueio da 48 e o da 50.
+- **Branch:** `feat/fase-48-prescricao`, sobre a `feat/fase-50-painel-chamada`, que está sobre a
+  `docs/fase-48-bloqueada`. A 46 e a 47 já estão na `main`; mescle antes o registro do bloqueio da
+  48 e o PR da 50.
 - **Plano:** `PLANO_EXECUCAO_MELHORIAS.md`, tarefas 48.0 a 48.F.
 - **Especificação:** `PLANO_MELHORIAS_MEDICORE.md`, BL-21.1 a BL-21.5, D51, A21, R-RX1.
 
@@ -202,8 +202,8 @@ pela prescrição e do cadastro do medicamento, em 1280 e 375 px, claro e escuro
 
 - **48.V.1:** a sessão de validação com o médico, o enfermeiro e o farmacêutico de um plantão real,
   em homologação, antes de usar com pacientes. Os ajustes viram tarefas.
-- **Merges,** nesta ordem e cada um com o `verificacoes` verde: 46, 47, o registro do bloqueio da 48
-  (`docs/fase-48-bloqueada`), 50 e este. A regra da `main` ainda não foi aplicada no GitHub.
+- **Merges,** nesta ordem e cada um com o `verificacoes` verde: o registro do bloqueio da 48
+  (`docs/fase-48-bloqueada`), a 50 e este. A regra da `main` ainda não foi aplicada no GitHub.
 - **Tag `v2.6.0`** depois do merge (e `v2.4.0` e `v2.5.0`, se ainda não foram criadas).
 - **A farmácia preenche as doses máximas** que quiser conferidas.
 - **NVDA** no plano de cuidados.
