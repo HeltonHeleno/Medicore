@@ -27234,6 +27234,10 @@
                                 },
                                 "excessoMin": {
                                   "type": "number"
+                                },
+                                "sala": {
+                                  "description": "Fase 50: sala anunciada na TV",
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -27720,6 +27724,10 @@
                                 },
                                 "excessoMin": {
                                   "type": "number"
+                                },
+                                "sala": {
+                                  "description": "Fase 50: sala anunciada na TV",
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -28206,6 +28214,10 @@
                                 },
                                 "excessoMin": {
                                   "type": "number"
+                                },
+                                "sala": {
+                                  "description": "Fase 50: sala anunciada na TV",
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -28692,6 +28704,10 @@
                                 },
                                 "excessoMin": {
                                   "type": "number"
+                                },
+                                "sala": {
+                                  "description": "Fase 50: sala anunciada na TV",
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -29178,6 +29194,10 @@
                                 },
                                 "excessoMin": {
                                   "type": "number"
+                                },
+                                "sala": {
+                                  "description": "Fase 50: sala anunciada na TV",
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -29897,6 +29917,10 @@
                                 },
                                 "excessoMin": {
                                   "type": "number"
+                                },
+                                "sala": {
+                                  "description": "Fase 50: sala anunciada na TV",
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -30486,6 +30510,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -30928,6 +30956,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -31729,6 +31761,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -32235,6 +32271,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -32284,6 +32324,17 @@
                   "medicoId": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "sala": {
+                    "type": "string",
+                    "enum": [
+                      "Consultório 1",
+                      "Consultório 2",
+                      "Consultório 3",
+                      "Consultório 4",
+                      "Sala de medicação",
+                      "Sala de procedimentos"
+                    ]
                   }
                 },
                 "required": [
@@ -32697,6 +32748,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -33158,6 +33213,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -33601,6 +33660,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -34092,6 +34155,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -34587,6 +34654,10 @@
                               },
                               "excessoMin": {
                                 "type": "number"
+                              },
+                              "sala": {
+                                "description": "Fase 50: sala anunciada na TV",
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -35066,6 +35137,10 @@
                               },
                               "excessoMin": {
                                 "type": "number"
+                              },
+                              "sala": {
+                                "description": "Fase 50: sala anunciada na TV",
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -35537,6 +35612,10 @@
                           },
                           "excessoMin": {
                             "type": "number"
+                          },
+                          "sala": {
+                            "description": "Fase 50: sala anunciada na TV",
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -35994,6 +36073,10 @@
                               },
                               "excessoMin": {
                                 "type": "number"
+                              },
+                              "sala": {
+                                "description": "Fase 50: sala anunciada na TV",
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -47030,6 +47113,360 @@
         "responses": {
           "200": {
             "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/painel-chamada/ligar": {
+      "post": {
+        "summary": "BL-31.1: a TV troca o token do link pelo cookie do painel",
+        "tags": [
+          "painel de chamada"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nome": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "nome"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/painel-chamada": {
+      "get": {
+        "summary": "BL-31.1 (D53): o que a TV mostra — número e sala, nunca o nome",
+        "tags": [
+          "painel de chamada"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "geradoEm": {
+                      "type": "string"
+                    },
+                    "chamadas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "chave": {
+                            "type": "string"
+                          },
+                          "numero": {
+                            "type": "string"
+                          },
+                          "sala": {
+                            "type": "string"
+                          },
+                          "em": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "chave",
+                          "numero",
+                          "sala",
+                          "em"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "esperas": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "cor": {
+                            "type": "string",
+                            "enum": [
+                              "vermelho",
+                              "laranja",
+                              "amarelo",
+                              "verde",
+                              "azul"
+                            ]
+                          },
+                          "mediaMin": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "aguardando": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "cor",
+                          "mediaMin",
+                          "aguardando"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "geradoEm",
+                    "chamadas",
+                    "esperas"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/painel-chamada/eventos": {
+      "get": {
+        "summary": "BL-31.3: avisa a TV quando os atendimentos mudam (SSE)",
+        "tags": [
+          "painel de chamada"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "desde",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/v1/paineis-chamada": {
+      "get": {
+        "summary": "As TVs cadastradas",
+        "tags": [
+          "painel de chamada"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "nome": {
+                        "type": "string"
+                      },
+                      "criadoEm": {
+                        "type": "string"
+                      },
+                      "criadoPor": {
+                        "type": "string"
+                      },
+                      "ativadoEm": {
+                        "type": "string"
+                      },
+                      "revogadoEm": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "nome",
+                      "criadoEm"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Nova TV: o token volta só nesta resposta",
+        "tags": [
+          "painel de chamada"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "nome"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "painel": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "nome": {
+                          "type": "string"
+                        },
+                        "criadoEm": {
+                          "type": "string"
+                        },
+                        "criadoPor": {
+                          "type": "string"
+                        },
+                        "ativadoEm": {
+                          "type": "string"
+                        },
+                        "revogadoEm": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "nome",
+                        "criadoEm"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "painel",
+                    "token"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/paineis-chamada/{id}/revogar": {
+      "post": {
+        "summary": "Desliga a TV na hora",
+        "tags": [
+          "painel de chamada"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "criadoEm": {
+                      "type": "string"
+                    },
+                    "criadoPor": {
+                      "type": "string"
+                    },
+                    "ativadoEm": {
+                      "type": "string"
+                    },
+                    "revogadoEm": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "nome",
+                    "criadoEm"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           }
         }
       }
