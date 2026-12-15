@@ -20,7 +20,10 @@
  */
 import { RETENCAO_DIAS } from '@medicore/dominio/config/limites';
 import { inArray } from 'drizzle-orm';
-import { movimentacoes as tabelaMovimentacoes } from '../../banco/esquema';
+import {
+  movimentacoes as tabelaMovimentacoes,
+  prescricoes as tabelaPrescricoes,
+} from '../../banco/esquema';
 import { t } from '@medicore/dominio/i18n/pt-BR';
 import { tf } from '@medicore/dominio/i18n/pt-BR/farmacia';
 import type {
@@ -43,6 +46,7 @@ import {
   repoLotes,
   repoMedicamentos,
   repoMovimentacoes,
+  repoPrescricoes,
   repoResumos,
   repoSolicitacoes,
 } from './repos';
@@ -193,6 +197,15 @@ export function executarRetencao(opcoes: { ultima?: string } = {}): ResultadoRet
           (m) => !!m.dispensacaoId && idsDispensacoes.includes(m.dispensacaoId),
         )
       : [];
+    // Fase 48: as prescrições ficam sempre (prontuário); a internação delas é arquivada.
+    const idsInternacoes = [...sai.internacoes].map((i) => i.id);
+    const prescricoesDasInternacoes = idsInternacoes.length
+      ? repoPrescricoes.onde(
+          `retencao:internacoes:${idsInternacoes.join(',')}`,
+          () => inArray(tabelaPrescricoes.internacaoId, idsInternacoes),
+          (p) => idsInternacoes.includes(p.internacaoId),
+        )
+      : [];
 
     // 2. O que fica (inclusive arquivado) ainda pode apontar para um candidato: arquiva em vez
     //    de remover. Repete até estabilizar, porque o arquivado continua apontando.
@@ -235,6 +248,7 @@ export function executarRetencao(opcoes: { ultima?: string } = {}): ResultadoRet
       // As movimentações ficam sempre (R-F9): a dispensação que elas apontam é arquivada.
       for (const m of movimentacoesDasDispensacoes)
         if (m.dispensacaoId) ref.dis.add(m.dispensacaoId);
+      for (const p of prescricoesDasInternacoes) ref.int.add(p.internacaoId);
       const marcar = <T extends { id: string }>(
         candidatos: Set<T>,
         arquivados: Set<T>,

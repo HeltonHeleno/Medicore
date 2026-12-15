@@ -36,6 +36,7 @@ import {
   repoLotes,
   repoMedicamentos,
   repoMovimentacoes,
+  repoPrescricoes,
   repoResumos,
   repoSolicitacoes,
 } from './colecoes-operacoes';
@@ -169,6 +170,7 @@ export function executarRetencao(opcoes: { forcar?: boolean } = {}): ResultadoRe
     const solicitacoes = repoSolicitacoes.todos();
     const dispensacoes = repoDispensacoes.todos();
     const movimentacoes = repoMovimentacoes.todos();
+    const prescricoes = repoPrescricoes.todos();
 
     // 1. Candidatos a sair: fechados e antigos, ou excedentes do teto.
     const fimInt = (i: Internacao) => i.alta?.em ?? i.inicio;
@@ -242,6 +244,8 @@ export function executarRetencao(opcoes: { forcar?: boolean } = {}): ResultadoRe
       }
       for (const m of movimentacoes)
         if (!sai.movimentacoes.has(m) && m.dispensacaoId) ref.dis.add(m.dispensacaoId);
+      // Fase 48: as prescrições ficam sempre (prontuário); a internação delas é arquivada.
+      for (const p of prescricoes) ref.int.add(p.internacaoId);
       const marcar = <T extends { id: string }>(
         candidatos: Set<T>,
         arquivados: Set<T>,

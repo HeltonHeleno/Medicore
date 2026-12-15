@@ -18,6 +18,7 @@ const {
   repoDispensacoes,
   repoInternacoes,
   repoLotes,
+  repoMedicamentos,
   repoMovimentacoes,
   repoResumos,
   esperarConsistente,
@@ -97,6 +98,51 @@ describe('A15 — retenção no servidor', () => {
       desfecho: { tipo: 'internacao', internacaoId: daEmergencia.id },
       triagens: [],
     });
+    esperarConsistente();
+  });
+
+  it('Fase 48: a internação com prescrição é arquivada, nunca removida; a prescrição fica', async () => {
+    // Uma internação que nada mais segura (sem dispensação nem atendimento de origem).
+    const comDispensacao = new Set(repoDispensacoes.todos().map((d) => d.destino.id));
+    const int = repoInternacoes
+      .todos()
+      .filter((i) => i.status === 'ativa' && !i.atendimentoId && !comDispensacao.has(i.id))
+      .sort((a, b) => a.id.localeCompare(b.id))[0]!;
+    const med = repoMedicamentos.todos().find((m) => m.ativo && !m.controlado)!;
+    const p = await api().app.inject({
+      method: 'POST',
+      url: '/api/v1/prescricoes',
+      payload: {
+        internacaoId: int.id,
+        itens: [
+          {
+            medicamentoId: med.id,
+            dose: 1,
+            unidade: 'comprimido',
+            via: 'oral',
+            frequencia: { tipo: 'unica' },
+          },
+        ],
+      },
+    });
+    expect(p.statusCode, p.body).toBe(201);
+    const alta = await api().app.inject({
+      method: 'POST',
+      url: `/api/v1/internacoes/${int.id}/alta`,
+      payload: {
+        tipo: 'melhorada',
+        em: '2026-11-10T13:30:00.000Z',
+        diagnostico: { principal: 'J18.9' },
+      },
+      headers: { 'if-match': `"v${int.versao}"` },
+    });
+    expect(alta.statusCode, alta.body).toBe(200);
+    await reler();
+    ajustarRelogio('2027-01-20T08:00:00-03:00'); // mais de 30 dias depois da alta
+    await rodar();
+    expect(repoInternacoes.obter(int.id)).toMatchObject({ arquivado: true });
+    const rx = await api().app.inject({ method: 'GET', url: `/api/v1/prescricoes/${p.json().id}` });
+    expect(rx.json()).toMatchObject({ situacao: 'encerrada', internacaoId: int.id });
     esperarConsistente();
   });
 
