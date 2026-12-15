@@ -724,6 +724,25 @@ export const convites = pgTable(
   (t) => [index('convites_usuario').on(t.usuarioId)],
 );
 
+/**
+ * Fase 50 (BL-31.1, D53) — As TVs do painel de chamada: um token por TV (só o hash aqui), sem login
+ * de pessoa. Revogar desliga a TV na hora. Na trilha da auditoria; fora do canal de tempo real.
+ */
+export const paineisChamada = pgTable(
+  'paineis_chamada',
+  {
+    id: text().primaryKey(),
+    nome: text().notNull(),
+    tokenHash: text().notNull(),
+    criadoEm: instante().notNull(),
+    criadoPor: text(),
+    /** A última vez que uma TV ligou com o link (não muda a cada consulta). */
+    ativadoEm: instante(),
+    revogadoEm: instante(),
+  },
+  (t) => [uniqueIndex('paineis_chamada_token').on(t.tokenHash)],
+);
+
 /** Códigos de recuperação do MFA (só o hash), uso único. */
 export const codigosRecuperacao = pgTable(
   'codigos_recuperacao',

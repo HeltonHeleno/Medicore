@@ -134,6 +134,13 @@
       "when": 1797272824681,
       "tag": "0018_lembretes",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797339205588,
+      "tag": "0019_paineis_chamada",
+      "breakpoints": true
     }
   ]
 }

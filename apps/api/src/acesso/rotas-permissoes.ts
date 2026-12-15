@@ -22,6 +22,14 @@ export const ROTAS: Record<string, Exigencia> = {
   'GET /api/v1/lembrete/:token': 'publica',
   'POST /api/v1/lembrete/:token/resposta': 'publica',
   'POST /api/v1/lembretes/retorno': 'publica',
+  // Fase 50 (BL-31.1): a TV do painel de chamada não tem sessão; as rotas conferem o token do
+  // dispositivo (cookie `medicore_painel`).
+  'POST /api/v1/painel-chamada/ligar': 'publica',
+  'GET /api/v1/painel-chamada': 'publica',
+  'GET /api/v1/painel-chamada/eventos': 'publica',
+  'GET /api/v1/paineis-chamada': 'usuarios.administrar',
+  'POST /api/v1/paineis-chamada': 'usuarios.administrar',
+  'POST /api/v1/paineis-chamada/:id/revogar': 'usuarios.administrar',
 
   // Usuários (BL-02.5): até a leitura é só do Administrador.
   'GET /api/v1/usuarios': 'usuarios.administrar',

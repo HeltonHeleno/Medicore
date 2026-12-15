@@ -152,7 +152,9 @@ export function rotasEmergencia(banco: Banco): FastifyPluginAsyncZod {
         gravado(
           req,
           res,
-          await g(() => s.chamar(req.params.id, req.body.medicoId, versaoExigida(req))),
+          await g(() =>
+            s.chamar(req.params.id, req.body.medicoId, versaoExigida(req), req.body.sala),
+          ),
         ),
     );
 

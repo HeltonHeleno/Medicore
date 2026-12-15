@@ -110,9 +110,10 @@ export function rotasDeTeste(
       // página do histórico (o modo API roda um teste por vez; só o dono apaga a trilha).
       await dono.execute(sql`truncate ${e.auditoria}, ${e.auditoriaSelos}`);
       // Fase 38: cada teste começa com os parâmetros no padrão e sem notificações lidas (as chaves
+      // — e, na Fase 50, sem as TVs do painel de chamada —
       // se repetem a cada semeadura no mesmo instante: a leitura de uma rodada passava à seguinte).
       await dono.execute(
-        sql`truncate ${e.parametros}, ${e.parametrosHistorico}, ${e.notificacoesLidas}, ${e.notificacoesPreferencias}, ${e.procedimentosPadrao}`,
+        sql`truncate ${e.parametros}, ${e.parametrosHistorico}, ${e.notificacoesLidas}, ${e.notificacoesPreferencias}, ${e.procedimentosPadrao}, ${e.paineisChamada}`,
       );
       esquecerParametros();
       // Fase 39: o teste entra depois do reinício; as sessões dos testes anteriores (as mesmas

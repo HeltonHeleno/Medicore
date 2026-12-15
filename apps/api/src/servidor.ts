@@ -35,6 +35,7 @@ import { rotasFarmacia } from './rotas/farmacia';
 import { rotasCid10 } from './rotas/cid10';
 import { rotasRelatorios } from './rotas/relatorios';
 import { rotasImportacao } from './rotas/importacao';
+import { rotasPainelChamada } from './rotas/painel-chamada';
 import { rotasNotificacoes } from './rotas/notificacoes';
 import { rotasParametros } from './rotas/parametros';
 import { rotasPerfil } from './rotas/perfil';
@@ -290,6 +291,14 @@ export async function criarServidor(dep: DependenciasServidor) {
       await v1.register(rotasParametros(dep.banco));
       await v1.register(rotasPerfil(dep.banco));
       await v1.register(rotasEventos(dep.banco, canal, dep.eventos));
+      // Fase 50 (BL-31): a TV do painel de chamada (token de dispositivo, sem sessão).
+      await v1.register(
+        rotasPainelChamada(dep.banco, canal, {
+          duracaoMs: dep.eventos?.duracaoMs,
+          pingMs: dep.eventos?.pingMs,
+          conferirMs: dep.eventos?.sessaoMs,
+        }),
+      );
       if (dep.bancoDeTeste) {
         await v1.register(rotasDeTeste(dep.bancoDeTeste, dep.lembretes));
       }
